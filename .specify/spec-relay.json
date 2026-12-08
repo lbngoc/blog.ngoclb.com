@@ -1,0 +1,8 @@
+{
+  "mode": "worktree",
+  "close": "pr",
+  "setup": [
+    "if [ -f package-lock.json ]; then npm ci; fi",
+    "if [ -f \"$SPEC_RELAY_MAIN/.env\" ]; then cp \"$SPEC_RELAY_MAIN/.env\" .env; fi"
+  ]
+}

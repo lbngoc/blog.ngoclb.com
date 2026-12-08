@@ -1,0 +1,22 @@
+# Hook speckit của dự án — các skill speckit-* đọc file này trước / sau mỗi lệnh; optional: false ⇒ chạy bắt buộc.
+# spec-relay: plugin dùng chung (github.com/lbngoc/spec-relay, cấu hình .specify/spec-relay.json) — tạo worktree, giao
+# implement / converge cho tab Rex riêng; luồng session của 1 spec: SPEC-WORKFLOW.md của plugin.
+hooks:
+  before_specify:
+    - extension: spec-relay
+      command: spec-relay:spec-start
+      description: New spec on its own branch + worktree; in Rex a tab spec-NNN-short-name takes over /speckit-specify
+      prompt: A worktree was created ⇒ stop this session and tell the user which tab (or folder) continues; INLINE ⇒ go on here
+      optional: false
+  before_implement:
+    - extension: spec-relay
+      command: spec-relay:spec-implement
+      description: Hand /speckit-implement to the spec's Rex tab impl-NNN (reused after /clear when idle, else a new one)
+      prompt: REX_TAB set ⇒ stop this implement run and say which tab took it (or why it did not); INLINE ⇒ implement here
+      optional: false
+  before_converge:
+    - extension: spec-relay
+      command: spec-relay:spec-converge
+      description: Warn while the implement tab is at work, then ask where converge runs (this session or tab converge-NNN)
+      prompt: REX_TAB set ⇒ stop this converge run and say which tab took it; INLINE ⇒ converge here
+      optional: false

@@ -1,0 +1,12 @@
+node_modules/
+_site/
+.cache/
+.env
+.env.*
+!.env.example
+.DS_Store
+.wrangler/
+.playwright-mcp/
+.specify/reply-language
+.claude/settings.local.json
+.claude/plans/
