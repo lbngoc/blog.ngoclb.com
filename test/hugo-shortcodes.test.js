@@ -92,3 +92,9 @@ test("link ngoclb.com → path tương đối; ảnh /images/ → file nguồn",
   const img = render("![x](/images/homepage-image.jpg)");
   assert.match(img, /src="\/content\/static\/images\/homepage-image\.jpg"/);
 });
+
+test("highlight: tuỳ chọn Hugo trong tham số vị trí", () => {
+  const html = render('{{< highlight js "linenos=table,hl_lines=2" >}}\na\nb\n{{< /highlight >}}');
+  assert.match(html, /data-linenos/);
+  assert.match(html, /highlight-line/);
+});

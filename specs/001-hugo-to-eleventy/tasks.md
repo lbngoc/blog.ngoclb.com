@@ -182,10 +182,10 @@ site. **Mọi user story phụ thuộc phase này.**
 
 **Independent Test**: Tạo bài mẫu file đơn + bundle có ảnh lớn ⇒ xuất hiện đúng permalink, trang chủ, tag, sitemap, RSS; `draft: true` ⇒ không xuất bản; xoá bài mẫu sau khi kiểm.
 
-- [ ] T070 [US5] Cài `lib/validate-front-matter.js` và gọi trong `content/posts/posts.11tydata.js`/`projects.11tydata.js` (`eleventyComputed` hoặc `eleventy.before` duyệt file) theo `contracts/content-schema.md` §2: `title` chuỗi bắt buộc; `date` bắt buộc, ISO hợp lệ; `draft`, `toc`, `math`, `showFeaturedImage` boolean nếu có; `categories|tags|series|authors|aliases|images|technologies` là mảng chuỗi nếu có; `lang ∈ {en, vi}`; `description` ≤ 160 ký tự (cảnh báo); vi phạm ⇒ throw `"<file>: <field> <lỗi>"`
-- [ ] T071 [US5] Thêm test `test/new-post.test.js`: bài không có `slug` ⇒ permalink từ `hugoUrlize(title)`; `date: 2026-12-31T23:30:00+07:00` ⇒ `/2026/12/…` (rawDate từ front matter thô); `date` chỉ có ngày ⇒ đúng tháng — dùng hàm đọc rawDate tách ra `lib/url/raw-date.js` (refactor từ T018 nếu cần)
-- [ ] T072 [P] [US5] Viết `README.md`: giới thiệu, yêu cầu (Node 24), lệnh (`npm start`, `npm run build`, `npm test`, `DRAFTS=true npm start`), **cách viết bài mới** (vị trí file, front matter mẫu, ảnh, shortcode — dẫn `specs/001-hugo-to-eleventy/contracts/content-schema.md`), biến môi trường, deploy Cloudflare Pages
-- [ ] T073 [US5] Kiểm end-to-end US5 theo Independent Test (tạo `content/posts/zz-sample.md` và `content/posts/zz-sample-bundle/index.md` + ảnh > 1MB, build, kiểm, rồi xoá) — ghi kết quả vào checklist PR
+- [X] T070 [US5] Cài `lib/validate-front-matter.js` và gọi trong `content/posts/posts.11tydata.js`/`projects.11tydata.js` (`eleventyComputed` hoặc `eleventy.before` duyệt file) theo `contracts/content-schema.md` §2: `title` chuỗi bắt buộc; `date` bắt buộc, ISO hợp lệ; `draft`, `toc`, `math`, `showFeaturedImage` boolean nếu có; `categories|tags|series|authors|aliases|images|technologies` là mảng chuỗi nếu có; `lang ∈ {en, vi}`; `description` ≤ 160 ký tự (cảnh báo); vi phạm ⇒ throw `"<file>: <field> <lỗi>"`
+- [X] T071 [US5] Thêm test `test/new-post.test.js`: bài không có `slug` ⇒ permalink từ `hugoUrlize(title)`; `date: 2026-12-31T23:30:00+07:00` ⇒ `/2026/12/…` (rawDate từ front matter thô); `date` chỉ có ngày ⇒ đúng tháng — dùng hàm đọc rawDate tách ra `lib/url/raw-date.js` (refactor từ T018 nếu cần)
+- [X] T072 [P] [US5] Viết `README.md`: giới thiệu, yêu cầu (Node 24), lệnh (`npm start`, `npm run build`, `npm test`, `DRAFTS=true npm start`), **cách viết bài mới** (vị trí file, front matter mẫu, ảnh, shortcode — dẫn `specs/001-hugo-to-eleventy/contracts/content-schema.md`), biến môi trường, deploy Cloudflare Pages
+- [X] T073 [US5] Kiểm end-to-end US5 theo Independent Test (tạo `content/posts/zz-sample.md` và `content/posts/zz-sample-bundle/index.md` + ảnh > 1MB, build, kiểm, rồi xoá) — ghi kết quả vào checklist PR
 
 **Checkpoint**: Thêm bài mới không cần sửa code; SC-009.
 
