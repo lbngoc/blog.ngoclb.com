@@ -9,6 +9,14 @@ import { copyBundleAssets } from "./lib/bundle-assets.js";
 import pluginRss from "@11ty/eleventy-plugin-rss";
 import { excerpt } from "./lib/filters/excerpt.js";
 import { xmlEscape } from "./lib/filters/xml.js";
+import { eleventyImageTransformPlugin } from "@11ty/eleventy-img";
+import syntaxHighlight from "@11ty/eleventy-plugin-syntaxhighlight";
+import { toc } from "./lib/filters/toc.js";
+import { readingTime } from "./lib/filters/reading-time.js";
+import { hoistedCss, withoutHoisted, hasKatex } from "./lib/filters/hoist.js";
+import { resolveFeatured } from "./lib/images/featured.js";
+import { imageSourceFor } from "./lib/images/paths.js";
+import { hugoUrlize } from "./lib/url/hugo-urlize.js";
 import { createMarkdown } from "./lib/markdown/index.js";
 
 export default function (eleventyConfig) {
@@ -50,6 +58,29 @@ export default function (eleventyConfig) {
   eleventyConfig.addFilter("readableDate", readableDate);
   eleventyConfig.addFilter("isoDate", isoDate);
   eleventyConfig.addPlugin(pluginRss);
+  eleventyConfig.addPlugin(syntaxHighlight, { preAttributes: { tabindex: 0 } });
+  eleventyConfig.addPlugin(eleventyImageTransformPlugin, {
+    formats: ["avif", "webp", "auto"],
+    widths: [480, 800, 1200, "auto"],
+    urlPath: "/img/",
+    outputDir: "_site/img/",
+    svgShortCircuit: true,
+    failOnError: false,
+    sharpOptions: { animated: true, limitInputPixels: false },
+    cacheOptions: { directory: ".cache", duration: "1w" },
+    htmlOptions: {
+      imgAttributes: { loading: "lazy", decoding: "async", sizes: "(min-width: 768px) 720px, 100vw" },
+    },
+  });
+  eleventyConfig.addFilter("urlize", hugoUrlize);
+  eleventyConfig.addFilter("toc", (html, opts) => toc(html, opts));
+  eleventyConfig.addFilter("readingTime", readingTime);
+  eleventyConfig.addFilter("hoistedCss", hoistedCss);
+  eleventyConfig.addFilter("withoutHoisted", withoutHoisted);
+  eleventyConfig.addFilter("hasKatex", hasKatex);
+  eleventyConfig.addFilter("featured", (post) => resolveFeatured(post));
+  eleventyConfig.addFilter("imgSrc", (url) => imageSourceFor(url) ?? url);
+  eleventyConfig.addPassthroughCopy({ "node_modules/katex/dist": "assets/katex" });
   eleventyConfig.addFilter("excerpt", excerpt);
   eleventyConfig.addFilter("xmlEscape", xmlEscape);
   eleventyConfig.addFilter("head", (arr, n) => (Array.isArray(arr) ? arr.slice(0, n) : arr));

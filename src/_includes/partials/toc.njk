@@ -1,0 +1,6 @@
+{%- if tocHtml %}
+<details class="mb-8 rounded-lg border border-neutral-200 p-4 lg:hidden dark:border-neutral-800">
+  <summary class="cursor-pointer font-semibold">Table of contents</summary>
+  <div class="toc mt-3">{{ tocHtml | safe }}</div>
+</details>
+{%- endif %}

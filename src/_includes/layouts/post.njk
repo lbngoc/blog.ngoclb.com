@@ -1,8 +1,63 @@
----
-layout: layouts/base.njk
----
-<article>
-  <h1>{{ title }}</h1>
-  {% if page.date and layout != "layouts/page.njk" %}<time datetime="{{ page.date | isoDate }}">{{ page.date | readableDate }}</time>{% endif %}
-  {{ content | safe }}
-</article>
+{% extends "layouts/base.njk" %}
+{% set tocHtml = content | toc({ enabled: toc }) %}
+{% set feat = { data: { images: images, title: title, page: page } } | featured %}
+{% set articleLang = lang or site.lang %}
+
+{% block head %}
+  {%- set hoisted = content | hoistedCss %}
+  {%- if hoisted %}<style>{{ hoisted | safe }}</style>{% endif %}
+  {%- if math or (content | hasKatex) %}<link rel="stylesheet" href="/assets/katex/katex.min.css">{% endif %}
+  {%- for file in customCSS %}<link rel="stylesheet" href="/css/{{ file }}">{% endfor %}
+{% endblock %}
+
+{% block main %}
+{% include "partials/reading-progress.njk" %}
+<div class="mx-auto grid max-w-5xl gap-10 px-4 pt-8 lg:grid-cols-[minmax(0,1fr)_16rem]">
+  <main id="main" class="min-w-0">
+    <article lang="{{ articleLang }}" class="mx-auto max-w-prose">
+      <header class="mb-6">
+        <h1 class="text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{{ title }}</h1>
+        <p class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-neutral-600 dark:text-neutral-400">
+          <time datetime="{{ page.date | isoDate }}">{{ rawDate | readableDate }}</time>
+          <span aria-hidden="true">·</span>
+          <span>{{ content | readingTime }} min read</span>
+          {%- if authors %}
+          <span aria-hidden="true">·</span>
+          <span>{% for a in authors %}<a href="/authors/{{ a | urlize }}/" class="underline hover:no-underline">{{ a }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</span>
+          {%- endif %}
+        </p>
+        {%- if categories %}
+        <p class="mt-2 flex flex-wrap gap-2 text-sm">
+          {%- for c in categories %}<a href="/categories/{{ c | urlize }}/" class="rounded-full bg-primary-50 px-3 py-1 text-primary-700 hover:bg-primary-100 dark:bg-primary-900/40 dark:text-primary-100">{{ c }}</a>{% endfor %}
+        </p>
+        {%- endif %}
+      </header>
+      {%- if feat and showFeaturedImage !== false %}
+      <img src="{{ feat.src }}" alt="" loading="eager" fetchpriority="high" class="mb-8 h-auto w-full rounded-lg">
+      {%- endif %}
+      {% include "partials/toc.njk" %}
+      <div class="prose prose-lg max-w-none dark:prose-invert prose-pre:overflow-x-auto prose-img:rounded">
+        {{ content | withoutHoisted | safe }}
+      </div>
+      {%- if source %}
+      <p class="mt-8 text-sm text-neutral-600 dark:text-neutral-400">Source: <a href="{{ source }}" rel="noopener" class="underline">{{ source }}</a></p>
+      {%- endif %}
+      {%- if tags %}
+      <ul class="mt-8 flex flex-wrap gap-2 text-sm" aria-label="Tags">
+        {%- for t in tags %}<li><a href="/tags/{{ t | urlize }}/" class="rounded bg-neutral-100 px-2 py-1 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700">#{{ t }}</a></li>{% endfor %}
+      </ul>
+      {%- endif %}
+      {%- set shareUrl = (site.url + page.url) | urlencode %}
+      <div class="mt-8 flex flex-wrap items-center gap-3 text-sm" x-data="copyLink">
+        <span class="font-medium">Share:</span>
+        <a class="underline" rel="noopener" href="https://twitter.com/intent/tweet?url={{ shareUrl }}&text={{ title | urlencode }}">X</a>
+        <a class="underline" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u={{ shareUrl }}">Facebook</a>
+        <a class="underline" rel="noopener" href="https://www.linkedin.com/sharing/share-offsite/?url={{ shareUrl }}">LinkedIn</a>
+        <button type="button" x-on:click="copy" class="underline"><span x-show="!copied">Copy link</span><span x-show="copied" x-cloak>Copied!</span></button>
+      </div>
+      {% include "partials/disqus.njk" %}
+    </article>
+  </main>
+  <aside>{% include "partials/toc-aside.njk" %}</aside>
+</div>
+{% endblock %}
