@@ -69,7 +69,7 @@ URL: `/{taxonomy}/` (danh sách term) và `/{taxonomy}/{slug}/`. Dựng bằng c
 
 ## 5. Author
 
-`src/_data/authors.js`: map slug → `{ name, url, avatar?, bio? }`. `ngoclb` có hồ sơ đầy đủ (alias `/about-us/`); tác
+`src/_data/authorProfiles.js` (không đặt tên `authors` — trùng front matter `authors` của bài): map slug → `{ name, url, avatar?, bio? }`. `ngoclb` có hồ sơ đầy đủ (alias `/about-us/`); tác
 giả nguồn (codementor, dev.to, luke-duncan…) chỉ có tên + link. Thiếu entry ⇒ dùng tên trong front matter.
 
 ## 6. Image (ảnh)

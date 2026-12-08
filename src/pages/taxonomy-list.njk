@@ -6,7 +6,8 @@ pagination:
   alias: taxonomy
 permalink: "{{ taxonomy.url }}"
 eleventyComputed:
-  title: "{{ taxonomy.title }} · {{ site.title }}"
+  title: "{{ taxonomy.title }}"
+  description: "Browse all {{ taxonomy.title | lower }} on {{ site.title }}."
 ---
 <main id="main" class="mx-auto max-w-5xl px-4 py-8">
   <h1 class="mb-6 text-3xl font-bold tracking-tight">{{ taxonomy.title }}</h1>

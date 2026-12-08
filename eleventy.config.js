@@ -18,6 +18,9 @@ import { seriesPosts, prevNext, popularTerms, termsOf } from "./lib/collections/
 import { resolveFeatured, resolveImages } from "./lib/images/featured.js";
 import { imageSourceFor } from "./lib/images/paths.js";
 import { hugoUrlize } from "./lib/url/hugo-urlize.js";
+import site from "./src/_data/site.js";
+import { jsonLd } from "./lib/filters/json-ld.js";
+import { metaDescription, pickDescription } from "./lib/filters/meta.js";
 import { createMarkdown } from "./lib/markdown/index.js";
 
 export default function (eleventyConfig) {
@@ -74,6 +77,11 @@ export default function (eleventyConfig) {
     },
   });
   eleventyConfig.addFilter("urlize", hugoUrlize);
+  eleventyConfig.addFilter("metaDescription", (text) => metaDescription(text));
+  eleventyConfig.addFilter("jsonLd", function () {
+    const ctx = this.ctx ?? this.context?.ctx ?? {};
+    return jsonLd(ctx.page, { ...ctx, metaDescription: pickDescription(ctx, ctx.content) }, site);
+  });
   eleventyConfig.addFilter("toc", (html, opts) => toc(html, opts));
   eleventyConfig.addFilter("readingTime", readingTime);
   eleventyConfig.addFilter("hoistedCss", hoistedCss);

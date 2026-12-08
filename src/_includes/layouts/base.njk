@@ -4,11 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   {% include "partials/theme-script.njk" %}
-  <title>{{ title or site.title }}</title>
+  {% include "partials/seo.njk" %}
   <link rel="stylesheet" href="/assets/main.css">
   <script defer src="/assets/js/main.js"></script>
   <script defer src="/assets/js/alpine.min.js"></script>
   {% block head %}{% endblock %}
+  {% include "partials/analytics.njk" %}
 </head>
 <body class="min-h-screen bg-white text-neutral-900 antialiased dark:bg-neutral-950 dark:text-neutral-100">
   <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-primary-600 focus:px-3 focus:py-2 focus:text-white">Skip to content</a>

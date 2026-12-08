@@ -106,11 +106,50 @@ for (const file of htmlFiles) {
   if (dynamic >= 100) fail("redirects", `dynamic rule ${dynamic} ≥ 100`);
 }
 
+// --- 4. SEO
+const SITE_URL = "https://blog.ngoclb.com";
+let seoPages = 0;
+for (const file of htmlFiles) {
+  const rel = "/" + file.slice(SITE.length + 1).replace(/\\/g, "/");
+  if (rel === "/404.html") continue;
+  const pageUrl = rel.endsWith("/index.html") ? rel.slice(0, -"index.html".length) : rel;
+  const html = readFileSync(file, "utf8");
+  seoPages++;
+  const canon = [...html.matchAll(/<link[^>]+rel="canonical"[^>]*>/gi)];
+  if (canon.length !== 1) fail("seo", `${pageUrl}: ${canon.length} canonical (cần đúng 1)`);
+  else if (!new RegExp(`href="${SITE_URL}/`).test(canon[0][0])) fail("seo", `${pageUrl}: canonical không bắt đầu ${SITE_URL}/`);
+  if (!/<meta[^>]+name="description"[^>]+content="[^"]+"/i.test(html)) fail("seo", `${pageUrl}: thiếu meta description`);
+  if (!/<meta[^>]+property="og:title"/i.test(html)) fail("seo", `${pageUrl}: thiếu og:title`);
+  const og = /<meta[^>]+property="og:image"[^>]+content="([^"]+)"/i.exec(html);
+  if (og && og[1].startsWith(SITE_URL + "/") && !fileExists(og[1].slice(SITE_URL.length))) fail("seo", `${pageUrl}: og:image không tồn tại (${og[1]})`);
+  if (/^\/\d{4}\/\d{2}\//.test(pageUrl)) {
+    const ld = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/i.exec(html);
+    try {
+      const graph = JSON.parse(ld?.[1] ?? "null")?.["@graph"] ?? [];
+      if (!graph.some((n) => n["@type"] === "BlogPosting")) fail("seo", `${pageUrl}: JSON-LD thiếu BlogPosting`);
+    } catch {
+      fail("seo", `${pageUrl}: JSON-LD không parse được`);
+    }
+  }
+}
+{
+  const sm = join(SITE, "sitemap.xml");
+  if (!existsSync(sm)) fail("seo", "thiếu sitemap.xml");
+  else {
+    for (const m of readFileSync(sm, "utf8").matchAll(/<loc>([^<]+)<\/loc>/g)) {
+      const path = m[1].replace(SITE_URL, "");
+      if (!m[1].startsWith(SITE_URL + "/")) fail("seo", `sitemap: URL ngoài domain ${m[1]}`);
+      else if (!fileExists(path)) fail("seo", `sitemap: ${path} không tồn tại`);
+      else if (matchRule(path)) fail("seo", `sitemap: ${path} là URL redirect`);
+    }
+  }
+}
+
 // --- tóm tắt
 const mark = (g) => (errors[g]?.length ? `✗ ${errors[g].length}` : "✓");
 const missing = errors.inventory?.length ?? 0;
 console.log(
-  `inventory ${mark("inventory")} (${invChecked} mục, ${missing} lỗi) · links ${mark("links")} (${linkCount} link, ${htmlFiles.length} trang) · redirects ${mark("redirects")} (${rules.length} rule)`,
+  `inventory ${mark("inventory")} (${invChecked} mục, ${missing} lỗi) · links ${mark("links")} (${linkCount} link, ${htmlFiles.length} trang) · redirects ${mark("redirects")} (${rules.length} rule) · seo ${mark("seo")} (${seoPages} trang)`,
 );
 let bad = 0;
 for (const [group, list] of Object.entries(errors)) {

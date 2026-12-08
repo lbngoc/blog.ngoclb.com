@@ -7,7 +7,8 @@ pagination:
   alias: pagePosts
 permalink: "{% if pagination.pageNumber == 0 %}/{% else %}/page/{{ pagination.pageNumber + 1 }}/{% endif %}"
 eleventyComputed:
-  title: "{% if pagination.pageNumber == 0 %}{{ site.title }} — {{ site.description }}{% else %}Page {{ pagination.pageNumber + 1 }} · {{ site.title }}{% endif %}"
+  title: "{% if pagination.pageNumber == 0 %}{{ site.title }}{% else %}Page {{ pagination.pageNumber + 1 }}{% endif %}"
+  description: "{{ site.description }}. Notes on web development, tooling and projects."
 ---
 <main id="main" class="mx-auto max-w-5xl px-4 py-8">
   {%- if pagination.pageNumber == 0 %}

@@ -6,12 +6,13 @@ pagination:
   alias: term
 permalink: "{{ term.url }}"
 eleventyComputed:
-  title: "{{ term.name }} · {{ site.title }}"
+  title: "{{ term.name }}"
+  description: "{{ term.description or ('Posts and projects filed under ' + term.name + ' (' + term.taxonomy + ') on ' + site.title + '.') }}"
 ---
 <main id="main" class="mx-auto max-w-5xl px-4 py-8">
   <p class="text-sm"><a href="/{{ term.taxonomy }}/" class="underline">{{ term.taxonomy | capitalize }}</a></p>
   <h1 class="mt-1 mb-4 text-3xl font-bold tracking-tight">{{ term.name }}</h1>
-  {%- set profile = authors[term.slug] if term.taxonomy == "authors" else null %}
+  {%- set profile = authorProfiles[term.slug] if term.taxonomy == "authors" else null %}
   {%- if profile and profile.bio %}
   <p class="mb-6 max-w-prose text-lg text-neutral-700 dark:text-neutral-300">{{ profile.bio }}{% if profile.url %} <a href="{{ profile.url }}" rel="me noopener" class="underline">{{ profile.url }}</a>{% endif %}</p>
   {%- elif term.description %}
