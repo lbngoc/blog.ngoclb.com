@@ -71,6 +71,27 @@ function convert(file, extra = {}) {
   return { data: out, body, text };
 }
 
+// `images` trỏ file không có trong nguồn (gõ nhầm `-`/`_`) ⇒ sửa theo file thật; không sửa được ⇒ cảnh báo.
+const fixedImages = [];
+function fixImageRefs(data, title, bundleDir) {
+  if (!Array.isArray(data.images)) return;
+  data.images = data.images.map((img) => {
+    if (/^https?:\/\//.test(img)) return img;
+    const exists = (p) => existsSync(join(src, "content/images", p)) || (bundleDir && existsSync(join(bundleDir, p)));
+    if (exists(img)) return img;
+    const dir = dirname(join(src, "content/images", img));
+    const norm = (n) => n.replace(/[-_]/g, "").toLowerCase();
+    const hit = existsSync(dir) ? readdirSync(dir).find((f) => norm(f) === norm(basename(img))) : null;
+    if (hit) {
+      const alt = join(dirname(img), hit).split("\\").join("/");
+      fixedImages.push(`${title}: ${img} → ${alt}`);
+      return alt;
+    }
+    console.warn(`⚠ ảnh không có trong nguồn: ${img} (${title})`);
+    return img;
+  });
+}
+
 const viRatio = (s) => {
   const letters = s.match(LETTER)?.length || 0;
   return letters ? (s.match(VI)?.length || 0) / letters : 0;
@@ -112,6 +133,7 @@ for (const name of readdirSync(postDir)) {
     continue;
   }
   const { data, body } = convert(file, { slug });
+  fixImageRefs(data, data.title, isBundle ? p : null);
   const vi = viRatio(`${data.title ?? ""} ${body}`) > 0.03;
   if (vi) {
     data.lang = "vi";
@@ -146,6 +168,7 @@ for (const name of readdirSync(projDir)) {
     continue;
   }
   const { data, body } = convert(file, { slug });
+  fixImageRefs(data, data.title, null);
   mkdirSync("content/projects", { recursive: true });
   writeFileSync(join("content/projects", name), serialize(data, body));
   report.projects++;
@@ -198,6 +221,7 @@ for (const [root, skip] of staticRoots) {
 console.log(
   `posts: ${report.posts + report.drafts} (${report.posts} public, ${report.drafts} draft) · projects: ${report.projects} · pages: ${report.pages} · terms: ${report.terms} · images: ${report.images} · static: ${report.static} · lang=vi: ${viList.length}`,
 );
+if (fixedImages.length) console.log(`images fixed:\n  ${fixedImages.join("\n  ")}`);
 if (viList.length) console.log(`lang=vi:\n  ${viList.join("\n  ")}`);
 if (mismatches) {
   console.error(`${mismatches} URL mismatch`);

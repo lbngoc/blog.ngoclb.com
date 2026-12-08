@@ -103,3 +103,6 @@ pre[data-linenos] .ln::before { counter-increment: ln; content: counter(ln); dis
   html { scroll-behavior: auto; }
   *, ::before, ::after { animation: none !important; transition: none !important; }
 }
+
+/* <picture> do eleventy-img sinh ra phải để img chiếm trọn khung card/gallery */
+a.aspect-video > picture { display: contents; }

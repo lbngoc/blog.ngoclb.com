@@ -55,6 +55,22 @@
         <a class="underline" rel="noopener" href="https://www.linkedin.com/sharing/share-offsite/?url={{ shareUrl }}">LinkedIn</a>
         <button type="button" x-on:click="copy" class="underline"><span x-show="!copied">Copy link</span><span x-show="copied" x-cloak>Copied!</span></button>
       </div>
+      {%- set series_ = collections.posts | seriesPosts(series) %}
+      {%- if series_.length > 1 %}
+      <nav aria-label="In this series" class="mt-10 rounded-lg border border-neutral-200 p-4 dark:border-neutral-800">
+        <p class="font-semibold">In this series: {{ series | first }}</p>
+        <ol class="mt-2 list-decimal pl-5">
+          {%- for p in series_ %}<li>{% if p.url == page.url %}<span aria-current="page" class="font-semibold">{{ p.data.title }}</span>{% else %}<a href="{{ p.url }}" class="underline">{{ p.data.title }}</a>{% endif %}</li>{% endfor %}
+        </ol>
+      </nav>
+      {%- endif %}
+      {%- set pn = collections.posts | prevNext(page.url) %}
+      {%- if pn.older or pn.newer %}
+      <nav aria-label="Post navigation" class="mt-10 grid gap-4 text-sm sm:grid-cols-2">
+        {%- if pn.older %}<a href="{{ pn.older.url }}" rel="prev" class="rounded-lg border border-neutral-200 p-4 hover:bg-neutral-50 dark:border-neutral-800 dark:hover:bg-neutral-900"><span class="block text-neutral-600 dark:text-neutral-400">← Older</span><span class="font-medium">{{ pn.older.data.title }}</span></a>{% else %}<span></span>{% endif %}
+        {%- if pn.newer %}<a href="{{ pn.newer.url }}" rel="next" class="rounded-lg border border-neutral-200 p-4 text-right hover:bg-neutral-50 dark:border-neutral-800 dark:hover:bg-neutral-900"><span class="block text-neutral-600 dark:text-neutral-400">Newer →</span><span class="font-medium">{{ pn.newer.data.title }}</span></a>{% endif %}
+      </nav>
+      {%- endif %}
       {% include "partials/disqus.njk" %}
     </article>
   </main>

@@ -4,7 +4,7 @@ date: '2016-08-12T17:32:11+07:00'
 preview: http://juniorexplorers.com/
 images:
   - 2016/04/junior-explorers-1.png
-  - 2016/04/junior-explorers-2.png
+  - 2016/04/junior_explorers-2.png
 technologies:
   - PHP
   - MySQL

@@ -1,13 +1,24 @@
 ---
 layout: layouts/base.njk
 permalink: /portfolio/
-title: Portfolio
+title: Portfolio · ngoclb
 ---
-<main id="main">
-  <h1>Portfolio</h1>
-  <ul>
-    {% for project in collections.projects %}
-    <li><a href="{{ project.url }}">{{ project.data.title }}</a></li>
-    {% endfor %}
+{%- set techs = collections.taxonomies | termsOf("technologies") %}
+<main id="main" class="mx-auto max-w-5xl px-4 py-8" x-data="{ active: 'all' }">
+  <h1 class="mb-2 text-3xl font-bold tracking-tight">Portfolio</h1>
+  <p class="mb-6 text-neutral-700 dark:text-neutral-300">Completed projects. Pick a technology to filter.</p>
+  <ul class="mb-8 flex flex-wrap gap-2 text-sm" aria-label="Filter by technology">
+    <li><button type="button" x-on:click="active = 'all'" x-bind:aria-pressed="active === 'all'" x-bind:class="active === 'all' ? 'bg-primary-600 text-white' : 'bg-neutral-100 dark:bg-neutral-800'" class="rounded-full px-3 py-1.5" x-cloak>All</button></li>
+    {%- for t in techs %}
+    <li><a href="{{ t.url }}" x-on:click.prevent="active = '{{ t.slug }}'" x-bind:class="active === '{{ t.slug }}' ? 'bg-primary-600 text-white' : 'bg-neutral-100 dark:bg-neutral-800'" class="inline-block rounded-full bg-neutral-100 px-3 py-1.5 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700">{{ t.name }} <span class="opacity-70">{{ t.items | length }}</span></a></li>
+    {%- endfor %}
   </ul>
+  <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+    {%- for project in collections.projects %}
+    <div data-tech="{% for t in project.data.technologies %}{{ t | urlize }}{% if not loop.last %}|{% endif %}{% endfor %}"
+      x-show="active === 'all' || $el.dataset.tech.split('|').includes(active)">
+      {% include "partials/project-card.njk" %}
+    </div>
+    {%- endfor %}
+  </div>
 </main>

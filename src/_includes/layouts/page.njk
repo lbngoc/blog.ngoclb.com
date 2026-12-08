@@ -1,8 +1,9 @@
----
-layout: layouts/base.njk
----
-<article>
-  <h1>{{ title }}</h1>
-  {% if page.date and layout != "layouts/page.njk" %}<time datetime="{{ page.date | isoDate }}">{{ page.date | readableDate }}</time>{% endif %}
-  {{ content | safe }}
-</article>
+{% extends "layouts/base.njk" %}
+{% block main %}
+<main id="main" class="mx-auto max-w-3xl px-4 py-8">
+  <article lang="{{ lang or site.lang }}">
+    <h1 class="text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{{ title }}</h1>
+    <div class="prose prose-lg mt-6 max-w-none dark:prose-invert">{{ content | safe }}</div>
+  </article>
+</main>
+{% endblock %}

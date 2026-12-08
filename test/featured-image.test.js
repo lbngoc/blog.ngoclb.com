@@ -28,7 +28,8 @@ test("URL ngoài giữ nguyên", () => {
 
 test("file trong thư mục bundle", () => {
   const r = resolveFeatured(post(["thumb.jpg"], join(dir, "posts/bundle/index.md")), { imagesRoot: join(dir, "images") });
-  assert.equal(r.src, "thumb.jpg");
+  assert.ok(r.src.endsWith("posts/bundle/thumb.jpg"));
+  assert.ok(r.src.startsWith("/"));
   assert.equal(r.url, "/2024/02/b/thumb.jpg");
 });
 

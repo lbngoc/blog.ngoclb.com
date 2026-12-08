@@ -6,17 +6,18 @@ pagination:
   alias: taxonomy
 permalink: "{{ taxonomy.url }}"
 eleventyComputed:
-  title: "{{ taxonomy.title }}"
+  title: "{{ taxonomy.title }} · {{ site.title }}"
 ---
-<main id="main">
-  <h1>{{ taxonomy.title }}</h1>
-  {% if taxonomy.terms.length %}
-  <ul>
-    {% for term in taxonomy.terms %}
-    <li><a href="{{ term.url }}">{{ term.name }}</a> ({{ term.items.length }})</li>
-    {% endfor %}
+<main id="main" class="mx-auto max-w-5xl px-4 py-8">
+  <h1 class="mb-6 text-3xl font-bold tracking-tight">{{ taxonomy.title }}</h1>
+  {%- if taxonomy.terms.length %}
+  <ul class="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
+    {%- for term in taxonomy.terms %}
+    <li><a href="{{ term.url }}" class="flex items-center justify-between rounded-lg border border-neutral-200 px-4 py-3 hover:bg-neutral-50 dark:border-neutral-800 dark:hover:bg-neutral-900">
+      <span class="font-medium">{{ term.name }}</span><span class="rounded-full bg-neutral-100 px-2 py-0.5 text-xs dark:bg-neutral-800" aria-label="{{ term.items.length }} items">{{ term.items.length }}</span></a></li>
+    {%- endfor %}
   </ul>
-  {% else %}
-  <p>Nothing here yet.</p>
-  {% endif %}
+  {%- else %}
+  <p class="text-neutral-600 dark:text-neutral-400">Nothing here yet.</p>
+  {%- endif %}
 </main>

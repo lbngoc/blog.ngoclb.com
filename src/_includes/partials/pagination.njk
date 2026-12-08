@@ -1,0 +1,9 @@
+{%- if pagination.pages.length > 1 %}
+<nav aria-label="Pagination" class="mt-10 flex flex-wrap items-center justify-center gap-2 text-sm">
+  {%- if pagination.href.previous %}<a href="{{ pagination.href.previous }}" rel="prev" class="rounded-md border border-neutral-300 px-3 py-2 hover:bg-neutral-100 dark:border-neutral-700 dark:hover:bg-neutral-800">← Previous</a>{% endif %}
+  {%- for href in pagination.hrefs %}
+  <a href="{{ href }}" class="min-w-10 rounded-md px-3 py-2 text-center hover:bg-neutral-100 dark:hover:bg-neutral-800{% if loop.index0 == pagination.pageNumber %} bg-primary-600 font-semibold text-white hover:bg-primary-600 dark:hover:bg-primary-600{% endif %}"{% if loop.index0 == pagination.pageNumber %} aria-current="page"{% endif %}>{{ loop.index }}</a>
+  {%- endfor %}
+  {%- if pagination.href.next %}<a href="{{ pagination.href.next }}" rel="next" class="rounded-md border border-neutral-300 px-3 py-2 hover:bg-neutral-100 dark:border-neutral-700 dark:hover:bg-neutral-800">Next →</a>{% endif %}
+</nav>
+{%- endif %}

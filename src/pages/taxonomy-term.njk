@@ -6,18 +6,28 @@ pagination:
   alias: term
 permalink: "{{ term.url }}"
 eleventyComputed:
-  title: "{{ term.name }}"
+  title: "{{ term.name }} · {{ site.title }}"
 ---
-<main id="main">
-  <h1>{{ term.name }}</h1>
-  {% if term.description %}<p>{{ term.description }}</p>{% endif %}
-  {% if term.items.length %}
-  <ul>
-    {% for item in term.items %}
-    <li><a href="{{ item.url }}">{{ item.data.title }}</a> <time datetime="{{ item.date | isoDate }}">{{ item.date | readableDate }}</time></li>
-    {% endfor %}
-  </ul>
-  {% else %}
-  <p>Nothing here yet.</p>
-  {% endif %}
+<main id="main" class="mx-auto max-w-5xl px-4 py-8">
+  <p class="text-sm"><a href="/{{ term.taxonomy }}/" class="underline">{{ term.taxonomy | capitalize }}</a></p>
+  <h1 class="mt-1 mb-4 text-3xl font-bold tracking-tight">{{ term.name }}</h1>
+  {%- set profile = authors[term.slug] if term.taxonomy == "authors" else null %}
+  {%- if profile and profile.bio %}
+  <p class="mb-6 max-w-prose text-lg text-neutral-700 dark:text-neutral-300">{{ profile.bio }}{% if profile.url %} <a href="{{ profile.url }}" rel="me noopener" class="underline">{{ profile.url }}</a>{% endif %}</p>
+  {%- elif term.description %}
+  <p class="mb-6 max-w-prose text-lg text-neutral-700 dark:text-neutral-300">{{ term.description }}</p>
+  {%- endif %}
+  {%- if term.items.length %}
+  <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+    {%- for item in term.items %}
+    {%- if item.url.indexOf("/project/") == 0 %}
+    {%- set project = item %}{% include "partials/project-card.njk" %}
+    {%- else %}
+    {%- set post = item %}{% include "partials/post-card.njk" %}
+    {%- endif %}
+    {%- endfor %}
+  </div>
+  {%- else %}
+  <p class="text-neutral-600 dark:text-neutral-400">Nothing here yet.</p>
+  {%- endif %}
 </main>

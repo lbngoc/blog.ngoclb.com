@@ -1,0 +1,19 @@
+{#- biến: post (collection item), eager (bool) -#}
+{%- set feat = post | featured %}
+<article class="group flex flex-col overflow-hidden rounded-lg border border-neutral-200 bg-white transition-shadow hover:shadow-md dark:border-neutral-800 dark:bg-neutral-900" lang="{{ post.data.lang or site.lang }}">
+  {%- if feat %}
+  <a href="{{ post.url }}" tabindex="-1" aria-hidden="true" class="block aspect-video overflow-hidden bg-neutral-100 dark:bg-neutral-800">
+    <img src="{{ feat.src }}" alt="" class="h-full w-full object-cover"{% if eager %} loading="eager" fetchpriority="high"{% endif %}>
+  </a>
+  {%- endif %}
+  <div class="flex flex-1 flex-col p-4">
+    <h2 class="text-lg font-semibold leading-snug"><a href="{{ post.url }}" class="hover:underline focus-visible:underline">{{ post.data.title }}</a></h2>
+    <p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400"><time datetime="{{ post.date | isoDate }}">{{ post.data.rawDate | readableDate }}</time></p>
+    <p class="mt-2 flex-1 text-sm text-neutral-700 dark:text-neutral-300">{{ post.data.description or post.data.summary or (post.templateContent | excerpt) }}</p>
+    {%- if post.data.tags %}
+    <ul class="mt-3 flex flex-wrap gap-2 text-xs" aria-label="Tags">
+      {%- for t in post.data.tags | head(3) %}<li><a href="/tags/{{ t | urlize }}/" class="rounded bg-neutral-100 px-2 py-1 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700">#{{ t }}</a></li>{% endfor %}
+    </ul>
+    {%- endif %}
+  </div>
+</article>
