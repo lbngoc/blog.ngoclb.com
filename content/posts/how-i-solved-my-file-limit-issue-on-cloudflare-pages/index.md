@@ -159,7 +159,7 @@ For more examples and usage, check out:
 
 To connect Cloudflare R2, open the app → **Manage** → choose **S3 API** → enter your API Tokens and endpoint → click **Save**.
 
-![PicList S3 API setup screen](https://chatgpt.com/Pasted%20image%2020251023174113.png)
+![PicList S3 API setup screen](Pasted%20image%2020251023174113.png)
 
 Once connected, you can upload and manage your media directly from the app.
 

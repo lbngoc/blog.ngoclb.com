@@ -145,12 +145,56 @@ for (const file of htmlFiles) {
   }
 }
 
+// --- 5. content (R13) + budget
+const warnings = [];
+{
+  let posts = 0;
+  let projects = 0;
+  for (const file of htmlFiles) {
+    const rel = "/" + file.slice(SITE.length + 1).replace(/\\/g, "/");
+    const pageUrl = rel.endsWith("/index.html") ? rel.slice(0, -"index.html".length) : rel;
+    if (/^\/\d{4}\/\d{2}\/[^/]+\/$/.test(pageUrl)) posts++;
+    else if (/^\/project\/[^/]+\/$/.test(pageUrl)) projects++;
+    const html = readFileSync(file, "utf8");
+    const noCode = html.replace(/<(pre|code|script|style)\b[\s\S]*?<\/\1>/gi, "");
+    if (/\{\{[<%]/.test(noCode)) fail("content", `${pageUrl}: còn shortcode Hugo chưa xử lý`);
+    for (const m of noCode.matchAll(/<img\b[^>]*>/gi)) {
+      const tag = m[0];
+      const src = /\bsrc="([^"]*)"/i.exec(tag)?.[1] ?? "";
+      if (!/\balt=/i.test(tag)) warnings.push(`${pageUrl}: <img> thiếu alt (${src.slice(0, 60)})`);
+      if (!/\.svg(\?|$)/i.test(src) && !(/\bwidth=/i.test(tag) && /\bheight=/i.test(tag))) {
+        fail("content", `${pageUrl}: <img> thiếu width/height (${src.slice(0, 80)})`);
+      }
+      if (/\/content\//.test(src)) fail("content", `${pageUrl}: <img> trỏ file nguồn ${src}`);
+    }
+  }
+  const wantPosts = inventory.filter((i) => i.kind === "post").length;
+  const wantProjects = inventory.filter((i) => i.kind === "project").length;
+  if (posts !== wantPosts) fail("content", `số bài công khai ${posts} ≠ inventory ${wantPosts}`);
+  if (projects !== wantProjects) fail("content", `số project ${projects} ≠ inventory ${wantProjects}`);
+
+  const all = walk(SITE);
+  const MiB = 1024 * 1024;
+  let bytes = 0;
+  for (const f of all) {
+    const size = statSync(f).size;
+    bytes += size;
+    if (size >= 25 * MiB) fail("budget", `${f.slice(SITE.length)}: ${(size / MiB).toFixed(1)} MiB ≥ 25 MiB`);
+  }
+  if (all.length >= 20000) fail("budget", `${all.length} file ≥ 20.000`);
+  console.log(`budget: ${all.length} file, ${(bytes / MiB).toFixed(1)} MiB · bài ${posts} · project ${projects}`);
+}
+
 // --- tóm tắt
 const mark = (g) => (errors[g]?.length ? `✗ ${errors[g].length}` : "✓");
 const missing = errors.inventory?.length ?? 0;
 console.log(
-  `inventory ${mark("inventory")} (${invChecked} mục, ${missing} lỗi) · links ${mark("links")} (${linkCount} link, ${htmlFiles.length} trang) · redirects ${mark("redirects")} (${rules.length} rule) · seo ${mark("seo")} (${seoPages} trang)`,
+  `inventory ${mark("inventory")} (${invChecked} mục, ${missing} lỗi) · links ${mark("links")} (${linkCount} link, ${htmlFiles.length} trang) · redirects ${mark("redirects")} (${rules.length} rule) · seo ${mark("seo")} (${seoPages} trang) · content ${mark("content")} · budget ${mark("budget")}`,
 );
+if (warnings.length) {
+  console.warn(`\ncảnh báo: ${warnings.length} <img> thiếu alt`);
+  for (const w of warnings.slice(0, 10)) console.warn("  - " + w);
+}
 let bad = 0;
 for (const [group, list] of Object.entries(errors)) {
   bad += list.length;

@@ -92,6 +92,21 @@ function fixImageRefs(data, title, bundleDir) {
   });
 }
 
+// `![](https://host/<tên-file>)` mà <tên-file> là file có sẵn trong thư mục bài (Obsidian tự gắn host nhầm) ⇒ trỏ về file đó.
+const fixedLinks = [];
+function fixBundleImageLinks(body, bundleDir, title) {
+  if (!bundleDir) return body;
+  return body.replace(/(!\[[^\]]*\]\()https?:\/\/[^/\s)]+\/([^/\s)]+)(\))/g, (all, a, name, c) => {
+    let decoded = name;
+    try {
+      decoded = decodeURIComponent(name);
+    } catch {}
+    if (!existsSync(join(bundleDir, decoded))) return all;
+    fixedLinks.push(`${title}: ${name}`);
+    return `${a}${name}${c}`;
+  });
+}
+
 const viRatio = (s) => {
   const letters = s.match(LETTER)?.length || 0;
   return letters ? (s.match(VI)?.length || 0) / letters : 0;
@@ -132,7 +147,8 @@ for (const name of readdirSync(postDir)) {
     mismatches++;
     continue;
   }
-  const { data, body } = convert(file, { slug });
+  const { data, body: rawBody } = convert(file, { slug });
+  const body = fixBundleImageLinks(rawBody, isBundle ? p : null, data.title);
   fixImageRefs(data, data.title, isBundle ? p : null);
   const vi = viRatio(`${data.title ?? ""} ${body}`) > 0.03;
   if (vi) {
@@ -221,6 +237,7 @@ for (const [root, skip] of staticRoots) {
 console.log(
   `posts: ${report.posts + report.drafts} (${report.posts} public, ${report.drafts} draft) · projects: ${report.projects} · pages: ${report.pages} · terms: ${report.terms} · images: ${report.images} · static: ${report.static} · lang=vi: ${viList.length}`,
 );
+if (fixedLinks.length) console.log(`image links fixed:\n  ${fixedLinks.join("\n  ")}`);
 if (fixedImages.length) console.log(`images fixed:\n  ${fixedImages.join("\n  ")}`);
 if (viList.length) console.log(`lang=vi:\n  ${viList.join("\n  ")}`);
 if (mismatches) {
