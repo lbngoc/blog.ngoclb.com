@@ -1,0 +1,4 @@
+---
+aliases:
+  - linux-and-ubuntu
+---

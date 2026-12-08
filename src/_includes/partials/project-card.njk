@@ -1,0 +1,20 @@
+{#- biến: project (collection item) -#}
+{%- set feat = project | featured %}
+<article class="flex flex-col overflow-hidden rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
+  {%- if feat %}
+  <a href="{{ project.url }}" tabindex="-1" aria-hidden="true" class="block aspect-video overflow-hidden bg-neutral-100 dark:bg-neutral-800">
+    <img src="{{ feat.src }}" alt="" class="h-full w-full object-cover object-top">
+  </a>
+  {%- endif %}
+  <div class="flex flex-1 flex-col p-4">
+    <h2 class="text-lg font-semibold leading-snug"><a href="{{ project.url }}" class="hover:underline focus-visible:underline">{{ project.data.title }}</a></h2>
+    {%- if project.data.technologies %}
+    <ul class="mt-3 flex flex-1 flex-wrap content-start gap-2 text-xs" aria-label="Technologies">
+      {%- for t in project.data.technologies %}<li><a href="/technologies/{{ t | urlize }}/" class="rounded bg-primary-50 px-2 py-1 text-primary-700 hover:bg-primary-100 dark:bg-primary-900/40 dark:text-primary-100">{{ t }}</a></li>{% endfor %}
+    </ul>
+    {%- endif %}
+    {%- if project.data.preview %}
+    <p class="mt-4"><a href="{{ project.data.preview }}" rel="noopener" class="inline-block rounded-md bg-primary-600 px-3 py-2 text-sm font-medium text-white hover:bg-primary-700">Live preview<span class="sr-only"> of {{ project.data.title }} (opens a new site)</span></a></p>
+    {%- endif %}
+  </div>
+</article>

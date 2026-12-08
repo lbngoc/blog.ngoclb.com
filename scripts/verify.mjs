@@ -1,0 +1,239 @@
+#!/usr/bin/env node
+// Chặn build khi thiếu URL cũ / link gãy / redirect sai. Chạy sau `eleventy` (npm run build).
+import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
+import { join, posix } from "node:path";
+
+const SITE = "_site";
+const errors = {};
+const fail = (group, msg) => (errors[group] ??= []).push(msg);
+
+if (!existsSync(SITE)) {
+  console.error("verify: thiếu thư mục _site — chạy `npm run build:blog` trước");
+  process.exit(1);
+}
+
+const walk = (dir) =>
+  readdirSync(dir).flatMap((n) => {
+    const p = join(dir, n);
+    return statSync(p).isDirectory() ? walk(p) : [p];
+  });
+
+// --- _redirects
+const redirectsPath = join(SITE, "_redirects");
+const rules = [];
+if (existsSync(redirectsPath)) {
+  for (const line of readFileSync(redirectsPath, "utf8").split("\n")) {
+    const t = line.trim();
+    if (!t || t.startsWith("#")) continue;
+    const [from, to, status] = t.split(/\s+/);
+    const re = new RegExp(
+      "^" +
+        from
+          .replace(/[.+?^${}()|[\]\\]/g, "\\$&")
+          .replace(/\*/g, "(.*)")
+          .replace(/:[A-Za-z_]\w*/g, "[^/]+") +
+        "$",
+    );
+    rules.push({ from, to, status: Number(status) || 302, re, dynamic: /\*|:[A-Za-z_]/.test(from) });
+  }
+}
+const matchRule = (path) => rules.find((r) => r.re.test(path));
+const external = (u) => /^https?:\/\//.test(u);
+
+function fileExists(path) {
+  const clean = decodeURI(path.split(/[?#]/)[0]);
+  if (clean.endsWith("/")) return existsSync(join(SITE, clean, "index.html"));
+  const f = join(SITE, clean);
+  if (existsSync(f)) return statSync(f).isFile() || existsSync(join(f, "index.html"));
+  return false;
+}
+const resolves = (path) => fileExists(path) || !!matchRule(path.split(/[?#]/)[0]);
+
+// --- 1. inventory
+const inventory = JSON.parse(readFileSync("legacy/url-inventory.json", "utf8"));
+let invChecked = 0;
+for (const item of inventory) {
+  invChecked++;
+  if (item.expect === 200) {
+    if (!fileExists(item.path)) fail("inventory", `thiếu ${item.path} (${item.kind})`);
+  } else {
+    const rule = matchRule(item.path) ?? matchRule(item.path.replace(/\/$/, ""));
+    if (!rule) fail("inventory", `thiếu redirect cho ${item.path} (${item.kind}, mong ${item.expect})`);
+    else {
+      if (rule.status !== item.expect) fail("inventory", `${item.path}: mã ${rule.status}, mong ${item.expect}`);
+      if (!external(rule.to) && !fileExists(rule.to)) fail("inventory", `${item.path} → ${rule.to} không tồn tại`);
+    }
+  }
+}
+
+// --- 2. links
+const htmlFiles = walk(SITE).filter((f) => f.endsWith(".html"));
+const ATTR = /\b(?:href|src|poster|data-src)\s*=\s*"([^"]*)"|\bsrcset\s*=\s*"([^"]*)"/gi;
+let linkCount = 0;
+for (const file of htmlFiles) {
+  const rel = "/" + file.slice(SITE.length + 1).replace(/\\/g, "/");
+  const pageUrl = rel.endsWith("/index.html") ? rel.slice(0, -"index.html".length) : rel;
+  const html = readFileSync(file, "utf8")
+    .replace(/<(script|style)[\s\S]*?<\/\1>/gi, "")
+    .replace(/<!--[\s\S]*?-->/g, "");
+  for (const m of html.matchAll(ATTR)) {
+    const urls = m[1] !== undefined ? [m[1]] : m[2].split(",").map((s) => s.trim().split(/\s+/)[0]);
+    for (const u of urls) {
+      if (!u || u.startsWith("#") || /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(u)) continue;
+      const abs = u.startsWith("/") ? u : posix.join(posix.dirname(pageUrl.endsWith("/") ? pageUrl + "x" : pageUrl), u);
+      linkCount++;
+      if (!resolves(abs)) fail("links", `${pageUrl} → ${u}`);
+    }
+  }
+}
+
+// --- 3. redirects (R-1, R-2, R-3)
+{
+  const seen = new Set();
+  let dynamic = 0;
+  for (const r of rules) {
+    if (seen.has(r.from)) fail("redirects", `from trùng: ${r.from}`);
+    seen.add(r.from);
+    if (r.dynamic) dynamic++;
+    if (!r.dynamic && fileExists(r.from) && !r.from.endsWith("/_redirects")) fail("redirects", `from trùng trang 200: ${r.from}`);
+    if (external(r.to)) continue;
+    const target = r.to.split(/[?#]/)[0];
+    if (!fileExists(target)) fail("redirects", `${r.from} → ${r.to} không tồn tại`);
+    const hop = rules.find((o) => o !== r && !o.dynamic && o.from === target);
+    if (hop) fail("redirects", `chain/loop: ${r.from} → ${r.to} → ${hop.to}`);
+  }
+  if (rules.length - dynamic >= 2000) fail("redirects", `static rule ${rules.length - dynamic} ≥ 2000`);
+  if (dynamic >= 100) fail("redirects", `dynamic rule ${dynamic} ≥ 100`);
+}
+
+// --- 4. SEO
+const SITE_URL = "https://blog.ngoclb.com";
+let seoPages = 0;
+for (const file of htmlFiles) {
+  const rel = "/" + file.slice(SITE.length + 1).replace(/\\/g, "/");
+  if (rel === "/404.html") continue;
+  const pageUrl = rel.endsWith("/index.html") ? rel.slice(0, -"index.html".length) : rel;
+  const html = readFileSync(file, "utf8");
+  seoPages++;
+  const canon = [...html.matchAll(/<link[^>]+rel="canonical"[^>]*>/gi)];
+  if (canon.length !== 1) fail("seo", `${pageUrl}: ${canon.length} canonical (cần đúng 1)`);
+  else if (!new RegExp(`href="${SITE_URL}/`).test(canon[0][0])) fail("seo", `${pageUrl}: canonical không bắt đầu ${SITE_URL}/`);
+  if (!/<meta[^>]+name="description"[^>]+content="[^"]+"/i.test(html)) fail("seo", `${pageUrl}: thiếu meta description`);
+  if (!/<meta[^>]+property="og:title"/i.test(html)) fail("seo", `${pageUrl}: thiếu og:title`);
+  const og = /<meta[^>]+property="og:image"[^>]+content="([^"]+)"/i.exec(html);
+  if (og && og[1].startsWith(SITE_URL + "/") && !fileExists(og[1].slice(SITE_URL.length))) fail("seo", `${pageUrl}: og:image không tồn tại (${og[1]})`);
+  if (/^\/\d{4}\/\d{2}\//.test(pageUrl)) {
+    const ld = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/i.exec(html);
+    try {
+      const graph = JSON.parse(ld?.[1] ?? "null")?.["@graph"] ?? [];
+      if (!graph.some((n) => n["@type"] === "BlogPosting")) fail("seo", `${pageUrl}: JSON-LD thiếu BlogPosting`);
+    } catch {
+      fail("seo", `${pageUrl}: JSON-LD không parse được`);
+    }
+  }
+}
+{
+  const sm = join(SITE, "sitemap.xml");
+  if (!existsSync(sm)) fail("seo", "thiếu sitemap.xml");
+  else {
+    for (const m of readFileSync(sm, "utf8").matchAll(/<loc>([^<]+)<\/loc>/g)) {
+      const path = m[1].replace(SITE_URL, "");
+      if (!m[1].startsWith(SITE_URL + "/")) fail("seo", `sitemap: URL ngoài domain ${m[1]}`);
+      else if (!fileExists(path)) fail("seo", `sitemap: ${path} không tồn tại`);
+      else if (matchRule(path)) fail("seo", `sitemap: ${path} là URL redirect`);
+    }
+  }
+}
+
+// --- 5. content (R13) + budget
+const warnings = [];
+
+const RAW_TEXT = /<(script|style|textarea|title|template|xmp|plaintext)\b([^>]*)>/gi;
+// Raw-text trong <article> chỉ được là: JSON-LD, Disqus, <style> (css/raw-html do tác giả viết).
+function rawTextAllowed(tag, attrs) {
+  if (tag === "style") return true;
+  if (tag === "script") return /type="application\/ld\+json"/i.test(attrs) || /disqus/i.test(attrs);
+  return false;
+}
+function sourceFor(pageUrl) {
+  const m = /^\/\d{4}\/\d{2}\/([^/]+)\/$/.exec(pageUrl);
+  if (!m) return null;
+  for (const f of [`content/posts/${m[1]}.md`, `content/posts/${m[1]}/index.md`]) if (existsSync(f)) return f;
+  return null;
+}
+function checkArticle(html, pageUrl) {
+  const art = /<article\b[\s\S]*?<\/article>/i.exec(html)?.[0];
+  if (!art) return;
+  const noCode = art.replace(/<(pre|code)\b[\s\S]*?<\/\1>/gi, "");
+  for (const m of noCode.matchAll(RAW_TEXT)) {
+    if (!rawTextAllowed(m[1].toLowerCase(), m[2])) fail("content", `${pageUrl}: <${m[1]}> thô trong <article> (HTML nguồn chưa escape?)`);
+  }
+  const src = sourceFor(pageUrl);
+  if (!src) return;
+  const md = readFileSync(src, "utf8").replace(/^(```|~~~)[\s\S]*?^\1/gm, "");
+  let want = 0;
+  for (const m of md.matchAll(/!\[[^\]]*\]\(\s*<?([^)\s>]+)/g)) {
+    if (!/^https?:\/\//i.test(m[1]) && !/\.svg(\?|#|$)/i.test(m[1])) want++;
+  }
+  const have = [...noCode.matchAll(/<img\b[^>]*>/gi)].filter((i) => /\bwidth=/i.test(i[0]) && /\bheight=/i.test(i[0])).length;
+  if (have < want) fail("content", `${pageUrl}: nguồn có ${want} ảnh nội bộ nhưng HTML chỉ có ${have} <img> có width/height`);
+}
+{
+  let posts = 0;
+  let projects = 0;
+  for (const file of htmlFiles) {
+    const rel = "/" + file.slice(SITE.length + 1).replace(/\\/g, "/");
+    const pageUrl = rel.endsWith("/index.html") ? rel.slice(0, -"index.html".length) : rel;
+    if (/^\/\d{4}\/\d{2}\/[^/]+\/$/.test(pageUrl)) posts++;
+    else if (/^\/project\/[^/]+\/$/.test(pageUrl)) projects++;
+    const html = readFileSync(file, "utf8");
+    const noCode = html
+      .replace(/<(pre|code|style)\b[\s\S]*?<\/\1>/gi, "")
+      .replace(/<script\b[^>]*type="application\/ld\+json"[^>]*>[\s\S]*?<\/script>/gi, "");
+    if (/\{\{[<%]/.test(noCode)) fail("content", `${pageUrl}: còn shortcode Hugo chưa xử lý`);
+    checkArticle(html, pageUrl);
+    for (const m of noCode.matchAll(/<img\b[^>]*>/gi)) {
+      const tag = m[0];
+      const src = /\bsrc="([^"]*)"/i.exec(tag)?.[1] ?? "";
+      if (!/\balt=/i.test(tag)) warnings.push(`${pageUrl}: <img> thiếu alt (${src.slice(0, 60)})`);
+      if (!/\.svg(\?|$)/i.test(src) && !(/\bwidth=/i.test(tag) && /\bheight=/i.test(tag))) {
+        fail("content", `${pageUrl}: <img> thiếu width/height (${src.slice(0, 80)})`);
+      }
+      if (/\/content\//.test(src)) fail("content", `${pageUrl}: <img> trỏ file nguồn ${src}`);
+    }
+  }
+  const wantPosts = inventory.filter((i) => i.kind === "post").length;
+  const wantProjects = inventory.filter((i) => i.kind === "project").length;
+  if (posts !== wantPosts) fail("content", `số bài công khai ${posts} ≠ inventory ${wantPosts}`);
+  if (projects !== wantProjects) fail("content", `số project ${projects} ≠ inventory ${wantProjects}`);
+
+  const all = walk(SITE);
+  const MiB = 1024 * 1024;
+  let bytes = 0;
+  for (const f of all) {
+    const size = statSync(f).size;
+    bytes += size;
+    if (size >= 25 * MiB) fail("budget", `${f.slice(SITE.length)}: ${(size / MiB).toFixed(1)} MiB ≥ 25 MiB`);
+  }
+  if (all.length >= 20000) fail("budget", `${all.length} file ≥ 20.000`);
+  console.log(`budget: ${all.length} file, ${(bytes / MiB).toFixed(1)} MiB · bài ${posts} · project ${projects}`);
+}
+
+// --- tóm tắt
+const mark = (g) => (errors[g]?.length ? `✗ ${errors[g].length}` : "✓");
+const missing = errors.inventory?.length ?? 0;
+console.log(
+  `inventory ${mark("inventory")} (${invChecked} mục, ${missing} lỗi) · links ${mark("links")} (${linkCount} link, ${htmlFiles.length} trang) · redirects ${mark("redirects")} (${rules.length} rule) · seo ${mark("seo")} (${seoPages} trang) · content ${mark("content")} · budget ${mark("budget")}`,
+);
+if (warnings.length) {
+  console.warn(`\ncảnh báo: ${warnings.length} <img> thiếu alt`);
+  for (const w of warnings.slice(0, 10)) console.warn("  - " + w);
+}
+let bad = 0;
+for (const [group, list] of Object.entries(errors)) {
+  bad += list.length;
+  console.error(`\n[${group}] ${list.length} lỗi`);
+  for (const e of list.slice(0, 30)) console.error("  - " + e);
+  if (list.length > 30) console.error(`  … và ${list.length - 30} lỗi nữa`);
+}
+process.exit(bad ? 1 : 0);

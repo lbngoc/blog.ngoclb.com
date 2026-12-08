@@ -1,0 +1,44 @@
+{
+  "name": "blog-ngoclb",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "run-p dev:*",
+    "dev:11ty": "eleventy --serve",
+    "dev:css": "tailwindcss -i src/assets/css/main.css -o _site/assets/main.css --watch",
+    "build:blog": "eleventy && tailwindcss -i src/assets/css/main.css -o _site/assets/main.css --minify",
+    "build": "npm run build:blog && npm run verify",
+    "preview": "wrangler pages dev _site --port 8788",
+    "verify": "node scripts/verify.mjs",
+    "test": "node --test \"test/**/*.test.js\"",
+    "migrate": "node scripts/migrate-hugo.mjs --src ../src",
+    "inventory": "node scripts/build-inventory.mjs --src ../src",
+    "check:live": "node scripts/check-live.mjs",
+    "preview:legacy": "cd legacy-domain && node build.mjs && wrangler pages dev public --port 8789 --inspector-port 9230"
+  },
+  "devDependencies": {
+    "@11ty/eleventy": "^3.1.8",
+    "@11ty/eleventy-img": "^7.1.1",
+    "@11ty/eleventy-plugin-rss": "^3.1.0",
+    "@11ty/eleventy-plugin-syntaxhighlight": "^5.0.2",
+    "@tailwindcss/cli": "^4.3.5",
+    "@tailwindcss/typography": "^0.5.20",
+    "js-yaml": "^5.5.1",
+    "katex": "^0.19.1",
+    "markdown-it": "^15.0.3",
+    "markdown-it-anchor": "^10.1.0",
+    "markdown-it-footnote": "^4.0.0",
+    "npm-run-all2": "^9.1.0",
+    "prismjs": "^1.30.0",
+    "smol-toml": "^1.9.1",
+    "tailwindcss": "^4.3.5",
+    "wrangler": "^4.171.1"
+  },
+  "dependencies": {
+    "alpinejs": "^3.17.6"
+  }
+}

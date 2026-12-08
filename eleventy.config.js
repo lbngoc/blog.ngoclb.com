@@ -1,0 +1,117 @@
+import { postsCollection } from "./lib/collections/posts.js";
+import { projectsCollection } from "./lib/collections/projects.js";
+import { readableDate, isoDate } from "./lib/filters/date.js";
+import { buildTaxonomies } from "./lib/collections/taxonomies.js";
+import { parseLegacy } from "./src/_data/legacyRedirects.js";
+import { redirectsFile } from "./lib/redirects-build.js";
+import termData from "./src/_data/termData.js";
+import { copyBundleAssets } from "./lib/bundle-assets.js";
+import pluginRss from "@11ty/eleventy-plugin-rss";
+import { excerpt } from "./lib/filters/excerpt.js";
+import { xmlEscape } from "./lib/filters/xml.js";
+import { eleventyImageTransformPlugin } from "@11ty/eleventy-img";
+import syntaxHighlight from "@11ty/eleventy-plugin-syntaxhighlight";
+import { toc } from "./lib/filters/toc.js";
+import { readingTime } from "./lib/filters/reading-time.js";
+import { hoistedCss, withoutHoisted, hasKatex } from "./lib/filters/hoist.js";
+import { seriesPosts, prevNext, popularTerms, termsOf } from "./lib/collections/series.js";
+import { resolveFeatured, resolveImages } from "./lib/images/featured.js";
+import { imageSourceFor } from "./lib/images/paths.js";
+import { hugoUrlize } from "./lib/url/hugo-urlize.js";
+import site from "./src/_data/site.js";
+import { jsonLd } from "./lib/filters/json-ld.js";
+import { metaDescription, pickDescription } from "./lib/filters/meta.js";
+import { createMarkdown } from "./lib/markdown/index.js";
+
+export default function (eleventyConfig) {
+  eleventyConfig.ignores.add("specs/**");
+  eleventyConfig.ignores.add("scripts/**");
+  eleventyConfig.ignores.add("lib/**");
+  eleventyConfig.ignores.add("test/**");
+  eleventyConfig.ignores.add("legacy/**");
+  eleventyConfig.ignores.add("legacy-domain/**");
+  eleventyConfig.ignores.add("content/images/**");
+  eleventyConfig.ignores.add("content/static/**");
+  eleventyConfig.ignores.add("node_modules/**");
+  eleventyConfig.ignores.add("README.md");
+  eleventyConfig.ignores.add("CLAUDE.md");
+  eleventyConfig.ignores.add(".specify/**");
+  eleventyConfig.ignores.add(".claude/**");
+  eleventyConfig.ignores.add(".memsearch/**");
+
+  eleventyConfig.addWatchTarget("src/assets/");
+  eleventyConfig.addPassthroughCopy({ "src/assets/js": "assets/js" });
+  eleventyConfig.addPassthroughCopy({
+    "node_modules/alpinejs/dist/cdn.min.js": "assets/js/alpine.min.js",
+  });
+
+  eleventyConfig.addPassthroughCopy({ "content/static": "/" });
+  eleventyConfig.addPassthroughCopy({ "content/images": "/images" });
+
+  eleventyConfig.addCollection("posts", postsCollection);
+  eleventyConfig.addCollection("projects", projectsCollection);
+
+  const taxonomyTitles = { categories: "Categories", tags: "Tags", series: "Series", technologies: "Technologies", authors: "Authors" };
+  const built = (api) => buildTaxonomies(postsCollection(api), projectsCollection(api), termData(), parseLegacy());
+  eleventyConfig.addCollection("taxonomies", (api) =>
+    Object.entries(built(api).taxonomies).map(([key, terms]) => ({ key, title: taxonomyTitles[key], url: `/${key}/`, terms })),
+  );
+  eleventyConfig.addCollection("terms", (api) => built(api).flatTerms);
+  eleventyConfig.addFilter("redirectsFile", redirectsFile);
+
+  eleventyConfig.addFilter("readableDate", readableDate);
+  eleventyConfig.addFilter("isoDate", isoDate);
+  eleventyConfig.addPlugin(pluginRss);
+  eleventyConfig.addPlugin(syntaxHighlight, { preAttributes: { tabindex: 0 } });
+  eleventyConfig.addPlugin(eleventyImageTransformPlugin, {
+    formats: ["avif", "webp", "auto"],
+    widths: [480, 800, 1200, "auto"],
+    urlPath: "/img/",
+    outputDir: "_site/img/",
+    svgShortCircuit: true,
+    failOnError: false,
+    sharpOptions: { animated: true, limitInputPixels: false },
+    cacheOptions: { directory: ".cache", duration: "1w" },
+    htmlOptions: {
+      imgAttributes: { loading: "lazy", decoding: "async", sizes: "(min-width: 768px) 720px, 100vw" },
+    },
+  });
+  eleventyConfig.addFilter("urlize", hugoUrlize);
+  eleventyConfig.addFilter("metaDescription", (text) => metaDescription(text));
+  eleventyConfig.addFilter("jsonLd", function () {
+    const ctx = this.ctx ?? this.context?.ctx ?? {};
+    return jsonLd(ctx.page, { ...ctx, metaDescription: pickDescription(ctx, ctx.content) }, site);
+  });
+  eleventyConfig.addFilter("toc", (html, opts) => toc(html, opts));
+  eleventyConfig.addFilter("readingTime", readingTime);
+  eleventyConfig.addFilter("hoistedCss", hoistedCss);
+  eleventyConfig.addFilter("withoutHoisted", withoutHoisted);
+  eleventyConfig.addFilter("hasKatex", hasKatex);
+  eleventyConfig.addFilter("featured", (post) => resolveFeatured(post));
+  eleventyConfig.addFilter("images", (post) => resolveImages(post));
+  eleventyConfig.addFilter("seriesPosts", seriesPosts);
+  eleventyConfig.addFilter("prevNext", prevNext);
+  eleventyConfig.addFilter("popularTerms", popularTerms);
+  eleventyConfig.addFilter("termsOf", termsOf);
+  eleventyConfig.addFilter("imgSrc", (url) => imageSourceFor(url) ?? url);
+  eleventyConfig.addPassthroughCopy({ "node_modules/katex/dist": "assets/katex" });
+  eleventyConfig.addFilter("excerpt", excerpt);
+  eleventyConfig.addFilter("xmlEscape", xmlEscape);
+  eleventyConfig.addFilter("head", (arr, n) => (Array.isArray(arr) ? arr.slice(0, n) : arr));
+
+  eleventyConfig.on("eleventy.after", ({ results }) => copyBundleAssets(results));
+
+  eleventyConfig.setLibrary("md", createMarkdown());
+
+  return {
+    templateFormats: ["md", "njk", "11ty.js"],
+    markdownTemplateEngine: false,
+    htmlTemplateEngine: "njk",
+    dir: {
+      input: ".",
+      output: "_site",
+      includes: "src/_includes",
+      data: "src/_data",
+    },
+  };
+}
