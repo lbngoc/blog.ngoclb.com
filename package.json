@@ -12,11 +12,13 @@
     "dev:css": "tailwindcss -i src/assets/css/main.css -o _site/assets/main.css --watch",
     "build:blog": "eleventy && tailwindcss -i src/assets/css/main.css -o _site/assets/main.css --minify",
     "build": "npm run build:blog && npm run verify",
+    "preview": "wrangler pages dev _site --port 8788",
     "verify": "node scripts/verify.mjs",
     "test": "node --test \"test/**/*.test.js\"",
     "migrate": "node scripts/migrate-hugo.mjs --src ../src",
     "inventory": "node scripts/build-inventory.mjs --src ../src",
-    "check:live": "node scripts/check-live.mjs"
+    "check:live": "node scripts/check-live.mjs",
+    "preview:legacy": "cd legacy-domain && node build.mjs && wrangler pages dev public --port 8789 --inspector-port 9230"
   },
   "devDependencies": {
     "@11ty/eleventy": "^3.1.8",
