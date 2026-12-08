@@ -98,3 +98,11 @@ test("highlight: tuỳ chọn Hugo trong tham số vị trí", () => {
   assert.match(html, /data-linenos/);
   assert.match(html, /highlight-line/);
 });
+
+test("heading-order: h1 → h3 được hạ về h2, không nhảy cấp", () => {
+  const html = render("### A\n\ntext\n\n#### B\n\n## C\n\n##### D");
+  assert.match(html, /<h2 id="a">A<\/h2>/);
+  assert.match(html, /<h3 id="b">B<\/h3>/);
+  assert.match(html, /<h2 id="c">C<\/h2>/);
+  assert.match(html, /<h3>D<\/h3>/);
+});

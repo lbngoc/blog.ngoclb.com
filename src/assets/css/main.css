@@ -106,3 +106,9 @@ pre[data-linenos] .ln::before { counter-increment: ln; content: counter(ln); dis
 
 /* <picture> do eleventy-img sinh ra phải để img chiếm trọn khung card/gallery */
 a.aspect-video > picture { display: contents; }
+
+/* Bài có hàng chục embed (CodePen…): bỏ qua layout/paint cho tới khi gần vào khung nhìn */
+.embed-codepen, .embed-iframe { content-visibility: auto; contain-intrinsic-size: auto 520px; }
+
+/* URL/chuỗi dài không ngắt được không được làm tràn ngang (320px) */
+.prose, article h1, .toc { overflow-wrap: anywhere; }

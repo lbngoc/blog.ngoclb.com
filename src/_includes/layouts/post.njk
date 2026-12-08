@@ -11,9 +11,9 @@
 {% endblock %}
 
 {% block main %}
-{% include "partials/reading-progress.njk" %}
-<div class="mx-auto grid max-w-5xl gap-10 px-4 pt-8 lg:grid-cols-[minmax(0,1fr)_16rem]">
+<div class="mx-auto grid max-w-5xl grid-cols-[minmax(0,1fr)] gap-10 px-4 pt-8 lg:grid-cols-[minmax(0,1fr)_16rem]">
   <main id="main" class="min-w-0">
+    {% include "partials/reading-progress.njk" %}
     <article lang="{{ articleLang }}" class="mx-auto max-w-prose">
       <header class="mb-6">
         <h1 class="text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{{ title }}</h1>
@@ -40,7 +40,7 @@
         {{ content | withoutHoisted | safe }}
       </div>
       {%- if source %}
-      <p class="mt-8 text-sm text-neutral-600 dark:text-neutral-400">Source: <a href="{{ source }}" rel="noopener" class="underline">{{ source }}</a></p>
+      <p class="mt-8 text-sm text-neutral-600 [overflow-wrap:anywhere] dark:text-neutral-400">Source: <a href="{{ source }}" rel="noopener" class="underline">{{ source }}</a></p>
       {%- endif %}
       {%- if tags %}
       <ul class="mt-8 flex flex-wrap gap-2 text-sm" aria-label="Tags">
