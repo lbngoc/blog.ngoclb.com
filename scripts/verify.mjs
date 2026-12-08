@@ -147,6 +147,37 @@ for (const file of htmlFiles) {
 
 // --- 5. content (R13) + budget
 const warnings = [];
+
+const RAW_TEXT = /<(script|style|textarea|title|template|xmp|plaintext)\b([^>]*)>/gi;
+// Raw-text trong <article> chỉ được là: JSON-LD, Disqus, <style> (css/raw-html do tác giả viết).
+function rawTextAllowed(tag, attrs) {
+  if (tag === "style") return true;
+  if (tag === "script") return /type="application\/ld\+json"/i.test(attrs) || /disqus/i.test(attrs);
+  return false;
+}
+function sourceFor(pageUrl) {
+  const m = /^\/\d{4}\/\d{2}\/([^/]+)\/$/.exec(pageUrl);
+  if (!m) return null;
+  for (const f of [`content/posts/${m[1]}.md`, `content/posts/${m[1]}/index.md`]) if (existsSync(f)) return f;
+  return null;
+}
+function checkArticle(html, pageUrl) {
+  const art = /<article\b[\s\S]*?<\/article>/i.exec(html)?.[0];
+  if (!art) return;
+  const noCode = art.replace(/<(pre|code)\b[\s\S]*?<\/\1>/gi, "");
+  for (const m of noCode.matchAll(RAW_TEXT)) {
+    if (!rawTextAllowed(m[1].toLowerCase(), m[2])) fail("content", `${pageUrl}: <${m[1]}> thô trong <article> (HTML nguồn chưa escape?)`);
+  }
+  const src = sourceFor(pageUrl);
+  if (!src) return;
+  const md = readFileSync(src, "utf8").replace(/^(```|~~~)[\s\S]*?^\1/gm, "");
+  let want = 0;
+  for (const m of md.matchAll(/!\[[^\]]*\]\(\s*<?([^)\s>]+)/g)) {
+    if (!/^https?:\/\//i.test(m[1]) && !/\.svg(\?|#|$)/i.test(m[1])) want++;
+  }
+  const have = [...noCode.matchAll(/<img\b[^>]*>/gi)].filter((i) => /\bwidth=/i.test(i[0]) && /\bheight=/i.test(i[0])).length;
+  if (have < want) fail("content", `${pageUrl}: nguồn có ${want} ảnh nội bộ nhưng HTML chỉ có ${have} <img> có width/height`);
+}
 {
   let posts = 0;
   let projects = 0;
@@ -156,8 +187,11 @@ const warnings = [];
     if (/^\/\d{4}\/\d{2}\/[^/]+\/$/.test(pageUrl)) posts++;
     else if (/^\/project\/[^/]+\/$/.test(pageUrl)) projects++;
     const html = readFileSync(file, "utf8");
-    const noCode = html.replace(/<(pre|code|script|style)\b[\s\S]*?<\/\1>/gi, "");
+    const noCode = html
+      .replace(/<(pre|code|style)\b[\s\S]*?<\/\1>/gi, "")
+      .replace(/<script\b[^>]*type="application\/ld\+json"[^>]*>[\s\S]*?<\/script>/gi, "");
     if (/\{\{[<%]/.test(noCode)) fail("content", `${pageUrl}: còn shortcode Hugo chưa xử lý`);
+    checkArticle(html, pageUrl);
     for (const m of noCode.matchAll(/<img\b[^>]*>/gi)) {
       const tag = m[0];
       const src = /\bsrc="([^"]*)"/i.exec(tag)?.[1] ?? "";

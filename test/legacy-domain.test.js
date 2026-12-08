@@ -7,6 +7,9 @@ const legacy = parseLegacy();
 const aliases = [
   { from: "/contact", to: "/about/" },
   { from: "/post", to: "/" },
+  { from: "/page/1", to: "/" },
+  { from: "/:section/index.xml", to: "/index.xml" },
+  { from: "/:tax/:term/index.xml", to: "/index.xml" },
 ];
 const r = (u) => resolve(u, { legacy, aliases });
 const BLOG = "https://blog.ngoclb.com";
@@ -44,4 +47,22 @@ test("alias đi thẳng URL chuẩn (1 bước)", () => {
 
 test("rule legacy nội bộ → 301 blog", () => {
   assert.deepEqual(r("/sitemap_index.xml"), { status: 301, location: `${BLOG}/sitemap.xml` });
+});
+
+test("path không đuôi file, không `/` cuối ⇒ thêm `/` (1 bước)", () => {
+  assert.deepEqual(r("/2016/11/flexbox-cheat-sheet"), { status: 301, location: `${BLOG}/2016/11/flexbox-cheat-sheet/` });
+  assert.deepEqual(r("/2016/11/flexbox-cheat-sheet?a=1"), { status: 301, location: `${BLOG}/2016/11/flexbox-cheat-sheet/?a=1` });
+});
+
+test("file có đuôi giữ nguyên", () => {
+  assert.deepEqual(r("/ads.txt"), { status: 301, location: `${BLOG}/ads.txt` });
+});
+
+test("feed placeholder ⇒ 301 thẳng /index.xml", () => {
+  assert.deepEqual(r("/tags/css/index.xml"), { status: 301, location: `${BLOG}/index.xml` });
+  assert.deepEqual(r("/posts/index.xml"), { status: 301, location: `${BLOG}/index.xml` });
+});
+
+test("/page/1 ⇒ /", () => {
+  assert.deepEqual(r("/page/1"), { status: 301, location: `${BLOG}/` });
 });

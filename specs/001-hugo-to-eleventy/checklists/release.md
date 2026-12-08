@@ -7,9 +7,9 @@ Ngày đo: 2026-12-08 · Node v24 · máy dev macOS (Apple Silicon). Phần **t�
 
 | Hạng mục | Kết quả |
 |----------|---------|
-| `npm test` | 61/61 pass |
-| `npm run build` (xanh) | inventory ✓ 422 mục · links ✓ 8.578 link/170 trang · redirects ✓ 55 rule · seo ✓ 169 trang · content ✓ · budget ✓ |
-| Quy mô `_site` | 2.622 file (< 20.000), 170,6 MiB; 30 bài + 25 project công khai |
+| `npm test` | 73/73 pass |
+| `npm run build` (xanh) | inventory ✓ 422 mục · links ✓ 8.665 link/170 trang · redirects ✓ 64 rule · seo ✓ 169 trang · content ✓ · budget ✓ |
+| Quy mô `_site` | 2.688 file (< 20.000), 171,4 MiB; 30 bài + 25 project công khai |
 | `check:live` trên `wrangler pages dev _site` | 422 URL, 0 lỗi |
 | `check:live --expect-host blog.ngoclb.com --no-follow` trên `legacy-domain` (wrangler local) | 422 URL, 0 lỗi — mọi URL cũ đúng 1 bước |
 | Lighthouse mobile (wrangler local) | xem §2 |
@@ -27,14 +27,14 @@ lại từ đầu. Nếu chậm: bỏ avif hoặc bớt width trong `eleventy.co
 
 | Trang | Perf | A11y | Best Pr. | SEO* | LCP | CLS | TBT |
 |-------|-----:|-----:|---------:|-----:|----:|----:|----:|
-| `/` | 100 | 100 | 100 | 100 | 1,3 s | 0 | 0 ms |
-| `/2017/12/css-timeline-examples-from-codepen/` (62 embed CodePen) | 100 | 99** | 100 | 100 | 1,2 s | 0 | 10 ms |
-| `/2022/06/404-page-templates-with-svg-animations/` (37 ảnh) | 99 | 99** | 100 | 100 | 1,2 s | 0 | 110 ms |
-| `/2018/12/the-best-front-end-hacking-cheatsheets/` (bài ngắn) | 98 | 98** | 100 | 100 | 1,6 s | 0 | 80 ms |
+| `/` | 100 | 100 | 100 | 100 | 1,4 s | 0 | 40 ms |
+| `/2017/12/css-timeline-examples-from-codepen/` (62 embed CodePen) | 100 | 100 | 100 | 100 | 1,1 s | 0 | 0 ms |
+| `/2022/06/404-page-templates-with-svg-animations/` (37 ảnh) | 100 | 100 | 100 | 100 | 1,1 s | 0 | 0 ms |
+| `/2018/12/the-best-front-end-hacking-cheatsheets/` (bài ngắn) | 100 | 100 | 100 | 100 | 1,2 s | 0 | 0 ms |
 
-\* SEO đo trên bản build `SITE_INDEXING=true`; với cờ tắt (mặc định, có `noindex`) Lighthouse báo 69 vì chính `noindex` — đúng thiết kế (FR-022).
-\*\* Số Lighthouse đo **trước** khi sửa `heading-order` (bài cũ nhảy h1→h3, trừ 1–2 điểm); sau đó đã hạ cấp heading trong `lib/markdown/heading-order.js` và axe-core báo 0 vi phạm (chưa chạy lại Lighthouse).
-Bài CodePen ban đầu 81 điểm (TBT 750 ms do 62 iframe) → sửa bằng `content-visibility: auto` cho `.embed-codepen`/`.embed-iframe`, đo lại 100 điểm. Hai trang còn lại và trang chủ đo trước thay đổi CSS này.
+\* SEO đo trên bản build `SITE_INDEXING=true`; với cờ tắt (mặc định, có `noindex`) Lighthouse báo 69 vì chính `noindex` — đúng thiết kế (FR-030).
+Đo lại sau T080–T085 (build `SITE_INDEXING=true`, `wrangler pages dev _site`, Lighthouse mobile).
+Bài CodePen ban đầu 81 điểm (TBT 750 ms do 62 iframe) → sửa bằng `content-visibility: auto` cho `.embed-codepen`/`.embed-iframe`, đo lại 100 điểm. 
 
 **Giảm byte ảnh so với bản cũ (SC-005, ≥ 40%)** — ảnh mobile (avif 800w) so với ảnh bản Hugo cũ:
 
@@ -76,7 +76,7 @@ Bài CodePen ban đầu 81 điểm (TBT 750 ms do 62 iframe) → sửa bằng `c
 - [x] `/2022/12/node-m1-fatal-error-wasm-code-commit-allocation-failed-process-out-of-memory/` — cấu trúc khớp bản cũ
 - [x] `/2022/12/typescript-property-offsettop-does-not-exist-on-type-element/` — cấu trúc khớp bản cũ
 - [x] `/2023/03/typescript-the-left-hand-side-of-an-arithmetic-operation-must-be-type-any-number-bigint-or-an-enum-type/` — cấu trúc khớp bản cũ
-- [x] `/2024/02/console-delight/` — cấu trúc khớp bản cũ
+- [x] `/2024/02/console-delight/` — cấu trúc khớp bản cũ (đối chiếu lại sau T080: đủ bảng, ảnh, Disqus)
 - [x] `/2024/07/mastering-npm-scripts/` — cấu trúc khớp bản cũ
 - [x] `/2024/08/android-hide-the-system-volume-ui-when-adjusting-the-volume/` — cấu trúc khớp bản cũ
 - [x] `/2024/11/integrate-fish-with-vscode/` — cấu trúc khớp bản cũ
@@ -130,7 +130,7 @@ Theo `quickstart.md` §4–5.
 - [ ] Diff `https://ngoclb.com/sitemap.xml` (live) với `legacy/url-inventory.json`: mọi URL sitemap có trong inventory (inventory lấy từ `public/sitemap.xml` cục bộ, có thể cũ hơn live)
 - [ ] `npm run check:live -- --origin https://blog.ngoclb.com` ⇒ 0 lỗi
 - [ ] Rich Results Test 3 bài (JSON-LD BlogPosting)
-- [ ] Mở 1 PR thử ⇒ có preview `*.pages.dev` và header `X-Robots-Tag: noindex` (FR-022)
+- [ ] Mở 1 PR thử ⇒ có preview `*.pages.dev` và header `X-Robots-Tag: noindex` (FR-030)
 - [ ] Tạo Pages project `ngoclb-legacy` (root `legacy-domain`, build `node build.mjs`, output `public`, env `NODE_VERSION=24`); thử trên `*.pages.dev` của nó
 - [ ] **Chuyển domain**: đặt `SITE_INDEXING=true` cho blog → gắn `ngoclb.com` + `www.ngoclb.com` vào `ngoclb-legacy` → `npm run check:live -- --origin https://ngoclb.com --expect-host blog.ngoclb.com` ⇒ 0 lỗi → Search Console Change of Address
 - [ ] Rollback sẵn sàng: bỏ domain khỏi `ngoclb-legacy`, trỏ lại Hugo/Netlify cũ; đặt lại `SITE_INDEXING` trống nếu cần

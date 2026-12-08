@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { jsonLd } from "../lib/filters/json-ld.js";
-import { metaDescription } from "../lib/filters/meta.js";
+import { metaDescription, pickDescription } from "../lib/filters/meta.js";
+import { excerpt } from "../lib/filters/excerpt.js";
 
 const site = { url: "https://blog.ngoclb.com", title: "ngoclb", description: "d", author: "ngoclb", lang: "en" };
 
@@ -39,4 +40,14 @@ test("metaDescription ≤ 160 ký tự", () => {
   const long = "word ".repeat(100);
   assert.ok(metaDescription(long).length <= 160);
   assert.equal(metaDescription("  ngắn  gọn "), "ngắn gọn");
+});
+
+test("<!--more-->: tóm tắt = phần trước tag; meta cắt ≤ 160 ký tự", () => {
+  const body = `<p>Mở đầu ngắn.</p><!--more--><p>${"dài ".repeat(100)}</p>`;
+  assert.equal(excerpt(body), "Mở đầu ngắn.");
+  assert.equal(pickDescription({}, body), "Mở đầu ngắn.");
+  const longLead = `<p>${"chữ ".repeat(100)}</p><!--more--><p>sau</p>`;
+  assert.ok(pickDescription({}, longLead).length <= 160);
+  assert.doesNotMatch(excerpt(longLead), /sau/);
+  assert.equal(pickDescription({ description: "Mô tả" }, body), "Mô tả");
 });

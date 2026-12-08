@@ -12,6 +12,12 @@ function matchLegacy(path, rule) {
   return noSlash(path) === noSlash(from) ? "" : null;
 }
 
+// `/:section/index.xml` ⇒ regex; mỗi `:name` khớp đúng 1 segment.
+function matchPlaceholder(path, from) {
+  const re = new RegExp("^" + from.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/:[A-Za-z_]\w*/g, "[^/]+") + "/?$");
+  return re.test(path);
+}
+
 function withQuery(target, search) {
   if (!search) return target;
   return target + (target.includes("?") ? "&" : "?") + search.slice(1);
@@ -36,8 +42,13 @@ export function resolve(url, { legacy = [], aliases = [] }) {
     return { status: 301, location: withQuery(BLOG_ORIGIN + rule.to, u.search) };
   }
 
-  const alias = aliases.find((a) => noSlash(a.from) === noSlash(path));
+  const alias = aliases.find((a) =>
+    a.from.includes(":") ? matchPlaceholder(path, a.from) : noSlash(a.from) === noSlash(path),
+  );
   if (alias) return { status: 301, location: withQuery(BLOG_ORIGIN + alias.to, u.search) };
 
-  return { status: 301, location: BLOG_ORIGIN + path + u.search };
+  // path không có phần mở rộng và không kết thúc bằng `/` ⇒ thêm `/` luôn, tránh bước 308 của Pages
+  const last = path.split("/").pop();
+  const target = last && !last.includes(".") ? path + "/" : path;
+  return { status: 301, location: BLOG_ORIGIN + target + u.search };
 }

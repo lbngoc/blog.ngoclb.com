@@ -24,7 +24,7 @@ const aliases = [];
 for (const line of readFileSync(redirects, "utf8").split("\n")) {
   const [from, to, status] = line.trim().split(/\s+/);
   if (!from || !to || status !== "301") continue;
-  if (/[*:]/.test(from) || !to.startsWith("/")) continue;
+  if (from.includes("*") || !to.startsWith("/")) continue; // placeholder `:name` được resolve.js xử lý
   aliases.push({ from: from.length > 1 ? from.replace(/\/$/, "") : from, to });
 }
 const unique = [...new Map(aliases.map((a) => [a.from, a])).values()];

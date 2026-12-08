@@ -73,3 +73,9 @@ test("đếm static/dynamic và giới hạn", () => {
   for (let i = 0; i < 100; i++) c.feeds.push({ from: `/:a${i}/x.xml`, to: "/index.xml" });
   assert.throws(() => buildRedirects(c), /100|dynamic/i);
 });
+
+test("section có cả biến thể không `/` cuối", () => {
+  const { lines } = buildRedirects(base());
+  assert.ok(lines.includes("/post / 301"));
+  assert.ok(lines.includes("/projects /portfolio/ 301"));
+});
