@@ -1,0 +1,33 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@source "../../**/*.{njk,js}";
+@source "../../../lib/**/*.js";
+@source "../../../content/**/*.md";
+
+@theme {
+  --color-primary-50: #eef6ff;
+  --color-primary-100: #d9eaff;
+  --color-primary-400: #5aa2ff;
+  --color-primary-500: #2f7df0;
+  --color-primary-600: #1d63d1;
+  --color-primary-700: #1a4fa8;
+  --color-primary-900: #17356b;
+  --color-neutral-50: #fafafa;
+  --color-neutral-100: #f4f4f5;
+  --color-neutral-200: #e4e4e7;
+  --color-neutral-400: #a1a1aa;
+  --color-neutral-600: #52525b;
+  --color-neutral-700: #3f3f46;
+  --color-neutral-800: #27272a;
+  --color-neutral-900: #18181b;
+  --color-neutral-950: #0b0b0d;
+  --color-accent-500: #e0561f;
+  --color-accent-600: #c2410c;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --text-reading: 1.125rem;
+  --text-reading-lg: 1.1875rem;
+  --container-prose: 70ch;
+}

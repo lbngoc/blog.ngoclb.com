@@ -1,0 +1,2384 @@
+[
+  {
+    "path": "/",
+    "kind": "page",
+    "expect": 200
+  },
+  {
+    "path": "/2011/10/huong-dan-viet-chuong-trinh-ve-dong-ho-kim-2d-bang-java/",
+    "kind": "post",
+    "expect": 200
+  },
+  {
+    "path": "/2016/06/sticky-footer-solved-by-flexbox/",
+    "kind": "post",
+    "expect": 200
+  },
+  {
+    "path": "/2016/08/javascript-best-practices-tips-tricks-level-code/",
+    "kind": "post",
+    "expect": 200
+  },
+  {
+    "path": "/2016/09/cac-cong-cu-ve-so-do-thay-the-cho-ms-visio/",
+    "kind": "post",
+    "expect": 200
+  },
+  {
+    "path": "/2016/11/flexbox-cheat-sheet-luke-duncan/",
+    "kind": "alias",
+    "expect": 301,
+    "target": "/2016/11/flexbox-cheat-sheet/"
+  },
+  {
+    "path": "/2016/11/flexbox-cheat-sheet/",
+    "kind": "post",
+    "expect": 200
+  },
+  {
+    "path": "/2017/12/css-timeline-examples-from-codepen/",
+    "kind": "post",
+    "expect": 200
+  },
+  {
+    "path": "/2018/12/the-best-front-end-hacking-cheatsheets/",
+    "kind": "post",
+    "expect": 200
+  },
+  {
+    "path": "/2019/02/top-javascript-animation-libraries-in-jan-2019/",
+    "kind": "post",
+    "expect": 200
+  },
+  {
+    "path": "/2020/10/tracking-redirects-with-curl/",
+    "kind": "post",
+    "expect": 200
+  },
+  {
+    "path": "/2021/03/setup-the-dropdown-terminal-in-maxos-with-iterm2/",
+    "kind": "post",
+    "expect": 200
+  },
+  {
+    "path": "/2021/06/moving-from-wordpress-to-hugo/",
+    "kind": "post",
+    "expect": 200
+  },
+  {
+    "path": "/2022/06/404-page-templates-with-svg-animations/",
+    "kind": "post",
+    "expect": 200
+  },
+  {
+    "path": "/2022/06/best-hugo-themes/",
+    "kind": "post",
+    "expect": 200
+  },
+  {
+    "path": "/2022/06/revslider-replace-domain-url/",
+    "kind": "post",
+    "expect": 200
+  },
+  {
+    "path": "/2022/07/20-ffmpeg-commands-for-beginners/",
+    "kind": "post",
+    "expect": 200
+  },
+  {
+    "path": "/2022/08/three-techniques-to-alter-the-query-in-wordpress/",
+    "kind": "post",
+    "expect": 200
+  },
+  {
+    "path": "/2022/11/android-build-failed-installed-build-tools-revision-33.0.1-is-corrupted.../",
+    "kind": "post",
+    "expect": 200
+  },
+  {
+    "path": "/2022/11/the-private-keyword-and-private-fields-in-typescript/",
+    "kind": "post",
+    "expect": 200
+  },
+  {
+    "path": "/2022/11/web-sockets-web-workers-and-service-workers/",
+    "kind": "post",
+    "expect": 200
+  },
+  {
+    "path": "/2022/12/node-m1-fatal-error-wasm-code-commit-allocation-failed-process-out-of-memory/",
+    "kind": "post",
+    "expect": 200
+  },
+  {
+    "path": "/2022/12/typescript-property-offsettop-does-not-exist-on-type-element/",
+    "kind": "post",
+    "expect": 200
+  },
+  {
+    "path": "/2023/03/typescript-the-left-hand-side-of-an-arithmetic-operation-must-be-type-any-number-bigint-or-an-enum-type/",
+    "kind": "post",
+    "expect": 200
+  },
+  {
+    "path": "/2024/02/console-delight/",
+    "kind": "post",
+    "expect": 200
+  },
+  {
+    "path": "/2024/07/mastering-npm-scripts/",
+    "kind": "post",
+    "expect": 200
+  },
+  {
+    "path": "/2024/08/android-hide-the-system-volume-ui-when-adjusting-the-volume/",
+    "kind": "post",
+    "expect": 200
+  },
+  {
+    "path": "/2024/11/integrate-fish-with-vscode/",
+    "kind": "post",
+    "expect": 200
+  },
+  {
+    "path": "/2024/11/switch-from-zsh-to-fish/",
+    "kind": "post",
+    "expect": 200
+  },
+  {
+    "path": "/2025/02/command-failed-node-pre-gyp-install-fallback-to-build/",
+    "kind": "post",
+    "expect": 200
+  },
+  {
+    "path": "/2025/03/fish-shell-abbr/",
+    "kind": "post",
+    "expect": 200,
+    "source": "content"
+  },
+  {
+    "path": "/2025/10/how-i-solved-my-file-limit-issue-on-cloudflare-pages/",
+    "kind": "post",
+    "expect": 200,
+    "source": "content"
+  },
+  {
+    "path": "/about/",
+    "kind": "page",
+    "expect": 200
+  },
+  {
+    "path": "/ads.txt",
+    "kind": "static",
+    "expect": 200
+  },
+  {
+    "path": "/android-chrome-192x192.png",
+    "kind": "static",
+    "expect": 200
+  },
+  {
+    "path": "/android-chrome-512x512.png",
+    "kind": "static",
+    "expect": 200
+  },
+  {
+    "path": "/apple-touch-icon.png",
+    "kind": "static",
+    "expect": 200
+  },
+  {
+    "path": "/articles/",
+    "kind": "section",
+    "expect": 301,
+    "target": "/post/"
+  },
+  {
+    "path": "/authors/",
+    "kind": "page",
+    "expect": 200,
+    "taxonomy": "authors"
+  },
+  {
+    "path": "/authors/codementor/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "authors",
+    "name": "CodeMentor"
+  },
+  {
+    "path": "/authors/cssauthor/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "authors",
+    "name": "cssauthor"
+  },
+  {
+    "path": "/authors/dev.to/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "authors",
+    "name": "dev.to"
+  },
+  {
+    "path": "/authors/freebiesupply/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "authors",
+    "name": "freebiesupply"
+  },
+  {
+    "path": "/authors/freecodecamp/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "authors",
+    "name": "freecodecamp"
+  },
+  {
+    "path": "/authors/frontendmasters/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "authors",
+    "name": "frontendmasters"
+  },
+  {
+    "path": "/authors/luke-duncan/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "authors",
+    "name": "Luke Duncan"
+  },
+  {
+    "path": "/authors/ngoclb/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "authors",
+    "name": "ngoclb"
+  },
+  {
+    "path": "/authors/philipwalton/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "authors",
+    "name": "philipwalton"
+  },
+  {
+    "path": "/authors/themefisher/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "authors",
+    "name": "themefisher"
+  },
+  {
+    "path": "/authors/zach-saucier/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "authors",
+    "name": "Zach Saucier"
+  },
+  {
+    "path": "/azdigi",
+    "kind": "legacy-redirect",
+    "expect": 302,
+    "target": "https://aff.azdigi.com/677-3-1-2.html"
+  },
+  {
+    "path": "/blog/",
+    "kind": "section",
+    "expect": 301,
+    "target": "/post/"
+  },
+  {
+    "path": "/categories/",
+    "kind": "page",
+    "expect": 200,
+    "taxonomy": "categories"
+  },
+  {
+    "path": "/categories/code-snippets/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "categories",
+    "name": "Code Snippets"
+  },
+  {
+    "path": "/categories/developer-tools/",
+    "kind": "alias",
+    "expect": 301,
+    "target": "/categories/devtools/"
+  },
+  {
+    "path": "/categories/devtools",
+    "kind": "legacy-redirect",
+    "expect": 301,
+    "target": "/tags/devtools"
+  },
+  {
+    "path": "/categories/linux-and-ubuntu/",
+    "kind": "alias",
+    "expect": 301,
+    "target": "/categories/unix/"
+  },
+  {
+    "path": "/categories/note/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "categories",
+    "name": "Note"
+  },
+  {
+    "path": "/categories/programming/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "categories",
+    "name": "Programming"
+  },
+  {
+    "path": "/categories/resource/",
+    "kind": "alias",
+    "expect": 301,
+    "target": "/categories/resources/"
+  },
+  {
+    "path": "/categories/resources/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "categories",
+    "name": "Resources"
+  },
+  {
+    "path": "/categories/tutorial/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "categories",
+    "name": "Tutorial"
+  },
+  {
+    "path": "/categories/tutorials/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "categories"
+  },
+  {
+    "path": "/categories/ui-design/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "categories",
+    "name": "UI Design"
+  },
+  {
+    "path": "/categories/unix/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "categories"
+  },
+  {
+    "path": "/categories/wordpress/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "categories",
+    "name": "Wordpress"
+  },
+  {
+    "path": "/codecanyon/sample",
+    "kind": "legacy-redirect",
+    "expect": 302,
+    "target": "https://1.envato.market/c/5012974/275988/4415?u=https://codecanyon.net/sample",
+    "pattern": "/codecanyon/*"
+  },
+  {
+    "path": "/contact/",
+    "kind": "alias",
+    "expect": 301,
+    "target": "/about/"
+  },
+  {
+    "path": "/css/css-heading-counter.css",
+    "kind": "static",
+    "expect": 200
+  },
+  {
+    "path": "/css/custom.css",
+    "kind": "static",
+    "expect": 200
+  },
+  {
+    "path": "/css/up_btn.css",
+    "kind": "static",
+    "expect": 200
+  },
+  {
+    "path": "/docs/",
+    "kind": "section",
+    "expect": 301,
+    "target": "/post/"
+  },
+  {
+    "path": "/envato-element/sample",
+    "kind": "legacy-redirect",
+    "expect": 302,
+    "target": "https://1.envato.market/c/5012974/298927/4662",
+    "pattern": "/envato-element/*"
+  },
+  {
+    "path": "/envato/sample",
+    "kind": "legacy-redirect",
+    "expect": 302,
+    "target": "https://1.envato.market/c/5012974/275988/4415?u=https://sample",
+    "pattern": "/envato/*"
+  },
+  {
+    "path": "/exabytes",
+    "kind": "legacy-redirect",
+    "expect": 302,
+    "target": "https://billing.exabytes.com/mypanel/aff.php?aff=8000226"
+  },
+  {
+    "path": "/favicon-16x16.png",
+    "kind": "static",
+    "expect": 200
+  },
+  {
+    "path": "/favicon-32x32.png",
+    "kind": "static",
+    "expect": 200
+  },
+  {
+    "path": "/favicon.ico",
+    "kind": "static",
+    "expect": 200
+  },
+  {
+    "path": "/godaddy",
+    "kind": "legacy-redirect",
+    "expect": 302,
+    "target": "https://click.godaddy.com/affiliate?isc=cjc1off30&url=https://www.godaddy.com/offers/generic/30off"
+  },
+  {
+    "path": "/greencloudvps",
+    "kind": "legacy-redirect",
+    "expect": 302,
+    "target": "https://greencloudvps.com/aff.php?aff=967"
+  },
+  {
+    "path": "/hawkhost",
+    "kind": "legacy-redirect",
+    "expect": 302,
+    "target": "https://my.hawkhost.com/aff.php?aff=12379"
+  },
+  {
+    "path": "/hostinger",
+    "kind": "legacy-redirect",
+    "expect": 302,
+    "target": "https://www.hostg.xyz/aff_c?offer_id=6&aff_id=49269"
+  },
+  {
+    "path": "/images/2014/09/dcorp-global.com.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2014/09/huahinmatkat.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2014/09/ko-do.net.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2014/09/myphamnoitieng-1.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2014/09/myphamnoitieng-2.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2014/09/myphamnoitieng-3.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2014/09/trexanhspa.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2014/09/virbac.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2015/06/Bearde.jpg",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2015/06/LWC-Blog2_1_14_04.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2015/06/LWC-Coupons2_14_04.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2015/06/LWC-Coupons_Used2-14_04.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2015/06/LWC-Login2-14_04.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2015/06/LWC.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2015/11/0-mbookclub_app.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2015/11/1.1-Home-Grid.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2015/11/1.2-Home-List.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2015/11/6.1-Search-Grid.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2015/11/7-BookCover.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2015/11/8.2-BookViewer-Menu.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2015/11/8.7-BookViewer-Content.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2016/01/mwtapp-1.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2016/01/mwtapp-2.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2016/01/mwtapp-3.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2016/01/qtrans.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2016/04/hulo.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2016/04/junior-explorers-1.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2016/04/junior_explorers-2.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2016/04/storywoolf.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2016/06/auto-rater.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2016/06/sticky-footer-solved-by-flexbox.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2016/08/CheddrSuite-Blog.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2016/08/CheddrSuite.com.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2016/08/console_log_js_object_fancier.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2016/08/js-tips_tricks.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2016/09/902-css.jpg",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2016/09/free-visio-alternative-asciiflow.png.webp",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2016/09/free-visio-alternative-gliffy.png.webp",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2016/09/free-visio-alternatives-draw-io.png.webp",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2016/09/free-visio-alternatives-graphviz.png.webp",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2016/09/free-visio-alternatives-yed.png.webp",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2016/09/visio-LibreOffice-Draw.png.webp",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2016/09/visio-LucidChart.png.webp",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2016/12/bidcarros.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2017/04/hbelects-1.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2017/04/hbelects-2.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2017/04/hbelects-3.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2017/10/pizzaandbia-screenshot-0.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2017/10/pizzaandbia-screenshot-00.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2017/10/pizzaandbia-screenshot-1.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2017/12/css-timeline-examples-from-codepen.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2018/03/wp-pleasewait-screenshot-0.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2018/03/wp-pleasewait-screenshot-1.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2018/06/dynasty-home.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2018/06/honsen_contact.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2018/06/honsen_home.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2018/06/honsen_services_information-labels.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2018/06/press2blogger.gif",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2018/12/1*KJQ-XK2yK-903OXHCRQpLw.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2018/12/1*KzGNbC0CdMdUQjF_8LWy6g.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2018/12/1*M-UIS7PPmvh_HuZVTqarzA.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2018/12/1*OlBKGGkX-lYD4Hv_3jzq0A.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2018/12/1*VhtpckI6V0tckQa3uM9MbA.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2018/12/1*jHRyyzwj9z11ouDkY9dK9Q.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2018/12/1*l90SMm_aR9UD8m9QDu3kKA-e1545291714925.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2018/12/1*q8xJa81twW6J-U_URHOJvQ.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2018/12/1*sqkshvsmr7hN4Ab2A7GJzg.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2018/12/1*tx7-kHpoRsiEyp9ch3yMhw.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2018/12/1*xKmyDitGEXGg1J9FBpbqHw.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2018/12/graphql-cheatsheet.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2019/02/AOS.jpg",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2019/02/Anime-js.jpg",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2019/02/Dynamics-js.jpg",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2019/02/GSAP.jpg",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2019/02/Granim-js.jpg",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2019/02/KUTE-js.jpg",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2019/02/Motio.jpg",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2019/02/MoveTo.jpg",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2019/02/Particles-js.jpg",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2019/02/Rekapi.jpg",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2019/02/SVG-js.jpg",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2019/02/TweenJS.jpg",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2019/02/Typed-js.jpg",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2019/02/Velocity-js.jpg",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2019/02/Vivus-js.jpg",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2019/07/Tittles_Screenshot_1.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2019/07/Tittles_Screenshot_2.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2019/07/Tittles_Screenshot_4.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2019/09/Tilray-001.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2019/09/Tilray-Full.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2020/06/analog_clock_java2d.jpg",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2020/10/web--curl--track_redirects_curl.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2020/11/itviec.com_blog.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2021/03/dropdown-iterm2.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2021/03/macbook-guake1-1024x474.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2021/03/macbook-guake2-1024x630.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2021/03/macbook-guake4-1024x574.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/404-crying-baby-h1.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/404-error-example-2-n6.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/404-f6.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/404-frog-b8.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/404-page-animation-y8.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/404-page-b5.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/404-page-e6.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/404-page-i7.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/404-page-lost-in-space-s6.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/404-page-n3.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/404-page-not-found-s2.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/404-page-not-found-y4.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/404-page-r1.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/404-page-u3.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/404-page-w2.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/404-page-w3.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/404-particle-text-r2.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/404-svg-animated-page-concept-for-e-store-zajno-w8.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/404-svg-u4.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/academia.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/adrian.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/agen.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/agico.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/airspace.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/ananke.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/andromeda.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/beer-404-k7.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/best-hugo-themes.webp",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/bexer.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/bigspring.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/biztrox.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/black-hole-404-lost-in-space-b1.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/bookworm.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/bsod-404-page-u8.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/bubbley-404-c9.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/clean-white.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/compose.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/copper.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/css-train-404-page-l5.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/daily-ui-008-404-page-p8.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/delta.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/docsy.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/docuapi.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/doks.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/dot.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/dtox.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/educenter.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/enov.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/error-404-with-pure-css-monument-valley-inspiration-d2.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/error-h6.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/error-page-p7.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/fresh.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/galaxy.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/godocs.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/gofolium.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/gohugo-amp.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/gojournal.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/gosaas.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/gsap-svg-animation-404-error-milk-carton-f1.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/hargo.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/hello-friend.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/icelab.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/infinity.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/jepygq-x5.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/kaldi.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/keepit.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/kross.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/kube.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/learn.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/logbook.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/mainroad.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/mars-404-error-page-n1.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/meghna.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/navigator.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/nebula.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/no-vacancy-404-k1.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/orbitor.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/osprey.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/paper.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/papermod.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/parsa.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/phantom.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/planty.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/pure-css-404-error-page-b1.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/reader.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/redlab.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/reporter.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/restaurant.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/revolve.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/small-apps.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/summer-s-404-page-p1.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/sustain.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/svg-animation-404-page-i5.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/terminal.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/timer.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/touchy.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/tranquilpeak.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/vex.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/vixcon.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/whisper.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/wishfund.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/xmin.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/2022/06/yeti-404-page-c1.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/chevron-up-solid.svg",
+    "kind": "static",
+    "expect": 200
+  },
+  {
+    "path": "/images/emoji-support.jpg",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/homepage-image.jpg",
+    "kind": "static",
+    "expect": 200
+  },
+  {
+    "path": "/images/image-gallery.jpg",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/index.md",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/markdown-syntax.jpg",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/math-typesetting.jpg",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/ngoclb.netlify.app.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/placeholder-text.jpg",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/rich-content.jpg",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/images/typescript-cover.png",
+    "kind": "image",
+    "expect": 200
+  },
+  {
+    "path": "/ionic-pos-app-src",
+    "kind": "legacy-redirect",
+    "expect": 302,
+    "target": "http://codecanyon.net/item/ionic-pos-app-manage-orders-menu-items-print-bills/25773625?ref=ngoclb"
+  },
+  {
+    "path": "/js/custom.js",
+    "kind": "static",
+    "expect": 200
+  },
+  {
+    "path": "/js/up_btn.js",
+    "kind": "static",
+    "expect": 200
+  },
+  {
+    "path": "/manifest.json",
+    "kind": "static",
+    "expect": 200
+  },
+  {
+    "path": "/namesilo/sample",
+    "kind": "legacy-redirect",
+    "expect": 302,
+    "target": "https://www.namesilo.com/sample?rid=fbba864gf",
+    "pattern": "/namesilo/*"
+  },
+  {
+    "path": "/portfolio/",
+    "kind": "page",
+    "expect": 200
+  },
+  {
+    "path": "/post/",
+    "kind": "section",
+    "expect": 301
+  },
+  {
+    "path": "/posts/",
+    "kind": "section",
+    "expect": 301,
+    "target": "/post/"
+  },
+  {
+    "path": "/project/auto-rater/",
+    "kind": "project",
+    "expect": 200
+  },
+  {
+    "path": "/project/bidcarros/",
+    "kind": "project",
+    "expect": 200
+  },
+  {
+    "path": "/project/cheddrsuite-wordpress-theme/",
+    "kind": "project",
+    "expect": 200
+  },
+  {
+    "path": "/project/dcorp-global-ltd./",
+    "kind": "project",
+    "expect": 200
+  },
+  {
+    "path": "/project/dynasty-investments/",
+    "kind": "project",
+    "expect": 200
+  },
+  {
+    "path": "/project/hb-electronics/",
+    "kind": "project",
+    "expect": 200
+  },
+  {
+    "path": "/project/honsen-group/",
+    "kind": "project",
+    "expect": 200
+  },
+  {
+    "path": "/project/huahinmatkat/",
+    "kind": "project",
+    "expect": 200
+  },
+  {
+    "path": "/project/hulo/",
+    "kind": "project",
+    "expect": 200
+  },
+  {
+    "path": "/project/itviecs-blog/",
+    "kind": "project",
+    "expect": 200
+  },
+  {
+    "path": "/project/junior-explorers/",
+    "kind": "project",
+    "expect": 200
+  },
+  {
+    "path": "/project/ko-do/",
+    "kind": "project",
+    "expect": 200
+  },
+  {
+    "path": "/project/loyalty-web-cabinet/",
+    "kind": "project",
+    "expect": 200
+  },
+  {
+    "path": "/project/mbookclub/",
+    "kind": "project",
+    "expect": 200
+  },
+  {
+    "path": "/project/mobile-web-tenant-app/",
+    "kind": "project",
+    "expect": 200
+  },
+  {
+    "path": "/project/my-pham-noi-tieng/",
+    "kind": "project",
+    "expect": 200
+  },
+  {
+    "path": "/project/pizza-bia/",
+    "kind": "project",
+    "expect": 200
+  },
+  {
+    "path": "/project/press2blogger/",
+    "kind": "project",
+    "expect": 200
+  },
+  {
+    "path": "/project/qtrans/",
+    "kind": "project",
+    "expect": 200
+  },
+  {
+    "path": "/project/storywoolf/",
+    "kind": "project",
+    "expect": 200
+  },
+  {
+    "path": "/project/tilray-ca-landing-page/",
+    "kind": "alias",
+    "expect": 301,
+    "target": "/project/tilray-ca/"
+  },
+  {
+    "path": "/project/tilray-ca/",
+    "kind": "project",
+    "expect": 200
+  },
+  {
+    "path": "/project/tittles-for-parents-landing-page/",
+    "kind": "alias",
+    "expect": 301,
+    "target": "/project/tittles-for-parents/"
+  },
+  {
+    "path": "/project/tittles-for-parents/",
+    "kind": "project",
+    "expect": 200
+  },
+  {
+    "path": "/project/tre-xanh-spa/",
+    "kind": "project",
+    "expect": 200
+  },
+  {
+    "path": "/project/virbac-management-tool/",
+    "kind": "project",
+    "expect": 200
+  },
+  {
+    "path": "/project/wp-please-wait/",
+    "kind": "alias",
+    "expect": 301,
+    "target": "/project/wp-pleasewait/"
+  },
+  {
+    "path": "/project/wp-pleasewait/",
+    "kind": "project",
+    "expect": 200
+  },
+  {
+    "path": "/projects/",
+    "kind": "section",
+    "expect": 301,
+    "target": "/portfolio/"
+  },
+  {
+    "path": "/racknerd",
+    "kind": "legacy-redirect",
+    "expect": 302,
+    "target": "https://my.racknerd.com/aff.php?aff=8543"
+  },
+  {
+    "path": "/series/",
+    "kind": "page",
+    "expect": 200,
+    "taxonomy": "series"
+  },
+  {
+    "path": "/showcase/",
+    "kind": "section",
+    "expect": 301,
+    "target": "/post/"
+  },
+  {
+    "path": "/showcases/",
+    "kind": "section",
+    "expect": 301,
+    "target": "/portfolio/"
+  },
+  {
+    "path": "/sitemap_index.xml",
+    "kind": "legacy-redirect",
+    "expect": 301,
+    "target": "/sitemap.xml"
+  },
+  {
+    "path": "/stablehost",
+    "kind": "legacy-redirect",
+    "expect": 302,
+    "target": "https://billing.stablehost.com/aff.php?aff=6237"
+  },
+  {
+    "path": "/stacksocial",
+    "kind": "legacy-redirect",
+    "expect": 302,
+    "target": "https://www.stacksocial.com?rid=4445559"
+  },
+  {
+    "path": "/tags/",
+    "kind": "page",
+    "expect": 200,
+    "taxonomy": "tags"
+  },
+  {
+    "path": "/tags/404/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "tags",
+    "name": "404"
+  },
+  {
+    "path": "/tags/android/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "tags",
+    "name": "android"
+  },
+  {
+    "path": "/tags/angular/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "tags",
+    "name": "angular"
+  },
+  {
+    "path": "/tags/animation/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "tags",
+    "name": "animation"
+  },
+  {
+    "path": "/tags/api/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "tags",
+    "name": "api"
+  },
+  {
+    "path": "/tags/best-practice/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "tags",
+    "name": "best practice"
+  },
+  {
+    "path": "/tags/chart/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "tags",
+    "name": "chart"
+  },
+  {
+    "path": "/tags/cli/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "tags",
+    "name": "cli"
+  },
+  {
+    "path": "/tags/clock/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "tags",
+    "name": "clock"
+  },
+  {
+    "path": "/tags/console/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "tags",
+    "name": "console"
+  },
+  {
+    "path": "/tags/cordova/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "tags",
+    "name": "cordova"
+  },
+  {
+    "path": "/tags/css/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "tags",
+    "name": "css"
+  },
+  {
+    "path": "/tags/curl/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "tags",
+    "name": "curl"
+  },
+  {
+    "path": "/tags/developer-tools/",
+    "kind": "alias",
+    "expect": 301,
+    "target": "/tags/devtools/"
+  },
+  {
+    "path": "/tags/devtools/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "tags",
+    "name": "devtools"
+  },
+  {
+    "path": "/tags/diagram/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "tags",
+    "name": "diagram"
+  },
+  {
+    "path": "/tags/draw/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "tags",
+    "name": "draw"
+  },
+  {
+    "path": "/tags/dropdown/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "tags",
+    "name": "dropdown"
+  },
+  {
+    "path": "/tags/ffmpeg/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "tags",
+    "name": "ffmpeg"
+  },
+  {
+    "path": "/tags/fish/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "tags",
+    "name": "fish"
+  },
+  {
+    "path": "/tags/flexbox/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "tags",
+    "name": "flexbox"
+  },
+  {
+    "path": "/tags/flow/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "tags",
+    "name": "flow"
+  },
+  {
+    "path": "/tags/graph/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "tags",
+    "name": "graph"
+  },
+  {
+    "path": "/tags/guake/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "tags",
+    "name": "guake"
+  },
+  {
+    "path": "/tags/hugo/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "tags",
+    "name": "hugo"
+  },
+  {
+    "path": "/tags/index/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "tags",
+    "name": "index"
+  },
+  {
+    "path": "/tags/ionic/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "tags",
+    "name": "ionic"
+  },
+  {
+    "path": "/tags/iterm2/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "tags",
+    "name": "iterm2"
+  },
+  {
+    "path": "/tags/java/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "tags",
+    "name": "java"
+  },
+  {
+    "path": "/tags/javascript/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "tags",
+    "name": "javascript"
+  },
+  {
+    "path": "/tags/library/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "tags",
+    "name": "library"
+  },
+  {
+    "path": "/tags/m1/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "tags",
+    "name": "m1"
+  },
+  {
+    "path": "/tags/nodejs/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "tags",
+    "name": "nodejs"
+  },
+  {
+    "path": "/tags/npm/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "tags",
+    "name": "npm"
+  },
+  {
+    "path": "/tags/offsettop/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "tags",
+    "name": "offsettop"
+  },
+  {
+    "path": "/tags/oh-my-fish/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "tags",
+    "name": "oh-my-fish"
+  },
+  {
+    "path": "/tags/oop/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "tags",
+    "name": "oop"
+  },
+  {
+    "path": "/tags/operation/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "tags",
+    "name": "operation"
+  },
+  {
+    "path": "/tags/query_posts/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "tags",
+    "name": "query_posts"
+  },
+  {
+    "path": "/tags/react/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "tags",
+    "name": "react"
+  },
+  {
+    "path": "/tags/redirect/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "tags",
+    "name": "redirect"
+  },
+  {
+    "path": "/tags/revslider/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "tags",
+    "name": "revslider"
+  },
+  {
+    "path": "/tags/scss/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "tags",
+    "name": "scss"
+  },
+  {
+    "path": "/tags/service-worker/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "tags",
+    "name": "service worker"
+  },
+  {
+    "path": "/tags/sticky-footer/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "tags",
+    "name": "sticky footer"
+  },
+  {
+    "path": "/tags/stylus/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "tags",
+    "name": "stylus"
+  },
+  {
+    "path": "/tags/themes/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "tags",
+    "name": "themes"
+  },
+  {
+    "path": "/tags/timeline/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "tags",
+    "name": "timeline"
+  },
+  {
+    "path": "/tags/typescript/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "tags",
+    "name": "typescript"
+  },
+  {
+    "path": "/tags/visio/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "tags",
+    "name": "visio"
+  },
+  {
+    "path": "/tags/volume/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "tags",
+    "name": "volume"
+  },
+  {
+    "path": "/tags/vscode/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "tags",
+    "name": "vscode"
+  },
+  {
+    "path": "/tags/vue/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "tags",
+    "name": "vue"
+  },
+  {
+    "path": "/tags/web-socket/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "tags",
+    "name": "web socket"
+  },
+  {
+    "path": "/tags/web-worker/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "tags",
+    "name": "web worker"
+  },
+  {
+    "path": "/tags/wp-cli/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "tags",
+    "name": "wp-cli"
+  },
+  {
+    "path": "/tags/wp/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "tags",
+    "name": "wp"
+  },
+  {
+    "path": "/tags/wp_query/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "tags",
+    "name": "WP_Query"
+  },
+  {
+    "path": "/technologies/",
+    "kind": "page",
+    "expect": 200,
+    "taxonomy": "technologies"
+  },
+  {
+    "path": "/technologies/android/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "technologies",
+    "name": "Android"
+  },
+  {
+    "path": "/technologies/angular/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "technologies",
+    "name": "Angular"
+  },
+  {
+    "path": "/technologies/bash/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "technologies",
+    "name": "Bash"
+  },
+  {
+    "path": "/technologies/ble/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "technologies",
+    "name": "BLE"
+  },
+  {
+    "path": "/technologies/blogger/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "technologies",
+    "name": "Blogger"
+  },
+  {
+    "path": "/technologies/bootstrap/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "technologies",
+    "name": "Bootstrap"
+  },
+  {
+    "path": "/technologies/bulma/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "technologies",
+    "name": "Bulma"
+  },
+  {
+    "path": "/technologies/cli/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "technologies",
+    "name": "CLI"
+  },
+  {
+    "path": "/technologies/codeigniter/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "technologies",
+    "name": "CodeIgniter"
+  },
+  {
+    "path": "/technologies/docker/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "technologies",
+    "name": "Docker"
+  },
+  {
+    "path": "/technologies/drupal/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "technologies",
+    "name": "Drupal"
+  },
+  {
+    "path": "/technologies/firebase/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "technologies",
+    "name": "Firebase"
+  },
+  {
+    "path": "/technologies/ionic-framework/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "technologies",
+    "name": "Ionic Framework"
+  },
+  {
+    "path": "/technologies/java/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "technologies",
+    "name": "Java"
+  },
+  {
+    "path": "/technologies/mysql/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "technologies",
+    "name": "MySQL"
+  },
+  {
+    "path": "/technologies/node/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "technologies",
+    "name": "Node"
+  },
+  {
+    "path": "/technologies/php/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "technologies",
+    "name": "PHP"
+  },
+  {
+    "path": "/technologies/ruby-on-rails/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "technologies",
+    "name": "Ruby on Rails"
+  },
+  {
+    "path": "/technologies/translator-api/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "technologies",
+    "name": "Translator API"
+  },
+  {
+    "path": "/technologies/typescript/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "technologies",
+    "name": "Typescript"
+  },
+  {
+    "path": "/technologies/visual-composer/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "technologies",
+    "name": "Visual Composer"
+  },
+  {
+    "path": "/technologies/webpack/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "technologies",
+    "name": "Webpack"
+  },
+  {
+    "path": "/technologies/websocket/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "technologies",
+    "name": "Websocket"
+  },
+  {
+    "path": "/technologies/wordpress/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "technologies",
+    "name": "Wordpress"
+  },
+  {
+    "path": "/technologies/yii-framework/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "technologies",
+    "name": "Yii Framework"
+  },
+  {
+    "path": "/technologies/zencart/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "technologies",
+    "name": "Zencart"
+  },
+  {
+    "path": "/technologies/zend-framework/",
+    "kind": "term",
+    "expect": 200,
+    "taxonomy": "technologies",
+    "name": "Zend Framework"
+  },
+  {
+    "path": "/themeforest/sample",
+    "kind": "legacy-redirect",
+    "expect": 302,
+    "target": "https://1.envato.market/c/5012974/275988/4415?u=https://themeforest.net/sample",
+    "pattern": "/themeforest/*"
+  },
+  {
+    "path": "/vultr-vps",
+    "kind": "legacy-redirect",
+    "expect": 302,
+    "target": "https://www.vultr.com/?ref=6922713-3B"
+  }
+]
