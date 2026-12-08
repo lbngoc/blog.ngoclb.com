@@ -1,0 +1,8 @@
+---
+layout: layouts/base.njk
+---
+<article>
+  <h1>{{ title }}</h1>
+  {% if page.date and layout != "layouts/page.njk" %}<time datetime="{{ page.date | isoDate }}">{{ page.date | readableDate }}</time>{% endif %}
+  {{ content | safe }}
+</article>

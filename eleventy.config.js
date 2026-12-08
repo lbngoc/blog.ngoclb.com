@@ -1,3 +1,8 @@
+import { postsCollection } from "./lib/collections/posts.js";
+import { projectsCollection } from "./lib/collections/projects.js";
+import { readableDate, isoDate } from "./lib/filters/date.js";
+import { createMarkdown } from "./lib/markdown/index.js";
+
 export default function (eleventyConfig) {
   eleventyConfig.ignores.add("specs/**");
   eleventyConfig.ignores.add("scripts/**");
@@ -19,6 +24,17 @@ export default function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy({
     "node_modules/alpinejs/dist/cdn.min.js": "assets/js/alpine.min.js",
   });
+
+  eleventyConfig.addPassthroughCopy({ "content/static": "/" });
+  eleventyConfig.addPassthroughCopy({ "content/images": "/images" });
+
+  eleventyConfig.addCollection("posts", postsCollection);
+  eleventyConfig.addCollection("projects", projectsCollection);
+
+  eleventyConfig.addFilter("readableDate", readableDate);
+  eleventyConfig.addFilter("isoDate", isoDate);
+
+  eleventyConfig.setLibrary("md", createMarkdown());
 
   return {
     templateFormats: ["md", "njk", "11ty.js"],
