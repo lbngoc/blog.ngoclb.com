@@ -1,0 +1,22 @@
+---
+layout: layouts/base.njk
+pagination:
+  data: collections.taxonomies
+  size: 1
+  alias: taxonomy
+permalink: "{{ taxonomy.url }}"
+eleventyComputed:
+  title: "{{ taxonomy.title }}"
+---
+<main id="main">
+  <h1>{{ taxonomy.title }}</h1>
+  {% if taxonomy.terms.length %}
+  <ul>
+    {% for term in taxonomy.terms %}
+    <li><a href="{{ term.url }}">{{ term.name }}</a> ({{ term.items.length }})</li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>Nothing here yet.</p>
+  {% endif %}
+</main>

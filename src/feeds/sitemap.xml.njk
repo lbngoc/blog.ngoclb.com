@@ -1,0 +1,26 @@
+---
+permalink: /sitemap.xml
+eleventyExcludeFromCollections: true
+---
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  {%- set pageCount = ((collections.posts.length / site.postsPerPage) | round(0, "ceil")) %}
+  <url><loc>{{ "/" | absoluteUrl(site.url) }}</loc></url>
+  {%- for n in range(2, pageCount + 1) %}
+  <url><loc>{{ ("/page/" + n + "/") | absoluteUrl(site.url) }}</loc></url>
+  {%- endfor %}
+  <url><loc>{{ "/portfolio/" | absoluteUrl(site.url) }}</loc></url>
+  <url><loc>{{ "/about/" | absoluteUrl(site.url) }}</loc></url>
+  {%- for tax in collections.taxonomies %}
+  <url><loc>{{ tax.url | absoluteUrl(site.url) }}</loc></url>
+  {%- endfor %}
+  {%- for term in collections.terms %}
+  <url><loc>{{ term.url | absoluteUrl(site.url) }}</loc>{% if term.items.length %}<lastmod>{{ term.items[0].date | isoDate }}</lastmod>{% endif %}</url>
+  {%- endfor %}
+  {%- for post in collections.posts %}
+  <url><loc>{{ post.url | absoluteUrl(site.url) }}</loc><lastmod>{{ (post.data.lastmod or post.data.rawDate) | isoDate }}</lastmod></url>
+  {%- endfor %}
+  {%- for project in collections.projects %}
+  <url><loc>{{ project.url | absoluteUrl(site.url) }}</loc><lastmod>{{ project.date | isoDate }}</lastmod></url>
+  {%- endfor %}
+</urlset>

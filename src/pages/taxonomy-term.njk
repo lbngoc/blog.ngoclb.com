@@ -1,0 +1,23 @@
+---
+layout: layouts/base.njk
+pagination:
+  data: collections.terms
+  size: 1
+  alias: term
+permalink: "{{ term.url }}"
+eleventyComputed:
+  title: "{{ term.name }}"
+---
+<main id="main">
+  <h1>{{ term.name }}</h1>
+  {% if term.description %}<p>{{ term.description }}</p>{% endif %}
+  {% if term.items.length %}
+  <ul>
+    {% for item in term.items %}
+    <li><a href="{{ item.url }}">{{ item.data.title }}</a> <time datetime="{{ item.date | isoDate }}">{{ item.date | readableDate }}</time></li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>Nothing here yet.</p>
+  {% endif %}
+</main>

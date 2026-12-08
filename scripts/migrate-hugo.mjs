@@ -6,6 +6,7 @@ import {
 import { join, relative, dirname, basename } from "node:path";
 import { dump } from "js-yaml";
 import { splitFrontMatter, rawDateOf } from "../lib/front-matter.js";
+import { isDroppedStatic } from "../lib/hugo-static.js";
 import { hugoUrlize } from "../lib/url/hugo-urlize.js";
 
 const argv = process.argv.slice(2);
@@ -57,7 +58,10 @@ function convert(file, extra = {}) {
   const text = readFileSync(file, "utf8");
   const { data, body } = splitFrontMatter(text);
   const out = { ...data };
-  const aliases = [...new Set([].concat(out.aliases ?? [], out.alias ?? []))];
+  // `aliases` là khoá Hugo thật; `alias` (số ít) Hugo bỏ qua — chỉ giữ giá trị chưa có trong `aliases`, dạng tuyệt đối từ gốc site.
+  const real = [].concat(out.aliases ?? []);
+  const extraAliases = [].concat(out.alias ?? []).filter((a) => !real.includes(a)).map((a) => (a.startsWith("/") ? a : `/${a}`));
+  const aliases = [...new Set([...real, ...extraAliases])];
   delete out.alias;
   if (aliases.length) out.aliases = aliases;
   else delete out.aliases;
@@ -76,7 +80,16 @@ let mismatches = 0;
 const viList = [];
 const report = { posts: 0, drafts: 0, projects: 0, pages: 0, terms: 0, images: 0, static: 0 };
 
-for (const d of DEST) rmSync(d, { recursive: true, force: true });
+// Xoá nội dung cũ nhưng giữ file dữ liệu viết tay `*.11tydata.js`.
+function clean(dir) {
+  if (!existsSync(dir)) return;
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name);
+    if (name.endsWith(".11tydata.js")) continue;
+    rmSync(p, { recursive: true, force: true });
+  }
+}
+for (const d of DEST) clean(d);
 
 // (a) bài viết
 const postDir = join(src, "content/post");
@@ -170,12 +183,14 @@ for (const f of walk(join(src, "content/images"))) {
   report.images++;
 }
 const staticRoots = [
-  [join(src, "static"), (p, n) => n.startsWith(".") || (dirname(p) === join(src, "static") && ["_redirects", "css", "js", "uploads"].includes(n))],
-  [join(src, "themes/hugo-theme-chunky-poster/static"), (p, n) => n === "dist" || n.startsWith(".")],
+  [join(src, "static"), () => false],
+  [join(src, "themes/hugo-theme-chunky-poster/static"), (p, n) => n === "dist"],
 ];
 for (const [root, skip] of staticRoots) {
   for (const f of walk(root, skip)) {
-    copy(f, join("content/static", relative(root, f)));
+    const rel = relative(root, f);
+    if (isDroppedStatic(rel)) continue;
+    copy(f, join("content/static", rel));
     report.static++;
   }
 }

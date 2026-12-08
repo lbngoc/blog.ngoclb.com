@@ -10,3 +10,7 @@ _site/
 .specify/reply-language
 .claude/settings.local.json
 .claude/plans/
+
+# legacy-domain (sinh tự động)
+legacy-domain/functions/_rules.js
+legacy-domain/public/

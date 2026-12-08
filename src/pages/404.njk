@@ -1,0 +1,16 @@
+---
+layout: layouts/base.njk
+permalink: /404.html
+title: Page not found
+eleventyExcludeFromCollections: true
+---
+<main id="main">
+  <h1>Page not found</h1>
+  <p>The page you are looking for does not exist. <a href="/">Go to the home page</a>.</p>
+  <h2>Latest posts</h2>
+  <ul>
+    {% for post in collections.posts | head(5) %}
+    <li><a href="{{ post.url }}">{{ post.data.title }}</a></li>
+    {% endfor %}
+  </ul>
+</main>

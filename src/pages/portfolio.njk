@@ -1,0 +1,13 @@
+---
+layout: layouts/base.njk
+permalink: /portfolio/
+title: Portfolio
+---
+<main id="main">
+  <h1>Portfolio</h1>
+  <ul>
+    {% for project in collections.projects %}
+    <li><a href="{{ project.url }}">{{ project.data.title }}</a></li>
+    {% endfor %}
+  </ul>
+</main>

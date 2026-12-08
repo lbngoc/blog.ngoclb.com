@@ -1,0 +1,16 @@
+main article {
+  counter-reset: section;
+}
+main article h2 {
+  counter-reset: slide;
+  counter-increment: section;
+}
+main article h3 {
+  counter-increment: slide;
+}
+main article h2:before {
+  content: counter(section, upper-roman) ". ";
+}
+main article h3:before {
+  content: counter(slide) ". ";
+}

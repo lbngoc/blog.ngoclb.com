@@ -1,0 +1,122 @@
+#!/usr/bin/env node
+// Chặn build khi thiếu URL cũ / link gãy / redirect sai. Chạy sau `eleventy` (npm run build).
+import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
+import { join, posix } from "node:path";
+
+const SITE = "_site";
+const errors = {};
+const fail = (group, msg) => (errors[group] ??= []).push(msg);
+
+if (!existsSync(SITE)) {
+  console.error("verify: thiếu thư mục _site — chạy `npm run build:blog` trước");
+  process.exit(1);
+}
+
+const walk = (dir) =>
+  readdirSync(dir).flatMap((n) => {
+    const p = join(dir, n);
+    return statSync(p).isDirectory() ? walk(p) : [p];
+  });
+
+// --- _redirects
+const redirectsPath = join(SITE, "_redirects");
+const rules = [];
+if (existsSync(redirectsPath)) {
+  for (const line of readFileSync(redirectsPath, "utf8").split("\n")) {
+    const t = line.trim();
+    if (!t || t.startsWith("#")) continue;
+    const [from, to, status] = t.split(/\s+/);
+    const re = new RegExp(
+      "^" +
+        from
+          .replace(/[.+?^${}()|[\]\\]/g, "\\$&")
+          .replace(/\*/g, "(.*)")
+          .replace(/:[A-Za-z_]\w*/g, "[^/]+") +
+        "$",
+    );
+    rules.push({ from, to, status: Number(status) || 302, re, dynamic: /\*|:[A-Za-z_]/.test(from) });
+  }
+}
+const matchRule = (path) => rules.find((r) => r.re.test(path));
+const external = (u) => /^https?:\/\//.test(u);
+
+function fileExists(path) {
+  const clean = decodeURI(path.split(/[?#]/)[0]);
+  if (clean.endsWith("/")) return existsSync(join(SITE, clean, "index.html"));
+  const f = join(SITE, clean);
+  if (existsSync(f)) return statSync(f).isFile() || existsSync(join(f, "index.html"));
+  return false;
+}
+const resolves = (path) => fileExists(path) || !!matchRule(path.split(/[?#]/)[0]);
+
+// --- 1. inventory
+const inventory = JSON.parse(readFileSync("legacy/url-inventory.json", "utf8"));
+let invChecked = 0;
+for (const item of inventory) {
+  invChecked++;
+  if (item.expect === 200) {
+    if (!fileExists(item.path)) fail("inventory", `thiếu ${item.path} (${item.kind})`);
+  } else {
+    const rule = matchRule(item.path) ?? matchRule(item.path.replace(/\/$/, ""));
+    if (!rule) fail("inventory", `thiếu redirect cho ${item.path} (${item.kind}, mong ${item.expect})`);
+    else {
+      if (rule.status !== item.expect) fail("inventory", `${item.path}: mã ${rule.status}, mong ${item.expect}`);
+      if (!external(rule.to) && !fileExists(rule.to)) fail("inventory", `${item.path} → ${rule.to} không tồn tại`);
+    }
+  }
+}
+
+// --- 2. links
+const htmlFiles = walk(SITE).filter((f) => f.endsWith(".html"));
+const ATTR = /\b(?:href|src|poster|data-src)\s*=\s*"([^"]*)"|\bsrcset\s*=\s*"([^"]*)"/gi;
+let linkCount = 0;
+for (const file of htmlFiles) {
+  const rel = "/" + file.slice(SITE.length + 1).replace(/\\/g, "/");
+  const pageUrl = rel.endsWith("/index.html") ? rel.slice(0, -"index.html".length) : rel;
+  const html = readFileSync(file, "utf8")
+    .replace(/<(script|style)[\s\S]*?<\/\1>/gi, "")
+    .replace(/<!--[\s\S]*?-->/g, "");
+  for (const m of html.matchAll(ATTR)) {
+    const urls = m[1] !== undefined ? [m[1]] : m[2].split(",").map((s) => s.trim().split(/\s+/)[0]);
+    for (const u of urls) {
+      if (!u || u.startsWith("#") || /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(u)) continue;
+      const abs = u.startsWith("/") ? u : posix.join(posix.dirname(pageUrl.endsWith("/") ? pageUrl + "x" : pageUrl), u);
+      linkCount++;
+      if (!resolves(abs)) fail("links", `${pageUrl} → ${u}`);
+    }
+  }
+}
+
+// --- 3. redirects (R-1, R-2, R-3)
+{
+  const seen = new Set();
+  let dynamic = 0;
+  for (const r of rules) {
+    if (seen.has(r.from)) fail("redirects", `from trùng: ${r.from}`);
+    seen.add(r.from);
+    if (r.dynamic) dynamic++;
+    if (!r.dynamic && fileExists(r.from) && !r.from.endsWith("/_redirects")) fail("redirects", `from trùng trang 200: ${r.from}`);
+    if (external(r.to)) continue;
+    const target = r.to.split(/[?#]/)[0];
+    if (!fileExists(target)) fail("redirects", `${r.from} → ${r.to} không tồn tại`);
+    const hop = rules.find((o) => o !== r && !o.dynamic && o.from === target);
+    if (hop) fail("redirects", `chain/loop: ${r.from} → ${r.to} → ${hop.to}`);
+  }
+  if (rules.length - dynamic >= 2000) fail("redirects", `static rule ${rules.length - dynamic} ≥ 2000`);
+  if (dynamic >= 100) fail("redirects", `dynamic rule ${dynamic} ≥ 100`);
+}
+
+// --- tóm tắt
+const mark = (g) => (errors[g]?.length ? `✗ ${errors[g].length}` : "✓");
+const missing = errors.inventory?.length ?? 0;
+console.log(
+  `inventory ${mark("inventory")} (${invChecked} mục, ${missing} lỗi) · links ${mark("links")} (${linkCount} link, ${htmlFiles.length} trang) · redirects ${mark("redirects")} (${rules.length} rule)`,
+);
+let bad = 0;
+for (const [group, list] of Object.entries(errors)) {
+  bad += list.length;
+  console.error(`\n[${group}] ${list.length} lỗi`);
+  for (const e of list.slice(0, 30)) console.error("  - " + e);
+  if (list.length > 30) console.error(`  … và ${list.length - 30} lỗi nữa`);
+}
+process.exit(bad ? 1 : 0);

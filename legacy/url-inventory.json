@@ -355,9 +355,10 @@
   },
   {
     "path": "/categories/tutorials/",
-    "kind": "term",
-    "expect": 200,
-    "taxonomy": "categories"
+    "kind": "alias",
+    "expect": 301,
+    "target": "/categories/tutorial/",
+    "retired": true
   },
   {
     "path": "/categories/ui-design/",
@@ -394,16 +395,6 @@
   },
   {
     "path": "/css/css-heading-counter.css",
-    "kind": "static",
-    "expect": 200
-  },
-  {
-    "path": "/css/custom.css",
-    "kind": "static",
-    "expect": 200
-  },
-  {
-    "path": "/css/up_btn.css",
     "kind": "static",
     "expect": 200
   },
@@ -1534,16 +1525,6 @@
     "target": "http://codecanyon.net/item/ionic-pos-app-manage-orders-menu-items-print-bills/25773625?ref=ngoclb"
   },
   {
-    "path": "/js/custom.js",
-    "kind": "static",
-    "expect": 200
-  },
-  {
-    "path": "/js/up_btn.js",
-    "kind": "static",
-    "expect": 200
-  },
-  {
     "path": "/manifest.json",
     "kind": "static",
     "expect": 200
@@ -1944,10 +1925,10 @@
   },
   {
     "path": "/tags/index/",
-    "kind": "term",
-    "expect": 200,
-    "taxonomy": "tags",
-    "name": "index"
+    "kind": "alias",
+    "expect": 301,
+    "target": "/",
+    "retired": true
   },
   {
     "path": "/tags/ionic/",

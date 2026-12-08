@@ -2,6 +2,7 @@
 // Đóng băng danh mục URL của blog Hugo cũ → legacy/url-inventory.json. Chỉ đọc <src>.
 import { readFileSync, writeFileSync, readdirSync, statSync, existsSync, mkdirSync } from "node:fs";
 import { join, relative, dirname, basename } from "node:path";
+import { isDroppedStatic } from "../lib/hugo-static.js";
 import { frontMatter, rawDateOf } from "../lib/front-matter.js";
 import { hugoUrlize } from "../lib/url/hugo-urlize.js";
 
@@ -49,12 +50,16 @@ for (const f of contentFiles) {
   }
 }
 
+// Term còn trong sitemap cũ nhưng không còn bài/mô tả nào ở content/ (tàn dư build cũ) → 301 tới trang gần nhất.
+const RETIRED_TERMS = { "/categories/tutorials/": "/categories/tutorial/", "/tags/index/": "/" };
+
 // --- sitemap
 const sitemap = readFileSync(join(src, "public/sitemap.xml"), "utf8");
 const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].replace(ORIGIN, ""));
 for (const path of locs) {
   const seg = path.split("/").filter(Boolean);
-  if (SECTIONS.includes(path)) add(path, "section", 301);
+  if (RETIRED_TERMS[path]) add(path, "alias", 301, { target: RETIRED_TERMS[path], retired: true });
+  else if (SECTIONS.includes(path)) add(path, "section", 301);
   else if (path === "/" || path === "/about/" || path === "/portfolio/") add(path, "page", 200);
   else if (/^\/\d{4}\/\d{2}\//.test(path)) add(path, "post", 200);
   else if (seg[0] === "project" && seg.length === 2) add(path, "project", 200);
@@ -119,11 +124,12 @@ for (const line of readFileSync(redirFile, "utf8").split("\n")) {
 }
 
 // --- static + ảnh
-const skipStatic = (p, n) => n === "dist" || n === ".DS_Store" || n === ".gitignore";
-const staticDirs = [join(src, "static"), join(src, "themes/hugo-theme-chunky-poster/static")];
-for (const dir of staticDirs) {
-  for (const f of walk(dir, (p, n) => skipStatic(p, n) || (dir === staticDirs[0] && ["_redirects", "uploads"].includes(n) && dirname(p) === dir))) {
-    add("/" + relative(dir, f).split("\\").join("/"), "static", 200);
+const staticDirs = [[join(src, "static"), () => false], [join(src, "themes/hugo-theme-chunky-poster/static"), (p, n) => n === "dist"]];
+for (const [dir, skip] of staticDirs) {
+  for (const f of walk(dir, skip)) {
+    const rel = relative(dir, f).split("\\").join("/");
+    if (isDroppedStatic(rel)) continue;
+    add("/" + rel, "static", 200);
   }
 }
 for (const f of walk(join(src, "content/images"), (p, n) => n === ".DS_Store")) {
