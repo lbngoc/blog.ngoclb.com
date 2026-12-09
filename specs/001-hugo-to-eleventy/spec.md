@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-08
 
-**Status**: Draft
+**Status**: Implemented (đóng 2026-12-09, xem "Đóng spec" cuối file)
 
 **Input**: User description: "Migrate toàn bộ blog Hugo hiện tại (../src/ — repo lbngoc/ngoclb.com, live ngoclb.com, theme
 hugo-theme-chunky-poster) sang Eleventy (11ty) tại repo blog/ này, chạy trên subdomain blog.ngoclb.com với path giữ
@@ -324,3 +324,37 @@ có mặt trong trang chủ, tag, sitemap, RSS.
 - `ads.txt` được giữ để không mất xác minh AdSense; spec này không thêm quảng cáo vào giao diện.
 - Danh mục URL cũ lấy từ `../src/public/sitemap.xml` (build gần nhất, commit 2025-10-24) cộng alias và `_redirects`;
   nếu live site khác bản này, đối chiếu thêm với sitemap live trước khi chuyển domain.
+
+## Đóng spec (2026-12-09)
+
+### Đã giao (merge vào main)
+
+- **PR #1** `feat/001-hugo-to-eleventy` — migrate toàn bộ blog Hugo sang 11ty: 30 bài + 25 project + about + 5
+  taxonomy, giữ nguyên URL; giao diện Tailwind 4 + Alpine; shortcode Hugo qua plugin markdown-it; ảnh eleventy-img;
+  SEO/JSON-LD/RSS; `legacy-domain/`; `verify` trong build (422 URL cũ, 0 lỗi); converge T080–T086 (escape raw HTML,
+  legacy redirects, KaTeX, excerpt `<!--more-->`, section redirects); README deploy.
+- **PR #2** `chore/netlify-redirects` — sinh `legacy-domain/netlify/_redirects` (229 rule) để `ngoclb.com` (còn trên
+  Netlify) chuyển một bước sang `blog.ngoclb.com`.
+- **Vận hành**: `blog.ngoclb.com` đang chạy trên Cloudflare Pages, không còn `noindex`; `ngoclb.com` 301 sang
+  `blog.ngoclb.com` (kiểm `check:live --expect-host` 422 URL, 0 lỗi — PR #2).
+
+### Chưa làm, theo dõi sau release (không chặn đóng spec)
+
+Các mục còn mở trong `checklists/release.md` (`tasks.md` không còn task mở). Cột "Khi" là gợi ý.
+
+| Việc | Ghi chú | Khi |
+|------|---------|-----|
+| Disqus: thêm `blog.ngoclb.com` vào Trusted Domains, mở 1 bài cũ thấy bình luận cũ (SC-006) | chưa xác nhận | ngay |
+| Search Console: Change of Address `ngoclb.com` → `blog.ngoclb.com` (FR-030) | chưa xác nhận | ngay |
+| Rich Results Test 3 bài (JSON-LD BlogPosting) | | tuần đầu |
+| `npm run check:live -- --origin https://blog.ngoclb.com` ⇒ 0 lỗi trên bản live | | tuần đầu |
+| PR thử ⇒ preview `*.pages.dev` có `X-Robots-Tag: noindex` | | PR kế tiếp |
+| Duyệt mắt 5 bài đại diện bản cũ ↔ bản mới | chủ site | tuần đầu |
+| Tick lại các mục đã làm trong `checklists/release.md` (Pages project, custom domain, chuyển domain, diff sitemap live) | redirect hiện chạy bằng Netlify (PR #2) thay cho Pages project `ngoclb-legacy` | ngay |
+| Theo dõi index/traffic trên Search Console + GA4 sau chuyển domain | | sau 2–4 tuần |
+| Giữ `ngoclb.com` redirect ít nhất 6–12 tháng; khi tắt Netlify chuyển redirect sang Pages `legacy-domain/` | xem README | 6–12 tháng |
+| Dọn file thừa `specs/001-hugo-to-eleventy/tasks.md-E` (bản sao lưu của `sed -i`) | | lần sửa docs kế |
+
+### Tiếp theo
+
+Chưa có spec tiếp nối.
