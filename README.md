@@ -118,6 +118,31 @@ Tạo thêm một Pages project từ **cùng repo**:
 
 Thử trên URL `*.pages.dev` của nó trước; **chưa** gắn domain `ngoclb.com`.
 
+### Chuyển hướng `ngoclb.com` khi domain cũ còn host trên Netlify
+
+Trong lúc `ngoclb.com` vẫn chạy trên Netlify (repo Hugo `lbngoc/ngoclb.com`), chỉ cần thay file redirect của site cũ:
+
+```sh
+npm run build:blog                # cần _site/_redirects mới nhất
+npm run redirects:netlify         # → legacy-domain/netlify/_redirects (~230 rule)
+cp legacy-domain/netlify/_redirects ../src/static/_redirects   # repo Hugo cũ
+```
+
+Commit + push repo Hugo ⇒ Netlify deploy ⇒ mọi URL `ngoclb.com/*` (và `www.`) đi **một bước**: bài/trang 301 sang
+`https://blog.ngoclb.com/<cùng path>` (giữ query, tự thêm `/` cuối), alias 301 thẳng tới trang chuẩn, link affiliate 302
+thẳng tới đối tác. Nên mở PR trước để thử trên deploy preview của Netlify:
+
+```sh
+npm run check:live -- --origin https://deploy-preview-<N>--<site>.netlify.app --expect-host blog.ngoclb.com
+```
+
+Sau khi merge: `npm run check:live -- --origin https://ngoclb.com --expect-host blog.ngoclb.com`, rồi làm bước 4–5
+ở dưới (Search Console, Disqus). Sinh lại file mỗi khi blog có alias/redirect mới.
+
+**Đừng để domain `ngoclb.com` hết hạn hoặc trả lỗi**: backlink cũ và Google cần redirect 301 còn chạy ít nhất 6–12 tháng
+(tốt nhất là giữ lâu dài). Khi muốn tắt Netlify, chuyển redirect sang Cloudflare (DNS của `ngoclb.com` đã ở Cloudflare):
+gắn domain vào project `legacy-domain` (mục dưới) — không tốn phí, cùng bộ rule.
+
 ### Chuyển domain (một lần, khi đã kiểm xong bản chạy thử)
 
 1. Project blog: thêm env `SITE_INDEXING=true` → **Retry deployment**.
@@ -143,6 +168,7 @@ Checklist đầy đủ: [`checklists/release.md`](specs/001-hugo-to-eleventy/che
 | `npm test` | Unit test |
 | `npm run verify` | Kiểm `_site/` đã build |
 | `npm run check:live -- --origin <url>` | Kiểm toàn bộ URL cũ trên một site đang chạy |
+| `npm run redirects:netlify` | Sinh `_redirects` cho site Hugo cũ trên Netlify (chuyển `ngoclb.com` sang blog) |
 | `npm run inventory` / `npm run migrate` | Sinh lại danh mục URL / nội dung từ repo Hugo cũ (`../src`, chỉ đọc) — chỉ khi migrate lại |
 
 ### Biến môi trường
