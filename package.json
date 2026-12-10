@@ -21,7 +21,8 @@
     "redirects:netlify": "node scripts/build-netlify-redirects.mjs",
     "preview:legacy": "cd legacy-domain && node build.mjs && wrangler pages dev public --port 8789 --inspector-port 9230",
     "popular": "node scripts/fetch-popular.mjs",
-    "import:disqus": "node scripts/import-disqus.mjs"
+    "import:disqus": "node scripts/import-disqus.mjs",
+    "check:projects": "node scripts/check-project-links.mjs"
   },
   "devDependencies": {
     "@11ty/eleventy": "^3.1.8",

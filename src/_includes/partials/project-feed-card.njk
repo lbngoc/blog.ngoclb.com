@@ -1,12 +1,17 @@
 {%- from "partials/icons.njk" import icon -%}
-{#- biến: project (collection item), eager (bool). Gallery tối đa 4 ô, ô 4 có lớp phủ "+N" khi còn ảnh. -#}
+{#- biến: project (collection item), eager (bool), headingLevel (mặc định 2), showYear (mặc định true). Gallery tối đa 4 ô, ô 4 có lớp phủ "+N" khi còn ảnh. -#}
 {%- set gal = project | images %}
 {%- set n = gal.length %}
+{%- set hl = headingLevel or 2 %}
 <article class="overflow-hidden rounded-xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
   <div class="p-4 pb-3">
     <div class="flex items-baseline justify-between gap-3">
-      <h2 class="text-xl font-semibold leading-snug"><a href="{{ project.url }}" data-project-open class="hover:underline focus-visible:underline">{{ project.data.title }}</a></h2>
-      <time datetime="{{ project.date | isoDate }}" class="shrink-0 text-sm text-neutral-600 dark:text-neutral-400">{{ project.date | isoDate | truncate(4, true, "") }}</time>
+      <h{{ hl }} class="text-xl font-semibold leading-snug"><a href="{{ project.url }}" data-project-open class="hover:underline focus-visible:underline">{{ project.data.title }}</a></h{{ hl }}>
+      <div class="flex shrink-0 items-center gap-2">
+        {%- if showYear != false %}<time datetime="{{ project.date | isoDate }}" class="text-sm text-neutral-600 dark:text-neutral-400">{{ project.date | isoDate | truncate(4, true, "") }}</time>{% endif %}
+        {%- set preview = project.data.preview %}{%- set status = project.data.status %}{%- set title = project.data.title %}{%- set variant = "meta" %}
+        {%- include "partials/live-link.njk" %}
+      </div>
     </div>
     {%- if project.data.technologies %}
     <ul class="mt-2 flex flex-wrap gap-2 text-xs" aria-label="Technologies">
@@ -24,8 +29,5 @@
     </a>
     {%- endfor %}
   </div>
-  {%- endif %}
-  {%- if project.data.preview %}
-  <p class="p-4"><a href="{{ project.data.preview }}" rel="noopener" class="inline-flex min-h-11 items-center gap-2 rounded-md bg-primary-600 px-3 py-2 text-sm font-medium text-white hover:bg-primary-700">Live preview {{ icon("external", "h-4 w-4") }}<span class="sr-only"> of {{ project.data.title }} (opens a new site)</span></a></p>
   {%- endif %}
 </article>

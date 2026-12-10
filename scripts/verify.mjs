@@ -240,6 +240,11 @@ function checkArticle(html, pageUrl) {
         if (!html.includes(`aria-label="Share on ${ch}"`)) fail("post-page", `${pageUrl}: thiếu nút Share on ${ch}`);
       }
     }
+    // Token class dính liền variant sau "]" (vd. `lg:grid-cols-[3fr_2fr]lg:items-start`) — thiếu dấu cách.
+    for (const m of html.matchAll(/\sclass="([^"]*)"/g)) {
+      const bad = m[1].match(/\][a-z-]+:\S*/);
+      if (bad) fail("class-token", `${pageUrl}: class dính liền "${bad[0].slice(0, 40)}"`);
+    }
     for (const m of html.matchAll(/<section\b[^>]*data-widget="([^"]*)"[^>]*>([\s\S]*?)<\/section>/g)) {
       if (!/<li\b/.test(m[2])) fail("empty-widget", `${pageUrl}: widget "${m[1]}" rỗng`);
     }
@@ -250,7 +255,7 @@ function checkArticle(html, pageUrl) {
 const mark = (g) => (errors[g]?.length ? `✗ ${errors[g].length}` : "✓");
 const missing = errors.inventory?.length ?? 0;
 console.log(
-  `inventory ${mark("inventory")} (${invChecked} mục, ${missing} lỗi) · links ${mark("links")} (${linkCount} link, ${htmlFiles.length} trang) · redirects ${mark("redirects")} (${rules.length} rule) · seo ${mark("seo")} (${seoPages} trang) · content ${mark("content")} · budget ${mark("budget")} · ui ${["disqus", "post-page", "empty-widget"].some((g) => errors[g]?.length) ? "✗" : "✓"}`,
+  `inventory ${mark("inventory")} (${invChecked} mục, ${missing} lỗi) · links ${mark("links")} (${linkCount} link, ${htmlFiles.length} trang) · redirects ${mark("redirects")} (${rules.length} rule) · seo ${mark("seo")} (${seoPages} trang) · content ${mark("content")} · budget ${mark("budget")} · ui ${["disqus", "post-page", "empty-widget", "class-token"].some((g) => errors[g]?.length) ? "✗" : "✓"}`,
 );
 if (warnings.length) {
   console.warn(`\ncảnh báo: ${warnings.length} <img> thiếu alt`);

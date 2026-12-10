@@ -87,6 +87,27 @@ description: "Tối đa 160 ký tự"
 - Trường tuỳ chọn mới: `featured: true` (bài) ghim đầu khối *Popular posts* của sidebar (không phải boolean ⇒ build lỗi);
   `summary` (project) là đoạn tóm tắt trên card portfolio (thiếu ⇒ 40 từ đầu của mô tả).
 
+### Front matter của project (`content/projects/*.md`)
+
+Ngoài `title`, `date`, `images`, `technologies`, `preview`, các trường tuỳ chọn sau (trường trống thì ẩn dòng tương ứng):
+
+| Trường | Kiểu | Hiển thị |
+|--------|------|----------|
+| `summary` | chuỗi | Đoạn dẫn ở đầu cột thông tin và trên card (thiếu ⇒ 40 từ đầu của mô tả) |
+| `type` | chuỗi | Dòng *Type*, vd. `WordPress theme`, `Mobile app` |
+| `role` | chuỗi | Dòng *Role* (chỉ chủ site điền) |
+| `client` | chuỗi | Dòng *Client* (chỉ chủ site điền) |
+| `industry` | chuỗi | Dòng *Industry* (chỉ chủ site điền) |
+| `status` | `live` \| `offline` \| `archived` | Dòng *Status*; `offline`/`archived` hoặc thiếu `preview` ⇒ ẩn link "Live site ↗" |
+| `highlights` | danh sách chuỗi | Danh sách có dấu ✓ |
+
+Giá trị sai kiểu (vd. `status: dead`, `highlights` không phải danh sách chuỗi) ⇒ build lỗi kèm tên file.
+
+Dòng `# draft: generated from existing description — review` đứng ngay trên các trường mới là **bản nháp** do công cụ
+soạn từ mô tả có sẵn, chưa được chủ site duyệt. Duyệt xong thì sửa nội dung cho đúng và xoá dòng này. `role`, `client`,
+`industry` cố ý để trống. `npm run check:projects` kiểm link `preview` và gợi ý `status`; kết quả `403`/timeout/chuyển
+sang host khác có thể là dương tính giả, nên xem tay.
+
 Kiểm trước khi push: `npm test && npm run build`.
 
 ## 4. Deploy lên Cloudflare Pages
@@ -209,6 +230,7 @@ bài ghim, khối ẩn nếu không có gì.
 | `npm run preview:legacy` | Chạy redirect domain cũ tại http://localhost:8789 |
 | `npm test` | Unit test |
 | `npm run verify` | Kiểm `_site/` đã build |
+| `npm run check:projects` | Kiểm link `preview` của project, gợi ý `status` (chỉ đọc, không ghi file) |
 | `npm run popular -- --dry-run` | Thử lấy top trang từ GA4 (cần `GA4_SA_KEY`, `GA4_PROPERTY_ID`) |
 | `npm run import:disqus -- --export <xml> --dry-run` | Soát việc nhập bình luận Disqus vào giscus |
 | `npm run check:live -- --origin <url>` | Kiểm toàn bộ URL cũ trên một site đang chạy |

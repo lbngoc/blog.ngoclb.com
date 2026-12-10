@@ -50,10 +50,24 @@ document.addEventListener("alpine:init", () => {
   Alpine.data("carousel", () => ({
     index: 0,
     total: 0,
+    ratios: {},
+    get tall() {
+      return (this.ratios[this.index] ?? 0) > 1.6;
+    },
+    get fullUrl() {
+      return this.$refs.track.querySelectorAll("[data-slide]")[this.index]?.dataset.full ?? "#";
+    },
+    measure(i, img) {
+      if (img.naturalWidth) this.ratios = { ...this.ratios, [i]: img.naturalHeight / img.naturalWidth };
+    },
     init() {
       const track = this.$refs.track;
       const slides = [...track.querySelectorAll("[data-slide]")];
       this.total = slides.length;
+      slides.forEach((s, i) => {
+        const img = s.querySelector("img");
+        if (img?.complete) this.measure(i, img);
+      });
       const start = Math.min(Math.max(Number(this.$root.dataset.start) || 0, 0), Math.max(this.total - 1, 0));
       if (start > 0) {
         this.index = start;
@@ -123,6 +137,7 @@ document.addEventListener("alpine:init", () => {
           const node = (await fetchDetail(url)).cloneNode(true);
           const car = node.matches('[x-data="carousel"]') ? node : node.querySelector('[x-data="carousel"]');
           if (car) car.dataset.start = String(index);
+          dialog.toggleAttribute("data-nomedia", !car);
           if (!dialog.open) {
             returnFocus = trigger;
             prevTitle = document.title;
@@ -172,6 +187,39 @@ document.addEventListener("alpine:init", () => {
       },
     };
   });
+
+  // Thanh năm của timeline /portfolio/: đánh dấu năm đang xem, cuộn mượt khi bấm, đếm project theo bộ lọc.
+  Alpine.data("yearSpy", () => ({
+    count(year, active) {
+      const sec = document.querySelector(`section[data-year="${year}"]`);
+      if (!sec) return 0;
+      return [...sec.querySelectorAll("[data-tech]")].filter((el) => active === "all" || el.dataset.tech.split("|").includes(active)).length;
+    },
+    jump(year) {
+      const sec = document.getElementById(`y-${year}`);
+      if (!sec) return;
+      const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      sec.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
+      // replaceState với state hiện có, để không đụng history.state.project của projectDialog.
+      history.replaceState(history.state, "", `#y-${year}`);
+    },
+    init() {
+      const links = [...this.$root.querySelectorAll("a[data-year-link]")];
+      const secs = [...document.querySelectorAll("section[data-year]")];
+      if (!secs.length || !("IntersectionObserver" in window)) return;
+      const io = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            if (!e.isIntersecting) continue;
+            links.forEach((a) => a.removeAttribute("aria-current"));
+            links.find((a) => a.dataset.yearLink === e.target.dataset.year)?.setAttribute("aria-current", "true");
+          }
+        },
+        { rootMargin: "-20% 0px -70% 0px" },
+      );
+      secs.forEach((s) => io.observe(s));
+    },
+  }));
 
   Alpine.data("tocSpy", () => ({
     init() {

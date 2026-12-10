@@ -11,23 +11,13 @@ eleventyComputed:
   description: "{{ site.description }}. Notes on web development, tooling and projects."
 ---
 <div class="pb-8">
-  {%- if pagination.pageNumber == 0 %}
-  <section class="mb-10 flex flex-col items-center gap-6 text-center sm:flex-row sm:text-left">
-    <img src="{{ site.homepageImage | imgSrc }}" alt="" class="h-28 w-28 rounded-full object-cover" loading="eager" fetchpriority="high">
-    <div>
-      <h1 class="text-3xl font-bold tracking-tight">{{ site.title }}</h1>
-      <p class="mt-2 text-lg text-neutral-700 dark:text-neutral-300">{{ site.description }}</p>
-    </div>
-  </section>
-  {%- endif %}
   <div class="mb-4 flex items-center justify-between gap-4">
-    <h2 class="text-xl font-semibold">Latest posts</h2>
+    <h1 class="text-2xl font-bold tracking-tight">Latest posts</h1>
     {% include "partials/view-toggle.njk" %}
   </div>
   <div data-listing class="grid gap-6 md:grid-cols-2 xl:grid-cols-3 list-view:grid-cols-1 list-view:gap-4">
     {%- for post in pagePosts %}
     {%- set eager = (pagination.pageNumber == 0 and loop.first) %}
-    {%- set headingLevel = 3 %}
     {% include "partials/post-card.njk" %}
     {%- endfor %}
   </div>
