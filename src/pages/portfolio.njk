@@ -4,8 +4,9 @@ permalink: /portfolio/
 title: Portfolio
 description: Projects completed by ngoclb — web, WordPress and mobile apps. Filter by technology.
 ---
+{%- from "partials/icons.njk" import icon -%}
 {%- set techs = collections.taxonomies | termsOf("technologies") %}
-<main id="main" class="mx-auto max-w-5xl px-4 py-8" x-data="{ active: 'all' }">
+<main id="main" class="mx-auto max-w-6xl px-4 py-8" x-data="{ active: 'all' }">
   <h1 class="mb-2 text-3xl font-bold tracking-tight">Portfolio</h1>
   <p class="mb-6 text-neutral-700 dark:text-neutral-300">Completed projects. Pick a technology to filter.</p>
   <ul class="mb-8 flex flex-wrap gap-2 text-sm" aria-label="Filter by technology">
@@ -14,12 +15,22 @@ description: Projects completed by ngoclb — web, WordPress and mobile apps. Fi
     <li><a href="{{ t.url }}" x-on:click.prevent="active = '{{ t.slug }}'" x-bind:class="active === '{{ t.slug }}' ? 'bg-primary-600 text-white' : 'bg-neutral-100 dark:bg-neutral-800'" class="inline-block rounded-full bg-neutral-100 px-3 py-1.5 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700">{{ t.name }} <span class="opacity-70">{{ t.items | length }}</span></a></li>
     {%- endfor %}
   </ul>
-  <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-    {%- for project in collections.projects %}
-    <div data-tech="{% for t in project.data.technologies %}{{ t | urlize }}{% if not loop.last %}|{% endif %}{% endfor %}"
-      x-show="active === 'all' || $el.dataset.tech.split('|').includes(active)">
-      {% include "partials/project-card.njk" %}
+  <div x-data="projectDialog" x-on:click="onClick($event)" x-on:pointerover="prefetch($event)" x-on:focusin="prefetch($event)" x-on:popstate.window="onPop()">
+    <div class="mx-auto max-w-2xl space-y-8">
+      {%- for project in collections.projects %}
+      <div data-tech="{% for t in project.data.technologies %}{{ t | urlize }}{% if not loop.last %}|{% endif %}{% endfor %}"
+        x-show="active === 'all' || $el.dataset.tech.split('|').includes(active)">
+        {%- set eager = loop.first %}
+        {% include "partials/project-feed-card.njk" %}
+      </div>
+      {%- endfor %}
     </div>
-    {%- endfor %}
+    <dialog x-ref="dialog" aria-labelledby="project-title" x-on:cancel.prevent="close()" x-on:click="onBackdrop($event)"
+      class="m-auto w-full max-w-4xl rounded-xl bg-white p-0 text-neutral-900 backdrop:bg-black/70 dark:bg-neutral-900 dark:text-neutral-100 max-sm:h-dvh max-sm:max-h-none max-sm:w-screen max-sm:max-w-none max-sm:rounded-none">
+      <div class="sticky top-0 z-10 flex justify-end bg-white/90 p-2 backdrop-blur dark:bg-neutral-900/90">
+        <button type="button" x-on:click="close()" aria-label="Close" class="inline-flex h-11 w-11 items-center justify-center rounded-full hover:bg-neutral-100 dark:hover:bg-neutral-800">{{ icon("close") }}</button>
+      </div>
+      <div x-ref="body" class="px-4 pb-6 sm:px-6"></div>
+    </dialog>
   </div>
 </main>

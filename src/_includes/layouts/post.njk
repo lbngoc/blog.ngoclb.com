@@ -1,4 +1,4 @@
-{% extends "layouts/base.njk" %}
+{% extends "layouts/with-sidebar.njk" %}
 {% set tocHtml = content | toc({ enabled: toc }) %}
 {% set feat = { data: { images: images, title: title, page: page } } | featured %}
 {% set articleLang = lang or site.lang %}
@@ -10,9 +10,10 @@
   {%- for file in customCSS %}<link rel="stylesheet" href="/css/{{ file }}">{% endfor %}
 {% endblock %}
 
-{% block main %}
-<div class="mx-auto grid max-w-5xl grid-cols-[minmax(0,1fr)] gap-10 px-4 pt-8 lg:grid-cols-[minmax(0,1fr)_16rem]">
-  <main id="main" class="min-w-0">
+{% set hasRail = true %}
+{% set asideClass = "hidden lg:block" %}
+
+{% block content %}
     {% include "partials/reading-progress.njk" %}
     <article lang="{{ articleLang }}" class="mx-auto max-w-prose">
       <header class="mb-6">
@@ -47,14 +48,7 @@
         {%- for t in tags %}<li><a href="/tags/{{ t | urlize }}/" class="rounded bg-neutral-100 px-2 py-1 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700">#{{ t }}</a></li>{% endfor %}
       </ul>
       {%- endif %}
-      {%- set shareUrl = (site.url + page.url) | urlencode %}
-      <div class="mt-8 flex flex-wrap items-center gap-3 text-sm" x-data="copyLink">
-        <span class="font-medium">Share:</span>
-        <a class="underline" rel="noopener" href="https://twitter.com/intent/tweet?url={{ shareUrl }}&text={{ title | urlencode }}">X</a>
-        <a class="underline" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u={{ shareUrl }}">Facebook</a>
-        <a class="underline" rel="noopener" href="https://www.linkedin.com/sharing/share-offsite/?url={{ shareUrl }}">LinkedIn</a>
-        <button type="button" x-on:click="copy" class="underline"><span x-show="!copied">Copy link</span><span x-show="copied" x-cloak>Copied!</span></button>
-      </div>
+      <div class="mt-8">{% set variant = "row" %}{% include "partials/share.njk" %}</div>
       {%- set series_ = collections.posts | seriesPosts(series) %}
       {%- if series_.length > 1 %}
       <nav aria-label="In this series" class="mt-10 rounded-lg border border-neutral-200 p-4 dark:border-neutral-800">
@@ -71,9 +65,9 @@
         {%- if pn.newer %}<a href="{{ pn.newer.url }}" rel="next" class="rounded-lg border border-neutral-200 p-4 text-right hover:bg-neutral-50 dark:border-neutral-800 dark:hover:bg-neutral-900"><span class="block text-neutral-600 dark:text-neutral-400">Newer →</span><span class="font-medium">{{ pn.newer.data.title }}</span></a>{% endif %}
       </nav>
       {%- endif %}
-      {% include "partials/disqus.njk" %}
+      {% include "partials/related.njk" %}
+      {% include "partials/comments.njk" %}
     </article>
-  </main>
-  <aside>{% include "partials/toc-aside.njk" %}</aside>
-</div>
 {% endblock %}
+
+{% block sidebar %}{% include "partials/sidebar/post-rail.njk" %}{% endblock %}

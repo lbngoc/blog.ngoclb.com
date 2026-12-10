@@ -12,6 +12,7 @@ document.addEventListener("alpine:init", () => {
     apply() {
       const dark = this.mode === "dark" || (this.mode === "system" && mq.matches);
       root.classList.toggle("dark", dark);
+      window.dispatchEvent(new CustomEvent("themechange", { detail: { dark } }));
     },
     cycle() {
       this.mode = { system: "light", light: "dark", dark: "system" }[this.mode];
@@ -23,6 +24,154 @@ document.addEventListener("alpine:init", () => {
       return { system: "Theme: system", light: "Theme: light", dark: "Theme: dark" }[this.mode];
     },
   }));
+
+  Alpine.data("viewToggle", () => ({
+    mode: root.dataset.view === "list" ? "list" : "grid",
+    toggle(next) {
+      if (next === this.mode) return;
+      // giữ vị trí đọc: nhớ card đầu tiên còn trong khung nhìn
+      const cards = [...document.querySelectorAll("[data-listing] article")];
+      const anchor = cards.find((c) => c.getBoundingClientRect().bottom > 0);
+      const before = anchor?.getBoundingClientRect().top ?? 0;
+      this.mode = next;
+      if (next === "list") root.dataset.view = "list";
+      else delete root.dataset.view;
+      try {
+        localStorage.setItem("view", next);
+      } catch {}
+      if (anchor) {
+        requestAnimationFrame(() => {
+          if (Math.abs(anchor.getBoundingClientRect().top - before) > 200) anchor.scrollIntoView({ block: "start" });
+        });
+      }
+    },
+  }));
+
+  Alpine.data("carousel", () => ({
+    index: 0,
+    total: 0,
+    init() {
+      const track = this.$refs.track;
+      const slides = [...track.querySelectorAll("[data-slide]")];
+      this.total = slides.length;
+      const start = Math.min(Math.max(Number(this.$root.dataset.start) || 0, 0), Math.max(this.total - 1, 0));
+      if (start > 0) {
+        this.index = start;
+        requestAnimationFrame(() => track.scrollTo({ left: start * track.clientWidth, behavior: "auto" }));
+      }
+      if (!("IntersectionObserver" in window)) return;
+      const io = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) if (e.isIntersecting) this.index = slides.indexOf(e.target);
+        },
+        { root: track, threshold: 0.6 },
+      );
+      slides.forEach((s) => io.observe(s));
+    },
+    go(i) {
+      const track = this.$refs.track;
+      const slides = track.querySelectorAll("[data-slide]");
+      if (i < 0 || i >= slides.length) return;
+      const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      track.scrollTo({ left: slides[i].offsetLeft - track.offsetLeft, behavior: reduced ? "auto" : "smooth" });
+      this.index = i;
+    },
+    prev() {
+      this.go(Math.max(0, this.index - 1));
+    },
+    next() {
+      this.go(Math.min(this.total - 1, this.index + 1));
+    },
+  }));
+
+  // Hộp thoại chi tiết project trên /portfolio/: fetch trang riêng, trích [data-project-detail], showModal + pushState.
+  Alpine.data("projectDialog", () => {
+    const cache = new Map();
+    const fetchDetail = (url) => {
+      if (!cache.has(url)) {
+        const p = fetch(url)
+          .then((r) => {
+            if (!r.ok) throw new Error(`HTTP ${r.status}`);
+            return r.text();
+          })
+          .then((html) => {
+            const node = new DOMParser().parseFromString(html, "text/html").querySelector("[data-project-detail]");
+            if (!node) throw new Error("thiếu [data-project-detail]");
+            return node;
+          });
+        p.catch(() => cache.delete(url));
+        cache.set(url, p);
+      }
+      return cache.get(url);
+    };
+    let returnFocus = null;
+    let prevTitle = "";
+    return {
+      prefetch(e) {
+        const a = e.target.closest?.("[data-project-open]");
+        if (a) fetchDetail(a.href).catch(() => {});
+      },
+      onClick(e) {
+        const a = e.target.closest?.("[data-project-open]");
+        if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        this.open(a.href, Number(a.dataset.index || 0), a);
+      },
+      async open(url, index = 0, trigger = null, push = true) {
+        const dialog = this.$refs.dialog;
+        try {
+          const node = (await fetchDetail(url)).cloneNode(true);
+          const car = node.matches('[x-data="carousel"]') ? node : node.querySelector('[x-data="carousel"]');
+          if (car) car.dataset.start = String(index);
+          if (!dialog.open) {
+            returnFocus = trigger;
+            prevTitle = document.title;
+          }
+          this.$refs.body.replaceChildren(node);
+          if (!dialog.open) {
+            dialog.showModal();
+            dialog.addEventListener("keydown", this.onKey);
+          }
+          dialog.scrollTop = 0;
+          root.style.overflow = "hidden";
+          if (push) history.pushState({ project: url }, "", new URL(url).pathname);
+          document.title = node.dataset.title || document.title;
+        } catch {
+          location.assign(url);
+        }
+      },
+      onKey(e) {
+        if (e.defaultPrevented || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
+        if (e.target.closest?.("input, textarea, [contenteditable]")) return;
+        const el = e.currentTarget.querySelector('[x-data="carousel"]');
+        if (!el) return;
+        const c = Alpine.$data(el);
+        if (e.key === "ArrowLeft") c.prev();
+        else c.next();
+        e.preventDefault();
+      },
+      close(fromPop = false) {
+        const dialog = this.$refs.dialog;
+        if (!dialog.open) return;
+        dialog.removeEventListener("keydown", this.onKey);
+        dialog.close();
+        this.$refs.body.replaceChildren();
+        root.style.overflow = "";
+        if (prevTitle) document.title = prevTitle;
+        returnFocus?.focus?.();
+        returnFocus = null;
+        if (!fromPop && history.state?.project) history.back();
+      },
+      onPop() {
+        const open = this.$refs.dialog.open;
+        if (open && !history.state?.project) this.close(true);
+        else if (!open && history.state?.project) this.open(new URL(history.state.project, location.href).href, 0, null, false);
+      },
+      onBackdrop(e) {
+        if (e.target === this.$refs.dialog) this.close();
+      },
+    };
+  });
 
   Alpine.data("tocSpy", () => ({
     init() {
@@ -84,9 +233,12 @@ document.addEventListener("alpine:init", () => {
     },
   }));
 
-  Alpine.data("disqusLoader", () => ({
+  Alpine.data("commentsLoader", () => ({
     loaded: false,
+    failed: false,
+    blocked: false,
     init() {
+      window.addEventListener("themechange", (e) => this.setTheme(e.detail.dark));
       if (!("IntersectionObserver" in window)) return;
       const io = new IntersectionObserver(
         (entries) => {
@@ -99,17 +251,47 @@ document.addEventListener("alpine:init", () => {
       );
       io.observe(this.$root);
     },
+    themeName(dark) {
+      return dark ? "noborder_dark" : "noborder_light";
+    },
     load() {
       if (this.loaded) return;
       this.loaded = true;
       const d = this.$root.dataset;
-      window.disqus_config = function () {
-        this.page.url = d.pageUrl; // không đặt page.identifier — giữ thread cũ theo URL
-      };
+      const allowed = (d.origins || "").split(",").filter(Boolean);
+      if (!allowed.includes(location.origin) && !/^http:\/\/localhost:\d+$/.test(location.origin)) {
+        this.blocked = true;
+        this.failed = true;
+        return;
+      }
       const s = document.createElement("script");
-      s.src = `https://${d.shortname}.disqus.com/embed.js`;
-      s.setAttribute("data-timestamp", String(Date.now()));
-      document.body.appendChild(s);
+      s.src = "https://giscus.app/client.js";
+      s.async = true;
+      s.crossOrigin = "anonymous";
+      const attrs = {
+        "data-repo": d.repo,
+        "data-repo-id": d.repoId,
+        "data-category": d.category,
+        "data-category-id": d.categoryId,
+        "data-mapping": d.mapping,
+        "data-term": d.term,
+        "data-strict": d.strict,
+        "data-reactions-enabled": d.reactions,
+        "data-emit-metadata": "0",
+        "data-input-position": d.inputPosition,
+        "data-lang": d.lang,
+        "data-theme": this.themeName(root.classList.contains("dark")),
+      };
+      for (const [k, v] of Object.entries(attrs)) s.setAttribute(k, v);
+      s.onerror = () => (this.failed = true);
+      this.$refs.host.append(s);
+      setTimeout(() => {
+        if (!this.$refs.host.querySelector("iframe.giscus-frame")) this.failed = true;
+      }, 10000);
+    },
+    setTheme(dark) {
+      const frame = this.$refs.host?.querySelector("iframe.giscus-frame");
+      frame?.contentWindow?.postMessage({ giscus: { setConfig: { theme: this.themeName(dark) } } }, "https://giscus.app");
     },
   }));
 
@@ -120,6 +302,17 @@ document.addEventListener("alpine:init", () => {
     },
     go() {
       window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    },
+  }));
+
+  Alpine.data("shareNative", () => ({
+    canShare: !!navigator.share,
+    async share() {
+      try {
+        await navigator.share({ title: document.title, url: location.href });
+      } catch (e) {
+        if (e?.name !== "AbortError") console.warn("[share]", e);
+      }
     },
   }));
 

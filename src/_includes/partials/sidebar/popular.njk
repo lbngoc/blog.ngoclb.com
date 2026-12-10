@@ -1,0 +1,12 @@
+{#- biến: widgetClass -#}
+{%- set popular = collections.popularPosts %}
+{%- if popular.length %}
+<section aria-labelledby="w-popular" data-widget="popular" class="{{ widgetClass }}">
+  <h2 id="w-popular" class="mb-2 text-sm font-semibold uppercase tracking-wide">Popular posts</h2>
+  <ol class="list-decimal space-y-2 pl-5 text-sm marker:text-neutral-600 dark:marker:text-neutral-400">
+    {%- for p in popular %}
+    <li><a href="{{ p.url }}" class="hover:underline focus-visible:underline">{{ p.data.title }}</a><span class="block text-xs text-neutral-600 dark:text-neutral-400">{{ p.data.rawDate | readableDate }}</span></li>
+    {%- endfor %}
+  </ol>
+</section>
+{%- endif %}

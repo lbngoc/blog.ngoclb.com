@@ -1,0 +1,14 @@
+{#- Bình luận giscus (Discussions của site.comments.repo). Chỉ render khi site.commentsEnabled; script nạp lười khi cuộn tới gần. -#}
+{%- if site.commentsEnabled %}
+{%- set c = site.comments %}
+<section id="comments" x-data="commentsLoader" class="mt-12 min-h-64" aria-labelledby="comments-title"
+  data-repo="{{ c.repo }}" data-repo-id="{{ c.repoId }}" data-category="{{ c.category }}" data-category-id="{{ c.categoryId }}"
+  data-mapping="{{ c.mapping }}" data-strict="{{ 1 if c.strict else 0 }}" data-reactions="{{ 1 if c.reactions else 0 }}"
+  data-input-position="{{ c.inputPosition }}" data-lang="{{ c.lang }}" data-term="{{ page.url }}" data-origins="{{ site.url }}">
+  <h2 id="comments-title" class="mb-4 text-xl font-semibold">Comments</h2>
+  <button type="button" x-on:click="load" x-show="!loaded" class="min-h-11 rounded-md border border-neutral-300 px-4 py-2 hover:bg-neutral-100 dark:border-neutral-700 dark:hover:bg-neutral-800">Show comments</button>
+  <div class="giscus" x-ref="host"></div>
+  <p x-show="failed" x-cloak class="mt-4 text-sm text-neutral-700 dark:text-neutral-300"><span x-text="blocked ? 'Comments are available on the live site.' : 'Comments couldn\'t load.'"></span> <a href="https://github.com/{{ c.repo }}/discussions" rel="noopener" class="underline">Open on GitHub</a></p>
+  <noscript><p><a href="https://github.com/{{ c.repo }}/discussions" rel="noopener" class="underline">View the comments on GitHub</a> (requires JavaScript).</p></noscript>
+</section>
+{%- endif %}

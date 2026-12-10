@@ -219,11 +219,38 @@ function checkArticle(html, pageUrl) {
   console.log(`budget: ${all.length} file, ${(bytes / MiB).toFixed(1)} MiB · bài ${posts} · project ${projects}`);
 }
 
+// --- 6. giao diện 002: không còn Disqus (SC-008), trang bài có related + share (FR-009a/b), không widget sidebar rỗng (SC-003)
+{
+  const REQUIRED_SHARE = ["X", "Facebook", "LinkedIn"];
+  for (const file of htmlFiles) {
+    const rel = "/" + file.slice(SITE.length + 1).replace(/\\/g, "/");
+    const pageUrl = rel.endsWith("/index.html") ? rel.slice(0, -"index.html".length) : rel;
+    const html = readFileSync(file, "utf8");
+    // Dấu vết của bộ nhúng Disqus (không bắt chữ "Disqus" trong nội dung bài, vd. bài về theme Hugo có nhắc tên).
+    if (/disqus_thread|disqus_config|disqusLoader|data-shortname|disqus\.com\/embed/i.test(html)) fail("disqus", `${pageUrl}: còn mã nhúng Disqus`);
+    if (/^\/\d{4}\/\d{2}\/[^/]+\/$/.test(pageUrl)) {
+      const rel0 = html.indexOf('id="related-title"');
+      if (rel0 < 0) fail("post-page", `${pageUrl}: thiếu khối bài liên quan (#related-title)`);
+      else {
+        const block = html.slice(rel0, html.indexOf("</section>", rel0));
+        const cards = (block.match(/<article\b/g) ?? []).length;
+        if (cards !== 3) fail("post-page", `${pageUrl}: bài liên quan có ${cards} card (cần 3)`);
+      }
+      for (const ch of REQUIRED_SHARE) {
+        if (!html.includes(`aria-label="Share on ${ch}"`)) fail("post-page", `${pageUrl}: thiếu nút Share on ${ch}`);
+      }
+    }
+    for (const m of html.matchAll(/<section\b[^>]*data-widget="([^"]*)"[^>]*>([\s\S]*?)<\/section>/g)) {
+      if (!/<li\b/.test(m[2])) fail("empty-widget", `${pageUrl}: widget "${m[1]}" rỗng`);
+    }
+  }
+}
+
 // --- tóm tắt
 const mark = (g) => (errors[g]?.length ? `✗ ${errors[g].length}` : "✓");
 const missing = errors.inventory?.length ?? 0;
 console.log(
-  `inventory ${mark("inventory")} (${invChecked} mục, ${missing} lỗi) · links ${mark("links")} (${linkCount} link, ${htmlFiles.length} trang) · redirects ${mark("redirects")} (${rules.length} rule) · seo ${mark("seo")} (${seoPages} trang) · content ${mark("content")} · budget ${mark("budget")}`,
+  `inventory ${mark("inventory")} (${invChecked} mục, ${missing} lỗi) · links ${mark("links")} (${linkCount} link, ${htmlFiles.length} trang) · redirects ${mark("redirects")} (${rules.length} rule) · seo ${mark("seo")} (${seoPages} trang) · content ${mark("content")} · budget ${mark("budget")} · ui ${["disqus", "post-page", "empty-widget"].some((g) => errors[g]?.length) ? "✗" : "✓"}`,
 );
 if (warnings.length) {
   console.warn(`\ncảnh báo: ${warnings.length} <img> thiếu alt`);

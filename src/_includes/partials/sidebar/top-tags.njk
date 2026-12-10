@@ -1,0 +1,13 @@
+{#- biến: widgetClass -#}
+{%- set tagList = collections.taxonomies | topTags %}
+{%- if tagList.length %}
+<section aria-labelledby="w-tags" data-widget="top-tags" class="{{ widgetClass }}">
+  <h2 id="w-tags" class="mb-2 text-sm font-semibold uppercase tracking-wide">Top tags</h2>
+  <ul class="flex flex-wrap gap-2 text-xs">
+    {%- for t in tagList %}
+    <li><a href="{{ t.url }}" class="inline-flex min-h-8 items-center rounded bg-neutral-100 px-2 py-1 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700">#{{ t.name }} <span class="ml-1 tabular-nums text-neutral-600 dark:text-neutral-400">{{ t.items.length }}</span></a></li>
+    {%- endfor %}
+    <li><a href="/tags/" class="inline-flex min-h-8 items-center px-2 py-1 text-primary-700 underline dark:text-primary-400">All tags →</a></li>
+  </ul>
+</section>
+{%- endif %}

@@ -51,3 +51,15 @@ test("<!--more-->: tóm tắt = phần trước tag; meta cắt ≤ 160 ký tự
   assert.doesNotMatch(excerpt(longLead), /sau/);
   assert.equal(pickDescription({ description: "Mô tả" }, body), "Mô tả");
 });
+
+test("/portfolio/ là CollectionPage có mainEntity ItemList đủ 25 mục", () => {
+  const projects = Array.from({ length: 25 }, (_, i) => ({ url: `/project/p${i}/`, data: { title: `P${i}` } }));
+  const g = JSON.parse(jsonLd({ url: "/portfolio/" }, { title: "Portfolio", collections: { projects } }, site))["@graph"];
+  const list = g.find((n) => n["@type"] === "CollectionPage").mainEntity;
+  assert.equal(list["@type"], "ItemList");
+  assert.equal(list.itemListElement.length, 25);
+  assert.deepEqual(list.itemListElement[0], { "@type": "ListItem", position: 1, url: `${site.url}/project/p0/`, name: "P0" });
+  // trang collection khác không có ItemList
+  const other = JSON.parse(jsonLd({ url: "/tags/css/" }, { term: { name: "css", taxonomy: "tags" }, collections: { projects } }, site))["@graph"];
+  assert.equal(other[0].mainEntity, undefined);
+});

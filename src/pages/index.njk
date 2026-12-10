@@ -1,16 +1,16 @@
 ---
-layout: layouts/base.njk
+layout: layouts/listing.njk
 # size phải bằng site.postsPerPage (test/site.test.js kiểm)
 pagination:
   data: collections.posts
-  size: 10
+  size: 12
   alias: pagePosts
 permalink: "{% if pagination.pageNumber == 0 %}/{% else %}/page/{{ pagination.pageNumber + 1 }}/{% endif %}"
 eleventyComputed:
   title: "{% if pagination.pageNumber == 0 %}{{ site.title }}{% else %}Page {{ pagination.pageNumber + 1 }}{% endif %}"
   description: "{{ site.description }}. Notes on web development, tooling and projects."
 ---
-<main id="main" class="mx-auto max-w-5xl px-4 py-8">
+<div class="pb-8">
   {%- if pagination.pageNumber == 0 %}
   <section class="mb-10 flex flex-col items-center gap-6 text-center sm:flex-row sm:text-left">
     <img src="{{ site.homepageImage | imgSrc }}" alt="" class="h-28 w-28 rounded-full object-cover" loading="eager" fetchpriority="high">
@@ -20,12 +20,16 @@ eleventyComputed:
     </div>
   </section>
   {%- endif %}
-  <h2 class="sr-only">Latest posts</h2>
-  <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+  <div class="mb-4 flex items-center justify-between gap-4">
+    <h2 class="text-xl font-semibold">Latest posts</h2>
+    {% include "partials/view-toggle.njk" %}
+  </div>
+  <div data-listing class="grid gap-6 md:grid-cols-2 xl:grid-cols-3 list-view:grid-cols-1 list-view:gap-4">
     {%- for post in pagePosts %}
     {%- set eager = (pagination.pageNumber == 0 and loop.first) %}
+    {%- set headingLevel = 3 %}
     {% include "partials/post-card.njk" %}
     {%- endfor %}
   </div>
   {% include "partials/pagination.njk" %}
-</main>
+</div>

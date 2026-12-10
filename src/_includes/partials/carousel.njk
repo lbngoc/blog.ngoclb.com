@@ -1,0 +1,18 @@
+{%- from "partials/icons.njk" import icon -%}
+{#- biến: gallery (mảng {src}), title. Scroll-snap thuần CSS, Alpine chỉ lo nút, phím và chỉ số. -#}
+{%- if gallery.length %}
+<div x-data="carousel" data-start="0" tabindex="0" role="group" aria-roledescription="carousel" aria-label="{{ title }} screenshots" class="relative" x-on:keydown.left.prevent="prev()" x-on:keydown.right.prevent="next()">
+  <div x-ref="track" class="flex snap-x snap-mandatory overflow-x-auto scroll-smooth [scrollbar-width:none]">
+    {%- for img in gallery %}
+    <figure data-slide class="m-0 w-full shrink-0 snap-start">
+      <img src="{{ img.src }}" alt="{{ title }} screenshot {{ loop.index }}" class="aspect-[16/10] w-full bg-neutral-100 object-contain dark:bg-neutral-900"{% if loop.first %} loading="eager"{% else %} loading="lazy"{% endif %}>
+    </figure>
+    {%- endfor %}
+  </div>
+  {%- if gallery.length > 1 %}
+  <button type="button" x-on:click="prev()" x-bind:disabled="index === 0" aria-label="Previous image" class="absolute left-2 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/80 disabled:opacity-30">{{ icon("chevron-left") }}</button>
+  <button type="button" x-on:click="next()" x-bind:disabled="index === total - 1" aria-label="Next image" class="absolute right-2 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/80 disabled:opacity-30">{{ icon("chevron-right") }}</button>
+  <p aria-live="polite" class="mt-2 text-center text-sm tabular-nums text-neutral-600 dark:text-neutral-400"><span x-text="index + 1">1</span>/{{ gallery.length }}</p>
+  {%- endif %}
+</div>
+{%- endif %}

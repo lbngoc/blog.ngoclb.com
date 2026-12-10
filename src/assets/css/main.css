@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 @custom-variant dark (&:where(.dark, .dark *));
+/* list-view: chỉ áp trong container [data-listing] (gồm chính container) khi <html data-view="list"); card ở chỗ khác luôn là grid */
+@custom-variant list-view (&:where([data-view=list] [data-listing], [data-view=list] [data-listing] *));
 
 @source "../../**/*.{njk,js}";
 @source "../../../lib/**/*.js";

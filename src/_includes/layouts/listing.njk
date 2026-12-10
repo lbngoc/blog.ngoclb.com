@@ -1,0 +1,12 @@
+{% extends "layouts/with-sidebar.njk" %}
+{% block content %}{{ content | safe }}{% endblock %}
+{% block sidebar %}
+<div class="space-y-8">
+  {%- set collapsible = true %}{% set widgetClass = "" %}
+  {% include "partials/sidebar/categories.njk" %}
+  {% include "partials/sidebar/series.njk" %}
+  {%- set collapsible = false %}{% set widgetClass = "hidden lg:block" %}
+  {% include "partials/sidebar/popular.njk" %}
+  {% include "partials/sidebar/top-tags.njk" %}
+</div>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "layouts/base.njk" %}
+{#- Khung chung: <main> trước <aside> trong DOM (mobile: nội dung trước, sidebar sau). Biến tuỳ chọn: asideClass. -#}
+{% block main %}
+<div class="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-10 px-4 pt-8 lg:grid-cols-[minmax(0,1fr)_18rem]">
+  <main id="main" class="min-w-0">{% block content %}{% endblock %}</main>
+  <aside aria-label="Sidebar" class="min-w-0 {{ asideClass }}">{% block sidebar %}{% endblock %}</aside>
+</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{#- 3 bài liên quan. Card bên trong luôn là grid: related không nằm trong [data-listing] nên không theo data-view. -#}
+{%- set related = collections.posts | relatedPosts(page) %}
+{%- if related.length %}
+<section aria-labelledby="related-title" class="mt-12">
+  <h2 id="related-title" class="mb-4 text-xl font-semibold">Related posts</h2>
+  <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    {%- for rp in related %}
+    {%- set post = rp %}{% set eager = false %}{% set headingLevel = 3 %}
+    {% include "partials/post-card.njk" %}
+    {%- endfor %}
+  </div>
+</section>
+{%- endif %}

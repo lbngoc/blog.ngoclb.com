@@ -1,0 +1,15 @@
+{#- biến: collapsible, widgetClass, term (category đang xem) -#}
+{%- set cats = collections.taxonomies | sidebarCategories %}
+{%- if cats.length %}
+<section aria-labelledby="w-categories" data-widget="categories" class="{{ widgetClass }}">
+  {%- if collapsible %}<details open x-data x-init="if (!matchMedia('(min-width: 1024px)').matches) $el.open = false">
+    <summary class="flex min-h-11 cursor-pointer items-center lg:pointer-events-none lg:list-none lg:[&::-webkit-details-marker]:hidden"><h2 id="w-categories" class="text-sm font-semibold uppercase tracking-wide">Categories</h2></summary>
+    {%- else %}<h2 id="w-categories" class="mb-2 text-sm font-semibold uppercase tracking-wide">Categories</h2>{% endif %}
+  <ul class="space-y-1 text-sm">
+    {%- for c in cats %}
+    <li><a href="{{ c.url }}" class="flex items-center justify-between gap-2 rounded px-2 py-2 hover:bg-neutral-100 dark:hover:bg-neutral-800{% if term and term.url == c.url %} bg-neutral-100 font-semibold dark:bg-neutral-800{% endif %}"{% if term and term.url == c.url %} aria-current="page"{% endif %}><span>{{ c.name }}</span><span class="tabular-nums text-neutral-600 dark:text-neutral-400">{{ c.items.length }}</span></a></li>
+    {%- endfor %}
+  </ul>
+  {%- if collapsible %}</details>{% endif %}
+</section>
+{%- endif %}

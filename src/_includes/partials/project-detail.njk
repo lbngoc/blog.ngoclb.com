@@ -1,0 +1,21 @@
+{%- from "partials/icons.njk" import icon -%}
+{#- Dùng chung cho trang riêng (layouts/project.njk) và hộp thoại (JS trích [data-project-detail] từ trang riêng).
+    Biến: title, technologies, preview, gallery, content, page. -#}
+<div data-project-detail data-title="{{ title }} · {{ site.title }}">
+  <article>
+    <h1 id="project-title" class="text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{{ title }}</h1>
+    <p class="mt-2 text-sm text-neutral-600 dark:text-neutral-400"><time datetime="{{ page.date | isoDate }}">{{ page.date | isoDate | truncate(4, true, "") }}</time></p>
+    {%- if technologies %}
+    <ul class="mt-4 flex flex-wrap gap-2 text-sm" aria-label="Technologies">
+      {%- for t in technologies %}<li><a href="/technologies/{{ t | urlize }}/" class="rounded-full bg-primary-50 px-3 py-1 text-primary-700 hover:bg-primary-100 dark:bg-primary-900/40 dark:text-primary-100">{{ t }}</a></li>{% endfor %}
+    </ul>
+    {%- endif %}
+    {%- if preview %}
+    <p class="mt-4"><a href="{{ preview }}" rel="noopener" class="inline-flex min-h-11 items-center gap-2 rounded-md bg-primary-600 px-4 py-2 font-medium text-white hover:bg-primary-700">Live preview {{ icon("external", "h-4 w-4") }}<span class="sr-only"> (opens an external site)</span></a></p>
+    {%- endif %}
+    {%- if gallery.length %}
+    <div class="mt-6">{% include "partials/carousel.njk" %}</div>
+    {%- endif %}
+    <div class="prose prose-lg mt-8 max-w-none dark:prose-invert">{{ content | safe }}</div>
+  </article>
+</div>
