@@ -14,5 +14,13 @@ technologies:
   - Zend Framework
   - Bootstrap
 slug: loyalty-web-cabinet
+# draft: generated from existing description — review
+summary: "A web application promoting the loyalty program for customers of a CRM system."
+type: "Web app"
+highlights:
+  - "View points and points history by chart"
+  - "View new and old coupons and gifts"
+  - "Product advice and profile management"
+  - "Add or remove points from family members' cards, and give feedback on products"
 ---
 Loyalty Web Cabinet is a web application to promote the loyalty customer program for customers of a CRM system. Users can view their points, points history by chart, their coupons (new and old coupons), gifts (new and old gifts), product’s advices, manage their profiles and add/remove points from the cards of their family members, and give feedbacks about the products.

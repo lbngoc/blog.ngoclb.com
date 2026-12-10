@@ -10,5 +10,9 @@ images:
 technologies:
   - Blogger
   - Wordpress
+# draft: generated from existing description — review
+summary: "A simple e-commerce website converted from Blogger to the WordPress platform."
+type: "E-commerce website"
+status: offline
 ---
 A simple ecommerce website converted from Blogger to WordPress platform.

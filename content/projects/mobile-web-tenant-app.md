@@ -11,6 +11,13 @@ technologies:
   - Bootstrap
   - Websocket
 slug: mobile-web-tenant-app
+# draft: generated from existing description — review
+summary: "A web application that helps store tenants support customers instantly when they send a request from their mobile device."
+type: "Web app"
+highlights:
+  - "Shows how many customers are in the store"
+  - "Shows which products customers are interested in"
+  - "Shows the customers' questions about products"
 ---
 **Tenant App** is a web application can help tenant of store/shop manage and support the customer instantly when they send a request by their mobile device.
 
