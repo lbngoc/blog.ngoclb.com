@@ -48,6 +48,22 @@ SEO."
   số liệu được lấy định kỳ thành một file dữ liệu snapshot trong repo (job hằng tuần, chỉ commit khi đổi), build đọc file
   này — build không gọi GA. `featured: true` vẫn được giữ làm cờ ghim tuỳ chọn, đứng đầu danh sách.
 
+### Session 2026-12-10 (sau PR #4, góp ý giao diện portfolio)
+
+- Q: Nút "Live preview" trên card? → A: Không làm nổi bật: chuyển thành link phụ nhỏ (icon + "Live site") ở hàng meta của
+  card, cùng màu và bo góc với các chip khác; ưu tiên giữ người đọc trên trang (đọc tóm tắt, xem ảnh).
+- Q: Bố cục chi tiết project (hộp thoại + trang riêng)? → A: Xem nhanh trong một màn hình: desktop chia 2 cột kiểu
+  Facebook (ảnh trái, thông tin + nội dung phải, cột phải tự cuộn nếu dài); mobile xếp dọc với ảnh giới hạn chiều cao;
+  co giãn theo dữ liệu (không ảnh ⇒ một cột chữ; nội dung ngắn ⇒ cột phải không kéo dài vô ích).
+- Q: Làm dày nội dung project? → A: Thêm các trường có cấu trúc (summary, type, role, client/industry, status, highlights)
+  để trang chi tiết có khối "Project info"; Claude soạn **bản nháp** chỉ từ dữ liệu sẵn có (mô tả, công nghệ, năm, link),
+  không bịa sự kiện (vai trò, khách hàng, số liệu); trường không suy ra được để trống cho chủ site điền; chủ site duyệt
+  trước khi merge.
+- Q: Khối giới thiệu "ngoclb / Fullstack Developer and Freelancer" ở trang chủ? → A: Bỏ; "Latest posts" thành `h1` hiển
+  thị của trang chủ; tagline vẫn ở `<title>`, meta description, JSON-LD.
+- Q: Sắp xếp portfolio? → A: Timeline theo năm (mới nhất trước), có thanh nhảy năm, kết hợp bộ lọc công nghệ; cuối timeline
+  có dòng "More recent work" trỏ LinkedIn + GitHub.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Đọc lướt danh sách bài theo kiểu mình thích (Priority: P1)
@@ -216,6 +232,8 @@ chuyển sáng/tối; đăng một bình luận thử, thấy nó hiển thị; 
   chỉ nhớ trong phiên.
 - **FR-004**: Trang chủ MUST hiển thị **12 bài/trang** (chia hết cho 1, 2, 3 cột ⇒ hàng cuối luôn đầy ở mọi breakpoint,
   trừ trang cuối). Số bài/trang MUST cấu hình ở một chỗ.
+- **FR-004a**: Trang chủ MUST không còn khối giới thiệu (avatar + tên site + tagline); tiêu đề "Latest posts" MUST là `h1`
+  hiển thị (trang `/page/N/` cũng vậy). Tên và tagline vẫn có trong `<title>`, meta description và JSON-LD `WebSite`.
 - **FR-005**: Mọi URL `/page/N/` từng xuất bản MUST không 404 sau khi đổi số bài/trang (200 nếu còn trang đó, ngược lại 301
   về trang cuối hợp lệ).
 - **FR-006**: Hai chế độ MUST dùng chung một nguồn dữ liệu card và một bộ thành phần giao diện (biến thể của cùng một card,
@@ -258,12 +276,32 @@ chuyển sáng/tối; đăng một bình luận thử, thấy nó hiển thị; 
 
 - **FR-012**: Trang portfolio MUST trình bày 25 project dạng bảng tin một cột (độ rộng vừa đọc trên desktop), mới nhất
   trước; mỗi card gồm tên, năm, công nghệ (link trang technology), tóm tắt tối đa ~3 dòng, ảnh/gallery xem trước (1 ảnh:
-  ảnh lớn; ≥ 2 ảnh: lưới thu gọn tối đa 3–4 ô, ô cuối hiện "+N").
+  ảnh lớn; ≥ 2 ảnh: lưới thu gọn tối đa 3–4 ô, ô cuối hiện "+N"). Link live preview (nếu có) MUST là link phụ, không phải
+  nút nổi bật: icon + chữ "Live site" cỡ nhỏ ở hàng meta (cạnh năm), màu chữ phụ, cùng bo góc/khoảng đệm với chip của card,
+  mở tab mới; không có nền màu primary.
 - **FR-013**: Bộ lọc theo technology hiện có MUST giữ nguyên chức năng trên bảng tin.
+- **FR-013a**: Bảng tin portfolio MUST nhóm project theo **năm** (mới nhất trước) dạng timeline: mỗi nhóm có tiêu đề năm
+  (`h2`) kèm số project, dính khi cuộn, đường kẻ dọc nối các card; tiêu đề card là `h3`; năm không lặp lại trong hàng meta
+  của card. Có thanh nhảy năm (desktop: cột trái dính; mobile: hàng cuộn ngang dưới bộ lọc) đánh dấu năm đang xem. Khi lọc
+  theo công nghệ, nhóm năm không còn project và mục tương ứng trên thanh nhảy năm MUST ẩn, số đếm cập nhật theo bộ lọc. Cuối
+  timeline MUST có dòng "More recent work" kèm link LinkedIn và GitHub (lấy từ `site.social`).
 - **FR-014**: Bấm card MUST mở hộp thoại chi tiết project: tên, năm, công nghệ, nút live preview (nếu có), mô tả đầy đủ,
   trình xem ảnh (ảnh lớn, trước/sau, chỉ số, vuốt, phím mũi tên, mở đúng ảnh được bấm trong gallery). Hộp thoại MUST đạt
   chuẩn hộp thoại truy cập được: giữ focus bên trong, đóng bằng Esc/nút đóng/bấm nền, trả focus về card, khoá cuộn nền,
   toàn màn hình trên mobile.
+- **FR-014a**: Bố cục chi tiết project (dùng chung cho hộp thoại và trang riêng) MUST cho xem nhanh trong **một màn hình**:
+  - Desktop (≥ 1024px): 2 cột — trái là trình xem ảnh (~60%, ảnh vừa khung, không cắt, không vượt chiều cao màn hình),
+    phải là tên, năm, chip công nghệ, khối "Project info", tóm tắt, nội dung, link live site; cột phải tự cuộn khi dài, cột
+    ảnh đứng yên. Ở 1366×768 và 1440×900, tên + tóm tắt + ảnh đầu tiên hiện đủ mà không cần cuộn.
+  - Mobile/tablet: xếp dọc, ảnh trước với chiều cao tối đa ~45% màn hình, thông tin ngay dưới (tên + tóm tắt thấy được
+    không cần cuộn ở 375×667).
+  - Co giãn theo dữ liệu: không có ảnh ⇒ một cột chữ độ rộng đọc; ảnh dọc/chụp cả trang ⇒ ảnh vừa chiều cao khung và có
+    nút "Open full image" (tab mới); nội dung ngắn ⇒ cột phải căn trên, không kéo giãn.
+  - Hộp thoại desktop có chiều cao tối đa ~90% màn hình và rộng tối đa ~72rem.
+- **FR-014b**: Project MUST hỗ trợ các trường tuỳ chọn để làm dày nội dung: `summary` (1–2 câu), `type` (vd. "WordPress
+  theme", "Mobile app"), `role`, `client` hoặc `industry`, `status` (`live` | `offline` | `archived`), `highlights` (2–5
+  gạch đầu dòng). Trường có giá trị hiển thị trong khối "Project info" (danh sách thuật ngữ) và danh sách highlights; trường
+  trống thì ẩn, không hiện nhãn rỗng. `status: offline`/`archived` ⇒ không hiện link live site.
 - **FR-015**: Mỗi project MUST có một địa chỉ chia sẻ được mở thẳng chi tiết project đó; mở/đóng hộp thoại MUST cập nhật địa
   chỉ và nút Back của trình duyệt đóng hộp thoại (không rời trang).
 - **FR-016**: Mỗi project MUST giữ trang riêng `/project/<slug>/` (200, canonical chính nó, có trong sitemap, dữ liệu có
@@ -315,7 +353,8 @@ chuyển sáng/tối; đăng một bình luận thử, thấy nó hiển thị; 
 - **Snapshot lượt xem (Popular snapshot)**: danh sách {path chuẩn, lượt xem} + khoảng thời gian + thời điểm lấy; nguồn GA4;
   cập nhật bằng job định kỳ.
 - **Project** (đã có): thêm tóm tắt dùng cho card (lấy từ đoạn đầu mô tả nếu không khai báo riêng), danh sách ảnh cho
-  gallery; địa chỉ chia sẻ = trang riêng `/project/<slug>/`.
+  gallery; địa chỉ chia sẻ = trang riêng `/project/<slug>/`; các trường tuỳ chọn `type`, `role`, `client`/`industry`,
+  `status`, `highlights` (FR-014b).
 - **Thread bình luận (Comment thread)**: một discussion giscus/bài, định danh = đường dẫn bài.
 - **Bình luận nhập (Imported comment)**: ID Disqus gốc (chống trùng khi chạy lại), URL Disqus gốc, bài đích, tên tác giả gốc,
   ngày gốc, nội dung (Markdown), bình luận cha.
@@ -332,6 +371,8 @@ chuyển sáng/tối; đăng một bình luận thử, thấy nó hiển thị; 
   ngang và nội dung chính đứng trước sidebar.
 - **SC-004**: 25/25 project hiển thị trên bảng tin; 25/25 địa chỉ chia sẻ mở đúng hộp thoại project; 100% URL
   `/project/<slug>/` và alias cũ trả 200 hoặc 301 một bước tới nội dung đúng project.
+- **SC-004a**: Ở 1440×900 và 375×667, mở chi tiết của 25/25 project đều thấy tên, tóm tắt và ảnh đầu tiên mà không cần
+  cuộn; 25/25 project có `summary` đã được chủ site duyệt.
 - **SC-005**: Hộp thoại project thao tác được hoàn toàn bằng bàn phím (mở, lật ảnh, đóng, focus trả về card) và vượt kiểm
   tra truy cập tự động không lỗi nghiêm trọng.
 - **SC-006**: Trang bài trước khi cuộn tới khu bình luận tải 0 byte từ hệ thống bình luận; điểm Lighthouse mobile

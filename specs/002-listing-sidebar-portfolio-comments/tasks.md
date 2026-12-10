@@ -395,3 +395,118 @@ T046 (test), T047 (comments.njk)
 - [X] T060 Trên origin mà `giscus.json` không cho phép (preview `*.pages.dev`), không nạp giscus mà hiện ngay thông báo kèm link GitHub. Trong `commentsLoader.load()` (`src/assets/js/main.js`), nếu `location.origin` khác `https://blog.ngoclb.com` và không khớp `^http://localhost:\d+$` thì đặt `failed = true`, đổi nội dung thông báo thành "Comments are available on the live site." kèm link discussions, và không chèn script. Danh sách origin lấy từ `data-origins` do `src/_includes/partials/comments.njk` render từ `site.url`, không hardcode trong JS. Hiện giscus tự hiện lỗi origin trong iframe, nên khối `failed` không bao giờ xuất hiện per FR-022 / Edge Cases (preview) (partial)
 - [X] T061 Sửa thứ bậc heading của card khi card nằm dưới một section có `h2`. Trong `src/_includes/partials/post-card.njk` và `src/_includes/partials/project-card.njk`, thêm biến `headingLevel` (mặc định `2`) và render `<h{{ headingLevel }}>`. Đặt `headingLevel = 3` ở `src/pages/index.njk` (dưới "Latest posts") và `src/_includes/partials/related.njk` (dưới "Related posts"); trang term giữ `2` vì dưới `h1` per FR-025 (WCAG 1.3.1) (partial)
 - [X] T062 Sửa định dạng `src/_data/site.js`: tách `],  ga4Id,` thành `],` và `ga4Id,` trên hai dòng riêng per plan: Constitution III (style) (partial)
+
+---
+
+## Phase 9: Góp ý giao diện 2026-12-10 (R11–R15)
+
+**Goal**: Link live site không nổi bật. Chi tiết project gọn trong một màn hình (2 cột). Thêm trường nội dung project kèm
+bản nháp có duyệt. Trang chủ bỏ khối giới thiệu. Portfolio dạng timeline theo năm (FR-004a, FR-012, FR-013a, FR-014a,
+FR-014b, SC-004a).
+
+**Independent Test**: quickstart §2b, kịch bản #17–#29.
+
+### Tests (viết trước, phải FAIL)
+
+- [X] T063 [P] Tạo `test/portfolio.test.js`:
+  - `groupByYear(projects)` (export từ `lib/collections/portfolio.js`) trả về `[{ year, items }]`, năm giảm dần, trong mỗi năm sắp ngày giảm dần, không có nhóm rỗng.
+  - `validateFrontMatter` (`lib/validate-front-matter.js`) báo lỗi khi `status` không thuộc `live` | `offline` | `archived`, khi `highlights` không phải mảng chuỗi, và chấp nhận khi các trường mới vắng mặt.
+
+### Implementation
+
+- [X] T064 [P] Tạo `lib/collections/portfolio.js` export `groupByYear` (năm lấy từ `item.date.getFullYear()`), đăng ký filter `groupByYear` trong `eleventy.config.js`. Sửa `lib/validate-front-matter.js`: thêm `highlights` vào `ARRAYS`, kiểm `status` thuộc enum, kiểm `type`, `role`, `client`, `industry`, `summary` là chuỗi nếu có. T063 phải PASS
+- [X] T065 [P] Tạo `src/_includes/partials/live-link.njk` theo R11, với các biến `preview`, `status`, `title`, `variant`:
+  - Không render khi `preview` rỗng hoặc `status` là `offline`/`archived`.
+  - `variant = "meta"`: `<a target="_blank" rel="noopener" aria-label="Open {{ title }} live site (new tab)" class="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-sm text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100 max-lg:-my-2 max-lg:py-2">Live site {{ icon("external", "h-3.5 w-3.5") }}</a>`.
+  - `variant = "button"`: cùng nội dung, class `inline-flex min-h-11 items-center gap-2 rounded-full border border-neutral-300 px-4 text-sm font-medium hover:bg-neutral-100 dark:border-neutral-700 dark:hover:bg-neutral-800`.
+- [X] T066 Sửa `src/_includes/partials/project-feed-card.njk`:
+  - Thêm biến `headingLevel` (mặc định 2) và `showYear` (mặc định true).
+  - Hàng meta: năm (khi `showYear`) và `live-link.njk` variant `meta`.
+  - Xoá khối `<p class="p-4">` chứa nút Live preview ở chân card.
+  - `src/_includes/partials/project-card.njk`: thay nút `bg-primary-600` bằng `live-link.njk` variant `meta` đặt dưới tiêu đề (FR-012)
+- [X] T067 Viết lại `src/_includes/partials/carousel.njk` và `Alpine.data("carousel")` trong `src/assets/js/main.js` theo R12:
+  - Khung `h-[45dvh] lg:h-full` (trang riêng: `lg:h-[calc(100dvh-10rem)]`, truyền qua biến `frameClass`). Ảnh `h-full w-full object-contain`. Bỏ `aspect-[16/10]`.
+  - Thumbnail strip khi ≥ 2 ảnh, chỉ hiện từ lg: các nút `h-14 w-20` chứa ảnh nhỏ `object-cover`, `x-on:click="go(i)"`, `x-bind:aria-current="index === i"`, `aria-label="Show image i"`.
+  - State `tall`: `naturalHeight / naturalWidth > 1.6` của ảnh hiện tại, tính khi ảnh `load` và khi đổi `index`. `tall` đúng thì hiện link "Open full image ↗" (`href` = src gốc của slide, đọc từ `data-full` trên `<figure>`, `target="_blank"`).
+  - Giữ nút ‹ ›, chỉ số, phím mũi tên, `data-start`.
+- [X] T068 Viết lại `src/_includes/partials/project-detail.njk` theo R12 và R13:
+  - Root `[data-project-detail]` giữ nguyên. Khi có ảnh: `<article class="grid lg:h-full lg:grid-cols-[3fr_2fr]">`, cột media `bg-neutral-100 dark:bg-neutral-950 lg:min-h-0`, cột info `flex flex-col gap-4 p-4 sm:p-6 lg:min-h-0 lg:overflow-y-auto`. Khi không có ảnh: chỉ cột info với `mx-auto max-w-2xl`.
+  - Cột info gồm:
+    - `h1#project-title` (`text-2xl sm:text-3xl`) và năm.
+    - Chip công nghệ (link).
+    - `summary` (lead `text-base text-neutral-700 dark:text-neutral-300`, thiếu thì `excerpt`).
+    - `<dl>` "Project info" với các dòng Year · Type · Role · Client · Industry · Stack · Status. Dòng trống thì không render. `Stack` là danh sách công nghệ ngăn bằng dấu phẩy.
+    - `<ul>` highlights có icon check.
+    - Nội dung (`prose prose-sm dark:prose-invert`).
+    - `live-link.njk` variant `button`.
+  - Biến `context` (`"page"` | `"dialog"`) để layout chọn class chiều cao.
+- [X] T069 Sửa hộp thoại trong `src/pages/portfolio.njk` theo R12:
+  - `<dialog>` đổi sang `lg:h-[min(90dvh,48rem)] lg:max-w-6xl lg:overflow-hidden`; mobile giữ toàn màn hình.
+  - Bỏ header sticky. Nút đóng đổi sang `absolute right-2 top-2 z-20 h-11 w-11 rounded-full bg-black/50 text-white hover:bg-black/70`.
+  - `$refs.body` dùng `lg:h-full`.
+  - Kiểm lại trong `src/assets/js/main.js` (`projectDialog`) rằng `dialog.scrollTop = 0` vẫn đúng trên mobile, và phím ←/→ của T058 vẫn chạy với carousel mới.
+- [X] T070 Sửa `src/_includes/layouts/project.njk`: dùng `project-detail.njk` với `context = "page"` trong `<main class="mx-auto max-w-6xl px-4 py-8">`. Từ lg, cột info `lg:sticky lg:top-20 lg:self-start` (không cuộn lồng), cột media giới hạn `lg:max-h-[calc(100dvh-10rem)]`. Giữ link "← Back to portfolio" và JSON-LD `CreativeWork` (FR-016)
+- [X] T071 [P] Sửa `src/pages/index.njk` theo R14 (FR-004a):
+  - Xoá `<section>` avatar, tên và tagline.
+  - Hàng tiêu đề thành `<h1 class="text-2xl font-bold tracking-tight">Latest posts</h1>` cạnh `view-toggle` trên mọi trang.
+  - Đặt `headingLevel = 2` cho card (bỏ giá trị 3 của T061 ở trang này). Related posts giữ 3.
+  - Kiểm `_site/index.html` chỉ có đúng một `<h1`.
+- [X] T072 Viết lại phần feed của `src/pages/portfolio.njk` thành timeline theo R15 (FR-013a):
+  - Chuyển `x-data="{ active: 'all' }"` lên phần tử bao cả thanh năm và feed.
+  - Lưới `lg:grid-cols-[8rem_minmax(0,42rem)] lg:justify-center gap-8`.
+  - Lặp `collections.projects | groupByYear`, mỗi năm là một `<section data-year id="y-{{ year }}" aria-labelledby="y-{{ year }}-h" x-data="{ get visible() { return [...$el.querySelectorAll('[data-tech]')].filter(el => active === 'all' || el.dataset.tech.split('|').includes(active)).length } }" x-show="visible > 0">`.
+  - `h2#y-{{ year }}-h`: `sticky top-16 z-10 bg-white/90 py-2 backdrop-blur dark:bg-neutral-950/90`, nội dung `{{ year }} · <span x-text="visible">{{ items.length }}</span> project(s)`.
+  - `<ol class="relative space-y-8 border-l border-neutral-200 pl-6 dark:border-neutral-800">`, mỗi `<li data-tech="…" x-show="…" class="relative before:absolute before:-left-[1.95rem] before:top-6 before:h-3 before:w-3 before:rounded-full before:bg-primary-600">` chứa `project-feed-card.njk` với `headingLevel = 3`, `showYear = false`. Card đầu tiên toàn trang là `eager`.
+  - Thanh năm `<nav aria-label="Years" x-data="yearSpy">`: desktop `lg:sticky lg:top-20 lg:self-start` dạng cột, mobile `flex overflow-x-auto gap-2` dưới bộ lọc. Mỗi mục `<a href="#y-YYYY">YYYY</a>` ẩn khi năm đó không còn project (cùng biểu thức đếm, lấy theo `[data-year]`).
+  - Sau các section: `<p class="mt-12 border-l border-dashed … pl-6 text-neutral-700 dark:text-neutral-300">More recent work is on <a href="{{ site.social.linkedin }}" rel="me noopener">LinkedIn</a> and <a href="{{ site.social.github }}" rel="me noopener">GitHub</a>.</p>`, không bị bộ lọc ẩn.
+  - Giữ `projectDialog` bao feed. Giữ thứ tự `ItemList` JSON-LD.
+- [X] T073 [P] Thêm `Alpine.data("yearSpy")` vào `src/assets/js/main.js`:
+  - IntersectionObserver các `section[data-year]` với `rootMargin: "-20% 0px -70% 0px"`, đặt `aria-current="true"` cho link `#y-YYYY` tương ứng và gỡ ở link khác.
+  - Bấm link thì `scrollIntoView({ behavior: reduced ? "auto" : "smooth" })` và cập nhật `history.replaceState` với hash, nhưng không động vào `history.state.project` của `projectDialog`.
+- [X] T074 [P] Tạo `scripts/check-project-links.mjs` (chỉ đọc, không ghi file):
+  - Đọc front matter `content/projects/*.md` bằng `lib/front-matter.js`.
+  - Với mỗi `preview`, gọi `fetch(url, { redirect: "follow", signal: AbortSignal.timeout(10000) })` với method `HEAD`, lỗi thì thử `GET`.
+  - In bảng `slug | preview | HTTP | final host | gợi ý status`. Gợi ý `live` khi 2xx/3xx và host cuối cùng cùng domain gốc (bỏ `www.`), ngược lại `offline`. Không có preview thì gợi ý `—`.
+  - Thêm npm script `"check:projects": "node scripts/check-project-links.mjs"` vào `package.json`.
+- [X] T075 Soạn **bản nháp** nội dung cho 25 file `content/projects/*.md` theo R13. Chỉ dùng mô tả gốc, `technologies`, `date` và kết quả T074; tuyệt đối không thêm sự kiện, số liệu, khách hàng hay vai trò không có trong mô tả.
+  - Ngay trên các trường mới, thêm dòng comment YAML `# draft: generated from existing description — review`.
+  - `summary`: 1–2 câu tiếng Anh viết lại từ mô tả gốc.
+  - `type`: suy từ công nghệ và mô tả, ví dụ "WordPress theme", "WordPress plugin", "Mobile app", "Web app", "Landing page", "CLI tool".
+  - `highlights`: 2–5 ý tách từ các câu có sẵn trong mô tả. Mô tả quá ngắn thì bỏ trường này.
+  - `status`: theo gợi ý của T074; không có `preview` thì không đặt.
+  - **Không** thêm `role`, `client`, `industry`.
+  - Giữ nguyên nội dung Markdown gốc.
+  - Sau khi build, kiểm `npm test` (validate front matter) đạt.
+- [X] T076 Cập nhật `README.md` mục front matter project: các trường `summary`, `type`, `role`, `client`, `industry`, `status`, `highlights` (kiểu dữ liệu, cách hiển thị, quy ước dòng `# draft`) và lệnh `npm run check:projects`
+- [ ] T077 Chạy `npm test && npm run build` (verify 0 lỗi). Kiểm `_site/index.html` có đúng 1 `h1`. Kiểm `_site/portfolio/index.html` có 7 `section[data-year]` theo thứ tự 2020 → 2014 và dòng "More recent work". Chạy tay quickstart §2b (#17–#29) ở 375×667, 1366×768, 1440×900, sáng và tối. Ghi kết quả vào `checklists/release.md`
+
+---
+
+## Phase 10: Convergence
+
+- [X] T078 Áp bố cục **hộp thoại** cho chi tiết project bằng CSS, không dùng biến build:
+  - **Vấn đề**: hộp thoại lấy HTML từ trang riêng, vốn render với `context = "page"`. Vì vậy trong `<dialog>` (cao `min(90dvh,48rem)`, `overflow-hidden`):
+    - Khung ảnh vẫn cao `lg:h-[calc(100dvh-10rem)]`, nên hàng thumbnail và chỉ số bị cắt.
+    - Cột info là `lg:sticky` chứ không phải `lg:overflow-y-auto`, nên nội dung dài bị cắt mà không cuộn được.
+  - **Cách sửa**:
+    - Thêm `@custom-variant in-dialog (&:where(dialog *));` vào `src/assets/css/main.css`.
+    - Trong `src/_includes/partials/project-detail.njk`:
+      - root `in-dialog:lg:h-full`
+      - `<article>` `in-dialog:lg:h-full in-dialog:lg:items-stretch`
+      - cột media `in-dialog:lg:h-full in-dialog:lg:max-h-none in-dialog:lg:min-h-0`
+      - cột info `in-dialog:lg:static in-dialog:lg:self-stretch in-dialog:lg:overflow-y-auto`
+    - Trong `src/_includes/partials/carousel.njk`, khung ảnh thêm `in-dialog:lg:h-auto in-dialog:lg:min-h-0 in-dialog:lg:flex-1`, để ảnh co theo chiều cao hộp thoại và chừa chỗ cho chỉ số và thumbnail.
+    - Bỏ nhánh `context` trong các template (khi đó chỉ còn một markup).
+  - **Kiểm ở 1366×768 và 1440×900** với `mbookclub` (7 ảnh), một project có ảnh chụp cả trang và `hulo` (nội dung dài nhất): hàng thumbnail hiện đủ, cột info cuộn được bên trong hộp thoại, không có gì bị cắt. Trang riêng `/project/<slug>/` giữ nguyên bố cục hiện tại.
+  - per FR-014a (partial)
+
+---
+
+## Phase 11: Convergence
+
+- [X] T079 Sửa lỗi dính class trong `src/_includes/partials/project-detail.njk` (dòng `<article>`): chuỗi `lg:grid-cols-[3fr_2fr]lg:items-start` thiếu dấu cách, nên trình duyệt coi đó là một class không tồn tại.
+  - **Hậu quả**: bố cục 2 cột ảnh/info **không áp dụng** ở cả trang riêng `/project/<slug>/` lẫn hộp thoại (HTML build ra `_site/project/hulo/index.html` đang chứa đúng token dính này).
+  - **Cách sửa**: tách thành `lg:grid-cols-[3fr_2fr] lg:items-start`.
+  - **Chống tái diễn**: thêm kiểm tra vào `scripts/verify.mjs` (nhóm `ui`), báo lỗi khi trong `_site/**/*.html` có thuộc tính `class` chứa token dạng `\][a-z-]+:` (một variant dính liền sau `]`).
+  - **Kiểm**: build lại, rồi xác nhận 2 cột ở 1440×900 trên `/project/mbookclub/` và trong hộp thoại.
+  - per FR-014a (partial)

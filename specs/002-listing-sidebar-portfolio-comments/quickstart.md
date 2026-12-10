@@ -44,6 +44,29 @@ npm run preview          # http://localhost:8788
 | 15 | Tới cuối bài | giscus đúng theme; đổi theme ⇒ giscus đổi theo; chặn `giscus.app` ⇒ thông báo + link GitHub; trên preview `*.pages.dev` ⇒ giscus từ chối, chỉ có link GitHub |
 | 16 | Đăng bình luận thử (tài khoản GitHub) | thấy ngay; discussion title = path bài, trong category `Comments` |
 
+## 2b. Portfolio sau góp ý 2026-12-10 (R11–R13)
+
+| # | Bước | Mong đợi |
+|---|------|----------|
+| 17 | `/portfolio/` | card không còn nút xanh ở chân; "Live site ↗" nhỏ cạnh năm, màu chữ phụ, cùng bo góc chip; hover nền nhạt |
+| 18 | Mở chi tiết ở 1440×900 và 1366×768 | 2 cột: ảnh trái (không cắt, vừa khung), phải có tên, năm, chips, summary, Project info, highlights, nội dung — tên + summary + ảnh thấy ngay, không cuộn |
+| 19 | Mở chi tiết ở 375×667 | ảnh trên (≤ ~45% màn hình), tên + summary thấy ngay dưới ảnh |
+| 20 | Project có ảnh chụp cả trang (tỉ lệ ≈ 5) | ảnh vừa chiều cao khung, có "Open full image ↗" |
+| 21 | Project nhiều ảnh (mbookclub, 7 ảnh) | thumbnail strip, bấm thumbnail lật đúng ảnh, `aria-current` đúng |
+| 22 | Project không có `preview` hoặc `status: offline` | không có link live site ở card lẫn chi tiết |
+| 23 | Trang riêng `/project/<slug>/` | cùng bố cục 2 cột; cột info dính khi cuộn; không cuộn lồng |
+| 24 | `git diff content/projects` | trường mới có dòng `# draft: … review`; `role`/`client`/`industry` trống; không có câu/số liệu không có trong mô tả gốc |
+
+| 25 | `/` và `/page/2/` | không còn khối avatar/tên/tagline; "Latest posts" là `h1` hiển thị; card đầu là LCP |
+| 26 | `/portfolio/` desktop | timeline nhóm năm 2020 → 2014, tiêu đề năm dính khi cuộn, đường kẻ dọc; thanh năm bên trái đánh dấu năm đang xem; bấm năm cuộn tới đúng nhóm |
+| 27 | `/portfolio/` mobile | thanh năm cuộn ngang dưới bộ lọc; không tràn ngang 320px |
+| 28 | Lọc một công nghệ (vd. Ionic Framework) | năm không có project ẩn cả nhóm lẫn mục trên thanh năm; số đếm năm đúng |
+| 29 | Cuối timeline | dòng "More recent work" với link LinkedIn + GitHub, luôn hiện kể cả khi đang lọc |
+
+```sh
+node scripts/check-project-links.mjs     # bảng slug | preview | HTTP | final host | gợi ý status (chỉ đọc)
+```
+
 ## 3. Popular posts
 
 ```sh

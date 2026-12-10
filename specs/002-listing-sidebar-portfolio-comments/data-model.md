@@ -27,6 +27,14 @@ Không đổi trường nào khác (contract `specs/001-hugo-to-eleventy/contrac
 | `title`, `date`, `technologies`, `preview` | card feed + chi tiết |
 | `images[]` | gallery card (tối đa 4 ô, ô cuối "+N") + carousel |
 | `summary` | tuỳ chọn mới; thiếu ⇒ `excerpt(templateContent, 40)`; hiển thị `line-clamp-3` |
+| `type` | tuỳ chọn; chuỗi ngắn, vd. `"WordPress theme"`, `"Mobile app"`, `"Web app"` |
+| `role` | tuỳ chọn; chuỗi; **chỉ chủ site điền** |
+| `client` / `industry` | tuỳ chọn; chuỗi; **chỉ chủ site điền** |
+| `status` | tuỳ chọn; `"live"` \| `"offline"` \| `"archived"`; giá trị khác ⇒ lỗi build; `offline`/`archived` ⇒ ẩn link live site |
+| `highlights` | tuỳ chọn; mảng 2–5 chuỗi; không phải mảng chuỗi ⇒ lỗi build |
+
+Hiển thị (R12/R13): summary → lead; "Project info" `<dl>` = Year · Type · Role · Client/Industry · Stack · Status (dòng trống
+ẩn); highlights → `<ul>`. Nguồn bản nháp: chỉ mô tả + công nghệ + năm + kết quả kiểm tra link (R13).
 
 ## 4. Popular snapshot — `src/_data/popular.json`
 

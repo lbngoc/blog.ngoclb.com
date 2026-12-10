@@ -6,7 +6,7 @@
 |------|----|---------|
 | `/`, `/page/2/`, `/page/3/` | 200 | 12 bài/trang; `/page/2/`, `/page/3/` thêm vào inventory (`kind: pagination`) |
 | `/<taxonomy>/<term>/` | 200 | layout listing + sidebar |
-| `/portfolio/` | 200 | feed; JSON-LD `CollectionPage` + `ItemList` |
+| `/portfolio/` | 200 | timeline theo năm (anchor `#y-YYYY`); JSON-LD `CollectionPage` + `ItemList` |
 | `/project/` | 301 → `/portfolio/` | giữ |
 | `/project/<slug>/` | 200 | trang riêng, canonical chính nó, trong sitemap; cũng là URL trên thanh địa chỉ khi hộp thoại mở |
 
@@ -20,9 +20,10 @@
 | `layouts/project.njk` | trang riêng = `partials/project-detail.njk` |
 | `partials/post-card.njk` | một markup, hai biến thể qua `list-view:` variant |
 | `partials/project-card.njk` | như trên (dùng trong trang term) |
-| `partials/project-feed-card.njk` | card feed portfolio |
-| `partials/project-detail.njk` | root `[data-project-detail]`; header, technologies, preview, carousel, mô tả |
-| `partials/carousel.njk` | `x-data="carousel"`; dùng ở detail |
+| `partials/project-feed-card.njk` | card feed portfolio; hàng meta = năm + `live-link.njk` (link phụ, R11); không còn nút ở chân card |
+| `partials/project-detail.njk` | root `[data-project-detail]`; lưới 2 cột ≥ lg (media 3fr / info 2fr, R12); info = title, năm, chips, summary, `<dl>` Project info, highlights, nội dung, live link dạng nút viền; không ảnh ⇒ 1 cột |
+| `partials/carousel.njk` | `x-data="carousel"`; khung chiều cao cố định (`h-[45dvh] lg:h-full`), ảnh `object-contain`; thumbnail strip ≥ 2 ảnh (lg); nút "Open full image" khi tỉ lệ cao/rộng > 1.6 |
+| `partials/live-link.njk` | MỚI; biến `preview`, `status`, `title`, `variant` (`"meta"` link chữ nhỏ \| `"button"` nút viền `rounded-full`); ẩn khi rỗng hoặc `status` offline/archived |
 | `partials/view-toggle.njk` | nút `aria-pressed`, icon grid/list |
 | `partials/share.njk` | icon share (X, Facebook, LinkedIn, Copy, Share… khi có `navigator.share`) |
 | `partials/related.njk` | 3 card bài liên quan |
@@ -36,7 +37,8 @@
 |-----|----------|
 | `viewToggle` | `mode` ∈ grid/list từ `document.documentElement.dataset.view`; `toggle()` đổi attribute + `localStorage["view"]` (try/catch) |
 | `themeToggle` | như cũ + `window.dispatchEvent(new CustomEvent("themechange", { detail: { dark } }))` trong `apply()` |
-| `carousel` | `index`, `total`; `prev()`, `next()`, `go(i)`; phím ←/→; cập nhật `index` bằng IntersectionObserver; `aria-live` chỉ số |
+| `carousel` | `index`, `total`, `tall` (ảnh hiện tại có tỉ lệ > 1.6); `prev()`, `next()`, `go(i)` (cũng gọi từ thumbnail); phím ←/→; cập nhật `index` bằng IntersectionObserver; `aria-live` chỉ số |
+| `yearSpy` | trên `/portfolio/`; IntersectionObserver các `section[data-year]` ⇒ `aria-current` cho link năm tương ứng |
 | `projectDialog` | trên `/portfolio/`; chặn click `[data-project-open]` (không chặn Ctrl/Cmd/Shift/middle click); prefetch khi `pointerenter`/`focusin`; `open(url, index)`: fetch → `DOMParser` → `[data-project-detail]` → `dialog.showModal()` → `pushState`; `close()`; `popstate` ⇒ đóng; lỗi ⇒ `location.assign(url)` |
 | `commentsLoader` | thay `disqusLoader`; IO `rootMargin: 400px` hoặc nút; chèn `giscus.app/client.js` với `data-*` từ dataset; nghe `themechange` ⇒ postMessage `setConfig.theme`; timeout 10s ⇒ trạng thái lỗi |
 | `copyLink` | như cũ (icon `link` ↔ `check`) |

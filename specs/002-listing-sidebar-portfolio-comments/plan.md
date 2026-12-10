@@ -34,6 +34,23 @@ nằm ở [research.md](research.md).
    - Lazy load bằng IntersectionObserver. Theme đồng bộ qua `postMessage`.
    - Script import Disqus XML chạy được nhiều lần mà không tạo trùng (đăng qua tài khoản bot), có dry-run.
 
+### Bổ sung 2026-12-10 (góp ý sau PR #4, R11–R13)
+
+6. **Link live site trên card**: không còn nút primary ở chân card. Thay bằng link chữ nhỏ "Live site ↗" ở hàng meta,
+   qua partial dùng chung `live-link.njk` (biến thể `meta` / `button`), cùng bo góc với chip.
+7. **Chi tiết project trong một màn hình**: `project-detail.njk` chia 2 cột từ `lg` (ảnh 3fr bên trái, info 2fr bên
+   phải tự cuộn). Hộp thoại cao `min(90dvh, 48rem)`. Trên mobile xếp dọc, ảnh cao tối đa 45dvh. Carousel đổi sang khung
+   chiều cao cố định với `object-contain`, thêm thumbnail strip và nút "Open full image" cho ảnh dọc. Trang riêng
+   `/project/<slug>/` dùng cùng partial (cột info sticky, không cuộn lồng).
+8. **Làm dày nội dung**: thêm các trường `type`, `role`, `client`/`industry`, `status`, `highlights`, hiển thị thành
+   khối "Project info" và danh sách highlights. Claude soạn bản nháp `summary`, `type`, `highlights`, `status` cho 25
+   project **chỉ từ dữ liệu có sẵn**, đánh dấu `# draft` để chủ site duyệt. `role`, `client`, `industry` để trống. Script
+   chỉ đọc `check-project-links.mjs` gợi ý `status`.
+
+9. **Trang chủ** (R14): bỏ khối avatar, tên và tagline. "Latest posts" thành `h1`.
+10. **Portfolio timeline** (R15): nhóm theo năm có tiêu đề dính khi cuộn và đường kẻ dọc, thanh nhảy năm (`yearSpy`),
+    bộ lọc công nghệ ẩn các năm rỗng. Cuối timeline có dòng "More recent work" trỏ LinkedIn và GitHub.
+
 ## Technical Context
 
 **Language/Version**: JavaScript (ESM), Node.js 24 LTS
@@ -72,7 +89,7 @@ typography, alpinejs 3. **Mới**, chỉ là devDependency cho script import và
 - Không có secret nào trong repo hay trong build Pages.
 - Mọi thành phần có giao diện sáng và tối, đạt WCAG 2.1 AA.
 
-**Scale/Scope**: 30 bài, 25 project, khoảng 10 category, khoảng 58 tag, 0 series công khai. Bình luận Disqus cũ chưa rõ
+**Scale/Scope**: 30 bài, 25 project (mô tả 6–64 từ, 51 ảnh: 38 ngang, 11 dọc, 1 chụp cả trang), khoảng 10 category, khoảng 58 tag, 0 series công khai. Bình luận Disqus cũ chưa rõ
 số lượng (dự kiến dưới vài trăm).
 
 ## Constitution Check
@@ -90,6 +107,13 @@ số lượng (dự kiến dưới vài trăm).
 | Quy trình: kiểm mobile + desktop, sáng + tối | Đã có trong quickstart §2. | ✅ |
 
 **Sau Phase 1**: Thiết kế không vi phạm nguyên tắc nào. Gate đạt.
+
+**Bổ sung 2026-12-10 (R11–R13)**: vẫn đạt.
+- II: khung ảnh có chiều cao cố định nên không có CLS. Thumbnail vẫn qua eleventy-img. Không thêm JS ngoài Alpine.
+- III: `live-link.njk` dùng chung cho card và chi tiết. `project-detail.njk` vẫn là nguồn duy nhất cho cả hộp thoại lẫn
+  trang riêng.
+- IV: không đổi URL, trang riêng giữ nguyên canonical.
+- V: các trường mới đều tùy chọn. Nội dung nháp chỉ lấy từ dữ liệu có sẵn và phải được chủ site duyệt.
 
 ## Project Structure
 
@@ -127,7 +151,8 @@ src/
 │       ├── post-card.njk           # thêm biến thể list-view:
 │       ├── project-card.njk        # thêm biến thể list-view:
 │       ├── project-feed-card.njk   # MỚI
-│       ├── project-detail.njk      # MỚI
+│       ├── project-detail.njk      # MỚI; 2 cột ≥ lg (R12)
+│       ├── live-link.njk           # MỚI (R11)
 │       ├── carousel.njk            # MỚI
 │       ├── view-toggle.njk         # MỚI
 │       ├── share.njk               # MỚI (thay khối share chữ trong post.njk)
@@ -146,9 +171,10 @@ src/
 lib/
 ├── collections/sidebar.js          # MỚI — categories, seriesList, topTags, popularPosts, relatedPosts, seriesProgress
 ├── filters/json-ld.js              # portfolio ItemList
-└── validate-front-matter.js        # featured boolean
+└── validate-front-matter.js        # featured boolean; status enum, highlights mảng chuỗi (R13)
 scripts/
 ├── fetch-popular.mjs               # MỚI
+├── check-project-links.mjs         # MỚI (R13, chỉ đọc)
 └── import-disqus.mjs               # MỚI
 .github/workflows/popular-posts.yml # MỚI
 legacy/url-inventory.json           # + /page/2/, /page/3/
