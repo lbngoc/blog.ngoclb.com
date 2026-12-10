@@ -19,3 +19,6 @@ legacy-domain/public/
 *disqus*.xml
 disqus-export*
 ga-sa*.json
+
+# Ghi chú memory cục bộ (memsearch)
+.memsearch/
