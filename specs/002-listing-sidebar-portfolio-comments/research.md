@@ -233,8 +233,8 @@ chống spam và kiểm duyệt). Repo public riêng `lbngoc/blog-comments` (ph�
   <!-- disqus-id: {id} -->
   ```
   Không có email, không có link hồ sơ.
-- **Ghi lên GitHub** (GraphQL, token `GITHUB_TOKEN_BOT` của tài khoản bot, fine-grained PAT với quyền Discussions RW trên
-  `lbngoc/blog.ngoclb.com`):
+- **Ghi lên GitHub** (GraphQL, token `GITHUB_TOKEN_BOT` của tài khoản bot, classic PAT `public_repo` (fine-grained PAT
+  không ghi được vào repo của người khác; category Announcement chỉ chủ repo tạo được discussion ⇒ tạm đổi Open-ended khi import)):
   1. Tìm discussion trong category theo strict hash: query `search(type: DISCUSSION, query: "repo:… in:body <sha1>")`, hoặc
      liệt kê `repository.discussions(categoryId)` rồi so title. Nếu chưa có thì `createDiscussion` với title = term
      (`page.url`) và body = link bài + `<!-- sha1: {sha1(term)} -->`, đúng định dạng giscus tự tạo.

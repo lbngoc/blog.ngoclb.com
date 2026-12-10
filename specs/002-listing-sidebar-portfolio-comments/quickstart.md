@@ -8,7 +8,7 @@
 | Tạo category `Comments`, format **Announcement**: https://github.com/lbngoc/blog.ngoclb.com/discussions/categories/new | API không tạo được category |
 | Cài GitHub App giscus (https://github.com/apps/giscus) cho `lbngoc/blog.ngoclb.com`; lấy `categoryId` (giscus.app hoặc `gh api graphql`) ⇒ điền `site.comments` | |
 | `giscus.json` ở gốc repo (task trong US4): chỉ cho phép `https://blog.ngoclb.com` + localhost | R9 |
-| Tạo tài khoản GitHub bot (vd. `ngoclb-bot`) + fine-grained PAT (`lbngoc/blog.ngoclb.com`, Discussions RW) | chỉ dùng khi import |
+| Tạo tài khoản GitHub bot (vd. `ngoclb-bot`) + classic PAT scope `public_repo` (fine-grained không ghi được vào repo người khác); tạm đổi category `Comments` sang Open-ended khi import | chỉ dùng khi import |
 | Export Disqus: Admin → Moderation/Community → Export ⇒ file XML qua email; để ngoài repo | |
 | Google Cloud: bật *Google Analytics Data API*, tạo service account, tạo khoá JSON; GA4 Admin → Property access → thêm email SA quyền **Viewer** | |
 | GitHub repo site → Settings → Secrets: `GA4_SA_KEY` (nội dung JSON), `GA4_PROPERTY_ID` | |

@@ -5,8 +5,7 @@
 ```text
 npm run build:blog            # bắt buộc trước: script phân giải URL trên _site/
 node scripts/import-disqus.mjs --export <path/to/disqus-export.xml> [--dry-run] [--limit N] [--allow-unmapped]
-env (không cần khi --dry-run): GITHUB_TOKEN_BOT (fine-grained PAT của tài khoản bot, Discussions: read & write trên repo
-bình luận)
+env (không cần khi --dry-run): GITHUB_TOKEN_BOT (classic PAT `public_repo` của tài khoản bot; fine-grained PAT không ghi được vào repo của người khác. Trong lúc import, tạm đổi category `Comments` sang Open-ended vì Announcement chỉ cho chủ repo tạo discussion)
 cấu hình đọc từ src/_data/site.js → site.comments (repo, categoryId)
 npm script: "import:disqus": "node scripts/import-disqus.mjs"
 ```

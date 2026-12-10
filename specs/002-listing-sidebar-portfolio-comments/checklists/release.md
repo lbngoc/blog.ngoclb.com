@@ -24,7 +24,7 @@
 - [ ] Tạo category `Comments` (kiểu Announcement)
 - [ ] Cài GitHub App giscus cho repo; lấy `categoryId` và điền `site.comments.categoryId` trong `src/_data/site.js`
 - [ ] Commit `giscus.json` (gốc repo) lên nhánh mặc định
-- [ ] Tài khoản bot + fine-grained PAT (Discussions: read & write) → `GITHUB_TOKEN_BOT`
+- [ ] Tài khoản bot + classic PAT `public_repo` (tạm đổi category `Comments` sang Open-ended khi import) → `GITHUB_TOKEN_BOT`
 - [ ] Export Disqus (XML, để ngoài repo) → `import:disqus --dry-run` (unmapped = 0) → chạy thật → chạy lại cho ra "to create 0"
 - [ ] Google Cloud: bật Analytics Data API, service account + khoá JSON; thêm SA vào GA4 quyền Viewer
 - [ ] Secrets `GA4_SA_KEY`, `GA4_PROPERTY_ID` trong repo; chạy tay workflow `popular-posts` lần đầu

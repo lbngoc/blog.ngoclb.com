@@ -194,8 +194,10 @@ public, category `Comments` kiểu *Announcement*). Mỗi bài là một discuss
 ### Nhập bình luận Disqus cũ
 
 1. Export Disqus (Admin → Community → Export) ra file XML, để **ngoài repo** (`*disqus*.xml` đã git-ignore).
-2. Tạo tài khoản GitHub bot và fine-grained PAT (repo `lbngoc/blog.ngoclb.com`, *Discussions: read & write*), đặt vào
-   `GITHUB_TOKEN_BOT`.
+2. Tạo tài khoản GitHub bot và một **classic PAT** của bot với scope `public_repo`, đặt vào `GITHUB_TOKEN_BOT`.
+   Không dùng được fine-grained PAT, vì loại token này chỉ ghi được vào repo thuộc chính tài khoản bot. Category
+   `Comments` dạng *Announcement* chỉ cho chủ repo tạo discussion, nên trong lúc import tạm đổi category sang
+   *Open-ended discussion*, import xong thì đổi lại *Announcement*.
 3. `npm run build:blog` (script phân giải URL cũ trên `_site/_redirects`).
 4. Soát trước: `npm run import:disqus -- --export /duong/dan/export.xml --dry-run`. Báo cáo gồm số thread/bình luận và danh sách
    `UNMAPPED`; còn unmapped thì thoát mã 3 (dùng `--allow-unmapped` nếu chấp nhận bỏ).
