@@ -1,7 +1,0 @@
-<section id="comments" class="mt-12" aria-labelledby="comments-title" x-data="disqusLoader"
-  data-shortname="{{ site.disqus.shortname }}" data-page-url="{{ site.disqus.threadBaseUrl }}{{ page.url }}">
-  <h2 id="comments-title" class="mb-4 text-xl font-semibold">Comments</h2>
-  <button type="button" x-on:click="load" x-show="!loaded" class="rounded-md border border-neutral-300 px-4 py-2 hover:bg-neutral-100 dark:border-neutral-700 dark:hover:bg-neutral-800">Show comments</button>
-  <div id="disqus_thread"></div>
-  <noscript><p><a href="{{ site.disqus.threadBaseUrl }}{{ page.url }}#disqus_thread">View the comments on Disqus</a> (requires JavaScript).</p></noscript>
-</section>
