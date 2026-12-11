@@ -6,12 +6,21 @@ import { registerShortcode } from "../lib/shortcodes/index.js";
 const md = createMarkdown();
 const render = (s, env = {}) => md.render(s, env);
 
-test("codepen: tham số tên", () => {
+test("codepen: facade, bấm mới nạp iframe; không JS vẫn có link tới pen", () => {
   const html = render('{{< codepen id="JuLjg" user="jtholloran" >}}');
   assert.match(html, /<figure class="embed embed-codepen">/);
-  assert.match(html, /src="https:\/\/codepen\.io\/jtholloran\/embed\/JuLjg\?default-tab=result&amp;theme-id=8862"/);
-  assert.match(html, /loading="lazy"/);
+  assert.match(html, /x-data="embedFacade"/);
+  assert.match(html, /data-embed="https:\/\/codepen\.io\/jtholloran\/embed\/JuLjg\?default-tab=result&amp;theme-id=8862"/);
+  assert.match(html, /data-height="500"/);
+  assert.match(html, /<a href="https:\/\/codepen\.io\/jtholloran\/pen\/JuLjg"[^>]*x-on:click\.prevent="load"/);
+  assert.doesNotMatch(html, /<iframe/);
   assert.doesNotMatch(html, /\{\{/);
+});
+
+test("codepen: tham số height/tab", () => {
+  const html = render('{{< codepen id="x1" user="u" height="300" tab="html" >}}');
+  assert.match(html, /data-height="300"/);
+  assert.match(html, /default-tab=html/);
 });
 
 test("youtube: tham số vị trí → facade", () => {

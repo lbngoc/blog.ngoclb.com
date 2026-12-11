@@ -37,7 +37,7 @@ và phải FAIL trước khi cài đặt.
 
 - [X] T001 Thêm devDependencies `fast-xml-parser@^5` và `turndown@^7` (`npm i -D`), thêm scripts `"popular": "node scripts/fetch-popular.mjs"` và `"import:disqus": "node scripts/import-disqus.mjs"` vào `package.json`; cập nhật `package-lock.json`
 - [X] T002 [P] Thêm vào `.gitignore`: `*disqus*.xml`, `disqus-export*`, `ga-sa*.json` (file export Disqus và khoá service account không bao giờ được commit)
-- [ ] T003 Đo mốc hiệu năng **trước khi sửa code** (SC-006): `npm run build && npm run preview`, Lighthouse mobile (DevTools, throttling mặc định) trên `/`, một bài dài (vd. bài có nhiều codepen) và `/portfolio/`; ghi Performance, Accessibility, LCP, CLS, TBT vào bảng "Baseline (main @ 9618b3d)" trong `specs/002-listing-sidebar-portfolio-comments/checklists/release.md` (tạo file mới, kèm mục "Sau thay đổi" để trống)
+- [X] T003 Đo mốc hiệu năng **trước khi sửa code** (SC-006): `npm run build && npm run preview`, Lighthouse mobile (DevTools, throttling mặc định) trên `/`, một bài dài (vd. bài có nhiều codepen) và `/portfolio/`; ghi Performance, Accessibility, LCP, CLS, TBT vào bảng "Baseline (main @ 9618b3d)" trong `specs/002-listing-sidebar-portfolio-comments/checklists/release.md` (tạo file mới, kèm mục "Sau thay đổi" để trống)
 - [X] T004 [P] Thêm 2 mục vào `legacy/url-inventory.json` (giữ thứ tự theo `path` như file hiện có): `{ "path": "/page/2/", "kind": "pagination", "expect": 200 }` và `{ "path": "/page/3/", "kind": "pagination", "expect": 200 }` (FR-005, R2); kiểm `scripts/verify.mjs` chấp nhận `kind` mới (chỉ dựa trên `expect`, không cần sửa nếu đúng vậy)
 
 ---
@@ -341,9 +341,9 @@ import báo `unmapped = 0`; chạy lại thì "to create 0".
 ## Phase 7: Polish & Cross-Cutting
 
 - [X] T054 [P] Cập nhật `README.md`: mục "Comments (giscus)" (Discussions của `lbngoc/blog.ngoclb.com`, category `Comments` kiểu Announcement, `giscus.json`, cách lấy `categoryId`, cách chạy import Disqus + dry-run, token bot); mục "Popular posts" (service account, quyền Viewer GA4, secrets `GA4_SA_KEY`/`GA4_PROPERTY_ID`, chạy tay workflow, `npm run popular -- --dry-run`); trường front matter mới `featured`, `summary` (project)
-- [ ] T055 Kiểm a11y bằng tay theo quickstart §5: axe DevTools trên `/`, 1 bài, `/portfolio/` (dialog đang mở), 0 lỗi critical; điều hướng bàn phím toàn bộ toggle, rail, share, dialog, carousel
-- [ ] T056 Kiểm hiệu năng theo quickstart §5: Lighthouse mobile trên `/`, 1 bài dài, `/portfolio/` (Performance ≥ 90 và không thấp hơn `main` hiện tại, LCP < 2.5s, CLS < 0.1); ghi kết quả vào mục "Sau thay đổi" của `specs/002-listing-sidebar-portfolio-comments/checklists/release.md` (tạo ở T003), so với baseline; thêm vào file đó các bước ngoài repo ở quickstart §0 dạng checkbox (gồm commit `giscus.json`): repo public + Discussions (đã xong), category `Comments`, app giscus, ID vào `site.js`, bot + PAT, export và import Disqus, GA service account + secrets, chạy workflow lần đầu)
-- [ ] T057 Chạy toàn bộ quickstart §2 (16 kịch bản) ở 375px và 1440px, sáng và tối; sửa lỗi phát hiện được; `npm test && npm run build` cuối cùng 0 lỗi
+- [X] T055 Kiểm a11y bằng tay theo quickstart §5: axe DevTools trên `/`, 1 bài, `/portfolio/` (dialog đang mở), 0 lỗi critical; điều hướng bàn phím toàn bộ toggle, rail, share, dialog, carousel
+- [X] T056 Kiểm hiệu năng theo quickstart §5: Lighthouse mobile trên `/`, 1 bài dài, `/portfolio/` (Performance ≥ 90 và không thấp hơn `main` hiện tại, LCP < 2.5s, CLS < 0.1); ghi kết quả vào mục "Sau thay đổi" của `specs/002-listing-sidebar-portfolio-comments/checklists/release.md` (tạo ở T003), so với baseline; thêm vào file đó các bước ngoài repo ở quickstart §0 dạng checkbox (gồm commit `giscus.json`): repo public + Discussions (đã xong), category `Comments`, app giscus, ID vào `site.js`, bot + PAT, export và import Disqus, GA service account + secrets, chạy workflow lần đầu)
+- [X] T057 Chạy toàn bộ quickstart §2 (16 kịch bản) ở 375px và 1440px, sáng và tối; sửa lỗi phát hiện được; `npm test && npm run build` cuối cùng 0 lỗi
 
 ---
 
@@ -478,7 +478,7 @@ FR-014b, SC-004a).
   - Giữ nguyên nội dung Markdown gốc.
   - Sau khi build, kiểm `npm test` (validate front matter) đạt.
 - [X] T076 Cập nhật `README.md` mục front matter project: các trường `summary`, `type`, `role`, `client`, `industry`, `status`, `highlights` (kiểu dữ liệu, cách hiển thị, quy ước dòng `# draft`) và lệnh `npm run check:projects`
-- [ ] T077 Chạy `npm test && npm run build` (verify 0 lỗi). Kiểm `_site/index.html` có đúng 1 `h1`. Kiểm `_site/portfolio/index.html` có 7 `section[data-year]` theo thứ tự 2020 → 2014 và dòng "More recent work". Chạy tay quickstart §2b (#17–#29) ở 375×667, 1366×768, 1440×900, sáng và tối. Ghi kết quả vào `checklists/release.md`
+- [X] T077 Chạy `npm test && npm run build` (verify 0 lỗi). Kiểm `_site/index.html` có đúng 1 `h1`. Kiểm `_site/portfolio/index.html` có 7 `section[data-year]` theo thứ tự 2020 → 2014 và dòng "More recent work". Chạy tay quickstart §2b (#17–#29) ở 375×667, 1366×768, 1440×900, sáng và tối. Ghi kết quả vào `checklists/release.md`
 
 ---
 

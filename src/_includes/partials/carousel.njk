@@ -2,9 +2,9 @@
 {#- biến: gallery (mảng {src, url}), title. Scroll-snap thuần CSS,
     Alpine lo nút, phím, chỉ số, thumbnail và cờ `tall` (R12). -#}
 {%- if gallery.length %}
-<div x-data="carousel" data-start="0" tabindex="0" role="group" aria-roledescription="carousel" aria-label="{{ title }} screenshots" class="flex flex-col lg:h-full" x-on:keydown.left.prevent="prev()" x-on:keydown.right.prevent="next()">
+<div x-data="carousel" data-start="0" role="group" aria-roledescription="carousel" aria-label="{{ title }} screenshots" class="flex flex-col lg:h-full" x-on:keydown.left.prevent="prev()" x-on:keydown.right.prevent="next()">
   <div class="relative h-[45dvh] lg:h-[calc(100dvh-10rem)] in-dialog:lg:h-auto in-dialog:lg:min-h-0 in-dialog:lg:flex-1">
-    <div x-ref="track" class="flex h-full snap-x snap-mandatory overflow-x-auto scroll-smooth [scrollbar-width:none]">
+    <div x-ref="track" tabindex="0" aria-label="{{ title }} screenshots, use arrow keys" class="focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-600 flex h-full snap-x snap-mandatory overflow-x-auto scroll-smooth [scrollbar-width:none]">
       {%- for img in gallery %}
       <figure data-slide data-full="{{ img.url }}" class="m-0 h-full w-full shrink-0 snap-start">
         <img src="{{ img.src }}" alt="{{ title }} screenshot {{ loop.index }}" x-on:load="measure({{ loop.index0 }}, $el)" class="h-full w-full object-contain"{% if loop.first %} loading="eager"{% else %} loading="lazy"{% endif %}>
