@@ -10,7 +10,7 @@
     "start": "run-p dev:*",
     "dev:11ty": "eleventy --serve",
     "dev:css": "tailwindcss -i src/assets/css/main.css -o _site/assets/main.css --watch",
-    "build:blog": "eleventy && tailwindcss -i src/assets/css/main.css -o _site/assets/main.css --minify",
+    "build:blog": "eleventy && tailwindcss -i src/assets/css/main.css -o _site/assets/main.css --minify && node scripts/fingerprint-assets.mjs",
     "build": "npm run build:blog && npm run verify",
     "preview": "wrangler pages dev _site --port 8788",
     "verify": "node scripts/verify.mjs",
