@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-11
 
-**Status**: Draft
+**Status**: Implemented (đóng 2026-12-11, xem "Đóng spec" cuối file)
 
 **Input**: User description: "Cải tiến UX trang /portfolio/ (blog 11ty, sau spec 002). (1) Bộ lọc công nghệ: hiện 27 chip
 chiếm gần hết màn hình đầu trên mobile và 3 hàng trên desktop, đẩy timeline xuống; cột trái desktop chỉ có 7 mốc năm,
@@ -307,3 +307,34 @@ Card có gallery thu gọn "+N" cho biết rõ còn bao nhiêu ảnh: nút/link 
 - Nội dung mới cho `itviecs-blog`: giữ tóm tắt, Claude soạn lại đoạn nội dung từ dữ liệu sẵn có, chủ site duyệt (đã chốt ở Clarifications).
 - US5 nằm trong phạm vi (P3, độc lập). US4 ghi backlog, không có task trong spec 005.
 - Baseline Lighthouse cho `/portfolio/` đo lại trước khi sửa (spec 002 chưa có số riêng cho trang này nếu thiếu).
+
+## Đóng spec (2026-12-11)
+
+### Đã giao (merge vào main)
+
+- **PR #12** `feat/005-portfolio-filter-ux` — bộ lọc năm + công nghệ chung một aside (mobile: 2 hàng cuộn ngang; desktop:
+  cột trái sticky, top 8 công nghệ + "+N more" / "Show less", link `/technologies/` khi không có JS); chip sắp theo số
+  project rồi tên; trạng thái lọc một nguồn đồng bộ `?tech=<slug>` + lịch sử (Back/Forward khôi phục bộ lọc và vị trí
+  cuộn, giữ query khác, `?tech=` sai bị bỏ bằng `replaceState`); CSS build-time + script inline để link chia sẻ không
+  nháy; dòng trạng thái "PHP · 18 projects ✕" có live region; `verify` cảnh báo summary trùng đoạn đầu nội dung
+  (`lib/summary-overlap.js`, FR-015); card > 4 ảnh có "View N screenshots"; sửa tương phản dark mode (shade `primary`
+  không có trong theme). Nội dung: viết lại lead 10 project trùng summary (`itviecs-blog`, `dcorp-global-ltd`,
+  `hb-electronics`, `kodo`, `mbookclub`, `my-pham-noi-tieng`, `pizza-bia`, `qtrans`, `tilray-ca`, `tittles-for-parents`).
+- **Kiểm**: `npm test` 164/164; `npm run build` verify 0 lỗi, 0 cảnh báo summary; Lighthouse `/portfolio/` mobile
+  98/100/100, desktop 100/100/100, CLS 0.000 (không đổi so với baseline); axe 0 vi phạm ở 7 trạng thái; không tràn
+  ngang ở 320px.
+
+### Chưa làm, theo dõi sau release (không chặn đóng spec)
+
+`tasks.md` không còn task mở; các mục dưới lấy từ phần bỏ qua trong `quickstart.md` và backlog của spec. Cột "Khi" là
+gợi ý.
+
+| Task | Việc | Khi |
+|------|------|-----|
+| T012 | Kiểm quickstart §3 mục 1–10 trên Firefox và Safari (chuỗi A → B → Back → Back 3 lần mỗi trình duyệt, SC-003) — mới kiểm trên Chrome | khi rảnh |
+| — | Soi bằng mắt vòng focus (`focus-visible:outline-*`) của chip và nút "+N more" | khi rảnh |
+| US4 / FR-017 | Thanh năm + hàng chip dính dưới header trên mobile — đánh giá lại sau khi dùng bộ lọc 1 hàng | backlog |
+
+### Tiếp theo
+
+- Chưa có spec nào nối tiếp; US4 mở spec mới nếu cần.
