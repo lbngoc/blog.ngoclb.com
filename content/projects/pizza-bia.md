@@ -18,6 +18,6 @@ highlights:
   - "Modern, fast and SEO optimized"
 status: offline
 ---
-Website built for Pizza & Bia, 193 Dien Bien Phu St., District 3, HCMC, available in 2 languages English and Vietnamese.
+The pages were built on WordPress with Visual Composer and were live at [pizzaandbia.com](https://pizzaandbia.com) in 2017. The restaurant is at 193 Dien Bien Phu St.
 
-It's modern, fast and SEO optimized.
+Built to load quickly and rank well in search engines.

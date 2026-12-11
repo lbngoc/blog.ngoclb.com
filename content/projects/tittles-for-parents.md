@@ -21,4 +21,4 @@ highlights:
   - "Layout based on the customer's mock-ups"
 status: offline
 ---
-A landing page for Tittles for Parents app with fully responsive supported, use Betheme and some plugins to build layout base on the mock-ups from customer.
+Pages were assembled in WordPress from Betheme building blocks plus a few plugins, following the customer's mock-ups, with a Webpack asset pipeline. It was live at [tittleforparents.com](https://tittleforparents.com/) in 2019.

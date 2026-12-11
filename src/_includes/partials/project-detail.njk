@@ -38,7 +38,7 @@
       {%- endif %}
       {%- if highlights and highlights.length %}
       <ul class="space-y-1.5 text-sm" aria-label="Highlights">
-        {%- for h in highlights %}<li class="flex gap-2"><span class="mt-0.5 shrink-0 text-primary-600 dark:text-primary-300" aria-hidden="true">{{ icon("check", "h-4 w-4") }}</span><span>{{ h }}</span></li>{% endfor %}
+        {%- for h in highlights %}<li class="flex gap-2"><span class="mt-0.5 shrink-0 text-primary-600 dark:text-primary-400" aria-hidden="true">{{ icon("check", "h-4 w-4") }}</span><span>{{ h }}</span></li>{% endfor %}
       </ul>
       {%- endif %}
       <div class="prose prose-sm max-w-none dark:prose-invert">{{ content | safe }}</div>

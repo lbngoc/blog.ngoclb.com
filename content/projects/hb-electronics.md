@@ -14,4 +14,4 @@ summary: "An e-commerce website for a supplier of semiconductors, ICs, capacitor
 type: "E-commerce website"
 status: offline
 ---
-HB Electronics is a ecommerce website about supplier, semiconductors, IC, capacitors, transformers, lamps, built with Zen Cart.
+The shop runs on Zen Cart (PHP). The storefront was live at [hbelects.com](http://www.hbelects.com/) in 2017; the screenshots below show its pages.

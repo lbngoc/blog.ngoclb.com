@@ -192,13 +192,106 @@ document.addEventListener("alpine:init", () => {
     };
   });
 
-  // Thanh năm của timeline /portfolio/: đánh dấu năm đang xem, cuộn mượt khi bấm, đếm project theo bộ lọc.
+  // Đếm card theo bộ lọc: một quy tắc dùng chung (không dựa layout/offsetParent ⇒ test được trong sandbox).
+  // active "" = không lọc. Card khai báo công nghệ ở data-techs (slug cách nhau khoảng trắng).
+  const countCards = (scope, active) =>
+    [...scope.querySelectorAll("[data-card]")].filter((el) => !active || (el.dataset.techs || "").split(" ").includes(active)).length;
+
+  // Bộ lọc công nghệ của /portfolio/ (spec 005). Nguồn trạng thái duy nhất: `active`, phản chiếu lên
+  // <html data-tech-active> (CSS build-time ẩn/hiện), ?tech= và lịch sử. Mọi truy vấn DOM qua `document` vì
+  // `$root`/`$refs` bị giới hạn theo x-data lồng nhau (projectDialog).
+  Alpine.data("portfolioFilter", () => {
+    const chipOf = (slug) => (slug ? document.querySelector(`[data-tech-chip="${CSS.escape(slug)}"]`) : null);
+    const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const urlWith = (slug) => {
+      const u = new URL(location.href);
+      if (slug) u.searchParams.set("tech", slug);
+      else u.searchParams.delete("tech");
+      u.hash = "";
+      return u.pathname + u.search;
+    };
+    // Cuộn riêng hàng chip (mobile, hàng cuộn ngang) tới chip; không dùng scrollIntoView để khỏi kéo cả trang.
+    const revealChip = (chip) => {
+      const row = chip?.closest?.("ul");
+      if (!row || row.scrollWidth <= row.clientWidth + 1) return;
+      const r = row.getBoundingClientRect();
+      const c = chip.getBoundingClientRect();
+      if (c.left < r.left || c.right > r.right) row.scrollTo({ left: chip.offsetLeft - row.offsetLeft - 16, behavior: "auto" });
+    };
+    return {
+      active: root.dataset.techActive || "",
+      expanded: false,
+      count(scope = document) {
+        return countCards(scope, this.active);
+      },
+      get statusText() {
+        if (!this.active) return "";
+        const n = this.count();
+        return `${chipOf(this.active)?.dataset.name ?? this.active} · ${n} project${n === 1 ? "" : "s"}`;
+      },
+      toggleMore(e) {
+        e.preventDefault();
+        this.expanded = !this.expanded;
+      },
+      select(slug, { push = true, announce = true } = {}) {
+        if (slug === this.active) slug = "";
+        this.active = slug;
+        if (slug) root.dataset.techActive = slug;
+        else delete root.dataset.techActive;
+        if (push) {
+          history.replaceState({ ...history.state, scroll: scrollY }, "");
+          history.pushState({ tech: slug || null }, "", urlWith(slug));
+        }
+        this.$nextTick(() => {
+          const n = this.count();
+          if (announce) {
+            const live = document.querySelector("[data-live]");
+            if (live) live.textContent = `${n} project${n === 1 ? "" : "s"}`;
+          }
+          // FR-008a: dòng trạng thái (hoặc năm đầu khi bỏ lọc) khuất khỏi khung nhìn ⇒ đưa vào tầm nhìn.
+          const target = slug ? document.querySelector("[data-filter-status]") : document.querySelector("[data-year-sec]");
+          if (push && target) {
+            const top = target.getBoundingClientRect().top;
+            if (top < 64 || top > innerHeight) target.scrollIntoView({ block: "start", behavior: reduced() ? "auto" : "smooth" });
+          }
+          revealChip(chipOf(slug));
+        });
+      },
+      onChipClick(e) {
+        const el = e.target.closest?.("[data-tech-chip]");
+        if (!el || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        this.select(el.dataset.techChip);
+      },
+      clear() {
+        const prev = this.active;
+        this.select("");
+        this.$nextTick(() => {
+          const chip = chipOf(prev);
+          (chip && chip.offsetParent !== null ? chip : document.querySelector("#tech-list a"))?.focus?.();
+        });
+      },
+      onPop() {
+        if (history.state?.project) return;
+        const q = (new URL(location.href).searchParams.get("tech") || "").toLowerCase();
+        const slug = chipOf(q) ? q : "";
+        if (slug === this.active) return;
+        this.select(slug, { push: false });
+        requestAnimationFrame(() => scrollTo(0, history.state?.scroll ?? scrollY));
+      },
+      init() {
+        const u = new URL(location.href);
+        if (u.searchParams.has("tech") && !this.active) {
+          u.searchParams.delete("tech");
+          history.replaceState(history.state, "", u.pathname + u.search + u.hash);
+        }
+        if (this.active) revealChip(chipOf(this.active));
+      },
+    };
+  });
+
+  // Thanh năm của timeline /portfolio/: đánh dấu năm đang xem, cuộn mượt khi bấm. Ẩn/hiện theo bộ lọc do CSS (data-techs).
   Alpine.data("yearSpy", () => ({
-    count(year, active) {
-      const sec = document.querySelector(`section[data-year="${year}"]`);
-      if (!sec) return 0;
-      return [...sec.querySelectorAll("[data-tech]")].filter((el) => active === "all" || el.dataset.tech.split("|").includes(active)).length;
-    },
     jump(year) {
       const sec = document.getElementById(`y-${year}`);
       if (!sec) return;

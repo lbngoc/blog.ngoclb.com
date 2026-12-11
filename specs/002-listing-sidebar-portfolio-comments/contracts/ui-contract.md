@@ -33,6 +33,8 @@
 
 ## Alpine components (`src/assets/js/main.js`)
 
+Xem bổ sung 005: `specs/005-portfolio-filter-ux/contracts/ui-contract.md` (`portfolioFilter`; `yearSpy` không còn `count`, ẩn/hiện theo `data-techs` bằng CSS).
+
 | Tên | Hợp đồng |
 |-----|----------|
 | `viewToggle` | `mode` ∈ grid/list từ `document.documentElement.dataset.view`; `toggle()` đổi attribute + `localStorage["view"]` (try/catch) |

@@ -16,4 +16,4 @@ summary: "A quick design of a new modern theme for Tilray.ca."
 type: "WordPress theme"
 status: offline
 ---
-Quick design new mordern theme for Tilray.ca
+A WordPress theme for [tilray.ca](https://tilray.ca), written in PHP with Webpack, delivered in 2019.
