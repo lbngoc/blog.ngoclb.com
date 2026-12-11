@@ -1,1 +1,156 @@
-{ "source": "ga4", "items": [] }
+{
+  "source": "ga4",
+  "property": "properties/361370502",
+  "host": "blog.ngoclb.com",
+  "range": {
+    "start": "90daysAgo",
+    "end": "today"
+  },
+  "fetchedAt": "2026-12-11T03:05:44Z",
+  "items": [
+    {
+      "path": "/",
+      "views": 19
+    },
+    {
+      "path": "/2025/10/how-i-solved-my-file-limit-issue-on-cloudflare-pages/",
+      "views": 5
+    },
+    {
+      "path": "/2011/10/huong-dan-viet-chuong-trinh-ve-dong-ho-kim-2d-bang-java/",
+      "views": 3
+    },
+    {
+      "path": "/2022/11/the-private-keyword-and-private-fields-in-typescript/",
+      "views": 2
+    },
+    {
+      "path": "/2024/08/android-hide-the-system-volume-ui-when-adjusting-the-volume/",
+      "views": 2
+    },
+    {
+      "path": "/technologies/websocket/",
+      "views": 2
+    },
+    {
+      "path": "/2018/12/the-best-front-end-hacking-cheatsheets/",
+      "views": 1
+    },
+    {
+      "path": "/2022/06/404-page-templates-with-svg-animations/",
+      "views": 1
+    },
+    {
+      "path": "/2022/06/best-hugo-themes/",
+      "views": 1
+    },
+    {
+      "path": "/2024/02/console-delight/",
+      "views": 1
+    },
+    {
+      "path": "/2025/02/command-failed-node-pre-gyp-install-fallback-to-build/",
+      "views": 1
+    },
+    {
+      "path": "/authors/",
+      "views": 1
+    },
+    {
+      "path": "/authors/ngoclb/",
+      "views": 1
+    },
+    {
+      "path": "/categories/",
+      "views": 1
+    },
+    {
+      "path": "/categories/wordpress/",
+      "views": 1
+    },
+    {
+      "path": "/project/cheddrsuite-wordpress-theme/",
+      "views": 1
+    },
+    {
+      "path": "/project/hulo/",
+      "views": 1
+    },
+    {
+      "path": "/project/mbookclub/",
+      "views": 1
+    },
+    {
+      "path": "/project/my-pham-noi-tieng/",
+      "views": 1
+    },
+    {
+      "path": "/project/virbac-management-tool/",
+      "views": 1
+    },
+    {
+      "path": "/tags/android/",
+      "views": 1
+    },
+    {
+      "path": "/tags/angular/",
+      "views": 1
+    },
+    {
+      "path": "/tags/curl/",
+      "views": 1
+    },
+    {
+      "path": "/tags/diagram/",
+      "views": 1
+    },
+    {
+      "path": "/tags/fish/",
+      "views": 1
+    },
+    {
+      "path": "/tags/offsettop/",
+      "views": 1
+    },
+    {
+      "path": "/tags/react/",
+      "views": 1
+    },
+    {
+      "path": "/tags/timeline/",
+      "views": 1
+    },
+    {
+      "path": "/tags/typescript/",
+      "views": 1
+    },
+    {
+      "path": "/tags/volume/",
+      "views": 1
+    },
+    {
+      "path": "/tags/vscode/",
+      "views": 1
+    },
+    {
+      "path": "/tags/web-worker/",
+      "views": 1
+    },
+    {
+      "path": "/tags/wp-cli/",
+      "views": 1
+    },
+    {
+      "path": "/technologies/android/",
+      "views": 1
+    },
+    {
+      "path": "/technologies/blogger/",
+      "views": 1
+    },
+    {
+      "path": "/technologies/mysql/",
+      "views": 1
+    }
+  ]
+}
