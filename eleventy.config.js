@@ -33,6 +33,7 @@ export default function (eleventyConfig) {
   eleventyConfig.ignores.add("lib/**");
   eleventyConfig.ignores.add("test/**");
   eleventyConfig.ignores.add("legacy/**");
+  eleventyConfig.ignores.add("assets/**");
   eleventyConfig.ignores.add("legacy-domain/**");
   eleventyConfig.ignores.add("content/images/**");
   eleventyConfig.ignores.add("content/static/**");
