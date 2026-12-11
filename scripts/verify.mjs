@@ -2,6 +2,7 @@
 // Chặn build khi thiếu URL cũ / link gãy / redirect sai. Chạy sau `eleventy` (npm run build).
 import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
 import { join, posix } from "node:path";
+import { ASSET_REF, assetHasher } from "../lib/fingerprint.js";
 
 const SITE = "_site";
 const errors = {};
@@ -222,6 +223,7 @@ function checkArticle(html, pageUrl) {
 // --- 6. giao diện 002: không còn Disqus (SC-008), trang bài có related + share (FR-009a/b), không widget sidebar rỗng (SC-003)
 {
   const REQUIRED_SHARE = ["X", "Facebook", "LinkedIn"];
+  const assetHash = assetHasher(SITE);
   for (const file of htmlFiles) {
     const rel = "/" + file.slice(SITE.length + 1).replace(/\\/g, "/");
     const pageUrl = rel.endsWith("/index.html") ? rel.slice(0, -"index.html".length) : rel;
@@ -245,6 +247,11 @@ function checkArticle(html, pageUrl) {
       const bad = m[1].match(/\][a-z-]+:\S*/);
       if (bad) fail("class-token", `${pageUrl}: class dính liền "${bad[0].slice(0, 40)}"`);
     }
+    // `/assets/*` cache immutable ⇒ mọi tham chiếu phải mang ?v= khớp nội dung hiện tại (lib/fingerprint.js).
+    for (const m of html.matchAll(ASSET_REF)) {
+      const h = assetHash(m[2]);
+      if (h && m[3] !== `?v=${h}`) fail("cache", `${pageUrl}: ${m[2]} thiếu/sai ?v= (cần ?v=${h}, có ${m[3] ?? "không"})`);
+    }
     for (const m of html.matchAll(/<section\b[^>]*data-widget="([^"]*)"[^>]*>([\s\S]*?)<\/section>/g)) {
       if (!/<li\b/.test(m[2])) fail("empty-widget", `${pageUrl}: widget "${m[1]}" rỗng`);
     }
@@ -255,7 +262,7 @@ function checkArticle(html, pageUrl) {
 const mark = (g) => (errors[g]?.length ? `✗ ${errors[g].length}` : "✓");
 const missing = errors.inventory?.length ?? 0;
 console.log(
-  `inventory ${mark("inventory")} (${invChecked} mục, ${missing} lỗi) · links ${mark("links")} (${linkCount} link, ${htmlFiles.length} trang) · redirects ${mark("redirects")} (${rules.length} rule) · seo ${mark("seo")} (${seoPages} trang) · content ${mark("content")} · budget ${mark("budget")} · ui ${["disqus", "post-page", "empty-widget", "class-token"].some((g) => errors[g]?.length) ? "✗" : "✓"}`,
+  `inventory ${mark("inventory")} (${invChecked} mục, ${missing} lỗi) · links ${mark("links")} (${linkCount} link, ${htmlFiles.length} trang) · redirects ${mark("redirects")} (${rules.length} rule) · seo ${mark("seo")} (${seoPages} trang) · content ${mark("content")} · budget ${mark("budget")} · cache ${mark("cache")} · ui ${["disqus", "post-page", "empty-widget", "class-token"].some((g) => errors[g]?.length) ? "✗" : "✓"}`,
 );
 if (warnings.length) {
   console.warn(`\ncảnh báo: ${warnings.length} <img> thiếu alt`);
