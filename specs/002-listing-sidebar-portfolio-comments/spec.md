@@ -438,11 +438,9 @@ Task còn mở trong `tasks.md` và mục chưa tick ở `checklists/release.md`
 | T055 | axe DevTools `/`, 1 bài, `/portfolio/` (dialog mở) 0 lỗi critical; điều hướng bàn phím | tuần đầu |
 | T057 | Quickstart §2 (16 kịch bản) ở 375px/1440px, sáng/tối | tuần đầu |
 | T077 | Quickstart §2b (#17–#29) ở 375×667, 1366×768, 1440×900, sáng/tối | tuần đầu |
-| — | Bot + classic PAT `public_repo`; export Disqus → `import:disqus --dry-run` (unmapped = 0) → chạy thật → chạy lại ra "to create 0" | ngay |
-| — | Kiểm giscus trên bản live: 1 bài có bình luận cũ (sau import), tạo thử 1 bình luận | sau import |
+| — | Kiểm giscus trên bản live: tạo thử 1 bình luận (Disqus không có gì để import, xem `checklists/release.md`) | ngay |
 | — | Cloudflare Pages có `GA4_ID` (spec 001) — xác nhận | ngay |
 | — | Workflow `popular-posts` chạy đều hằng tuần; `popular.json` có dữ liệu thật | sau 1–2 tuần |
-| — | Tick lại các mục đã xong trong `checklists/release.md` (category, app giscus, `giscus.json`, secrets GA4, duyệt bản nháp project, `status` 4 project) | lần sửa docs kế |
 
 ### Tiếp theo
 
