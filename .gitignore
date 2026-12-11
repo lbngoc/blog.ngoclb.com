@@ -14,3 +14,11 @@ _site/
 # legacy-domain (sinh tự động)
 legacy-domain/functions/_rules.js
 legacy-domain/public/
+
+# Export Disqus và khoá service account GA4 — không bao giờ commit
+*disqus*.xml
+disqus-export*
+ga-sa*.json
+
+# Ghi chú memory cục bộ (memsearch)
+.memsearch/

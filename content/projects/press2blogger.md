@@ -9,6 +9,12 @@ technologies:
   - Node
   - Typescript
 slug: press2blogger
+summary: "A Node.js command line application that moves or backs up a WordPress website to Blogger. Written in TypeScript with oclif."
+type: "CLI tool"
+highlights:
+  - "Moves or backs up a WordPress website to Blogger"
+  - "Written in TypeScript using oclif, the Node.js Open CLI Framework"
+status: offline
 ---
 A node command line application (CLI) that could help you move or backup your current website from WordPress to Blogger.
 

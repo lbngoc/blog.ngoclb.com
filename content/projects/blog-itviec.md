@@ -9,5 +9,8 @@ technologies:
   - Wordpress
   - Webpack
 slug: itviecs-blog
+summary: "A new modern theme for Itviec's blog."
+type: "WordPress theme"
+status: live
 ---
 New modern theme for Itviec's blog

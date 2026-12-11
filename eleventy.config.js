@@ -1,5 +1,6 @@
 import { postsCollection } from "./lib/collections/posts.js";
 import { projectsCollection } from "./lib/collections/projects.js";
+import { groupByYear } from "./lib/collections/portfolio.js";
 import { readableDate, isoDate } from "./lib/filters/date.js";
 import { buildTaxonomies } from "./lib/collections/taxonomies.js";
 import { parseLegacy } from "./src/_data/legacyRedirects.js";
@@ -22,6 +23,9 @@ import site from "./src/_data/site.js";
 import { jsonLd } from "./lib/filters/json-ld.js";
 import { metaDescription, pickDescription } from "./lib/filters/meta.js";
 import { createMarkdown } from "./lib/markdown/index.js";
+import { sidebarCategories, seriesList, topTags, popularPosts, relatedPosts, seriesProgress, buildAliasMap } from "./lib/collections/sidebar.js";
+import { normalizePath } from "./lib/url/normalize-path.js";
+import { readFileSync } from "node:fs";
 
 export default function (eleventyConfig) {
   eleventyConfig.ignores.add("specs/**");
@@ -34,6 +38,7 @@ export default function (eleventyConfig) {
   eleventyConfig.ignores.add("content/static/**");
   eleventyConfig.ignores.add("node_modules/**");
   eleventyConfig.ignores.add("README.md");
+  eleventyConfig.ignores.add("giscus.json");
   eleventyConfig.ignores.add("CLAUDE.md");
   eleventyConfig.ignores.add(".specify/**");
   eleventyConfig.ignores.add(".claude/**");
@@ -48,6 +53,7 @@ export default function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy({ "content/static": "/" });
   eleventyConfig.addPassthroughCopy({ "content/images": "/images" });
 
+  eleventyConfig.addFilter("groupByYear", groupByYear);
   eleventyConfig.addCollection("posts", postsCollection);
   eleventyConfig.addCollection("projects", projectsCollection);
 
@@ -57,6 +63,26 @@ export default function (eleventyConfig) {
     Object.entries(built(api).taxonomies).map(([key, terms]) => ({ key, title: taxonomyTitles[key], url: `/${key}/`, terms })),
   );
   eleventyConfig.addCollection("terms", (api) => built(api).flatTerms);
+  eleventyConfig.addCollection("popularPosts", (api) => {
+    let snapshot = null;
+    try {
+      snapshot = JSON.parse(readFileSync("src/_data/popular.json", "utf8"));
+    } catch {
+      console.warn("[popular] snapshot thiếu/hỏng — chỉ dùng bài ghim");
+    }
+    const posts = postsCollection(api);
+    const taxonomies = Object.entries(built(api).taxonomies).map(([key, terms]) => ({ key, terms }));
+    const pages = api.getAll().filter((i) => (i.inputPath ?? "").replace(/^\.\//, "").startsWith("content/pages/"));
+    const aliasMap = buildAliasMap({ posts, projects: projectsCollection(api), pages, taxonomies });
+    const urls = new Set(posts.map((p) => normalizePath(p.url)));
+    const items = Array.isArray(snapshot?.items) ? snapshot.items : [];
+    const unmatched = items.filter((it) => {
+      const path = normalizePath(it?.path);
+      return !urls.has(aliasMap.get(path) ?? path);
+    }).length;
+    if (unmatched) console.warn(`[popular] ${unmatched} path trong snapshot không khớp bài nào (bỏ qua)`);
+    return popularPosts(posts, snapshot, aliasMap, { max: 5 });
+  });
   eleventyConfig.addFilter("redirectsFile", redirectsFile);
 
   eleventyConfig.addFilter("readableDate", readableDate);
@@ -93,6 +119,11 @@ export default function (eleventyConfig) {
   eleventyConfig.addFilter("prevNext", prevNext);
   eleventyConfig.addFilter("popularTerms", popularTerms);
   eleventyConfig.addFilter("termsOf", termsOf);
+  eleventyConfig.addFilter("sidebarCategories", sidebarCategories);
+  eleventyConfig.addFilter("seriesList", seriesList);
+  eleventyConfig.addFilter("topTags", topTags);
+  eleventyConfig.addFilter("relatedPosts", relatedPosts);
+  eleventyConfig.addFilter("seriesProgress", seriesProgress);
   eleventyConfig.addFilter("imgSrc", (url) => imageSourceFor(url) ?? url);
   eleventyConfig.addPassthroughCopy({ "node_modules/katex/dist": "assets/katex" });
   eleventyConfig.addFilter("excerpt", excerpt);

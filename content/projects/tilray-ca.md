@@ -12,5 +12,8 @@ technologies:
   - Wordpress
   - Webpack
 slug: tilray-ca
+summary: "A quick design of a new modern theme for Tilray.ca."
+type: "WordPress theme"
+status: offline
 ---
 Quick design new mordern theme for Tilray.ca

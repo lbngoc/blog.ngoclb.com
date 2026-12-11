@@ -8,5 +8,8 @@ technologies:
   - PHP
   - Bootstrap
 slug: ko-do
+summary: "An informative website introducing the company, its services and products to customers."
+type: "Company website"
+status: offline
 ---
 **Ko-do** is just a informative website to introduce the company, services and products to their customer.

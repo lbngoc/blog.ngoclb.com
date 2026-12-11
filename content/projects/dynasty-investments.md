@@ -9,6 +9,12 @@ technologies:
   - Wordpress
   - Visual Composer
 slug: dynasty-investments
+summary: "A new version of the Dynasty Investments company website with modern technicals and effects, with all content managed from the WordPress admin."
+type: "WordPress site"
+highlights:
+  - "Modern technicals and effects"
+  - "All content managed from the WordPress admin"
+status: offline
 ---
 The new version for Dynasty Investments company with modern technicals and effects.
 

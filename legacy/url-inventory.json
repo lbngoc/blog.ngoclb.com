@@ -1537,6 +1537,16 @@
     "pattern": "/namesilo/*"
   },
   {
+    "path": "/page/2/",
+    "kind": "pagination",
+    "expect": 200
+  },
+  {
+    "path": "/page/3/",
+    "kind": "pagination",
+    "expect": 200
+  },
+  {
     "path": "/portfolio/",
     "kind": "page",
     "expect": 200

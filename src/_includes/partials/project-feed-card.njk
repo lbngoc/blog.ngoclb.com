@@ -1,0 +1,33 @@
+{%- from "partials/icons.njk" import icon -%}
+{#- biến: project (collection item), eager (bool), headingLevel (mặc định 2), showYear (mặc định true). Gallery tối đa 4 ô, ô 4 có lớp phủ "+N" khi còn ảnh. -#}
+{%- set gal = project | images %}
+{%- set n = gal.length %}
+{%- set hl = headingLevel or 2 %}
+<article class="overflow-hidden rounded-xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
+  <div class="p-4 pb-3">
+    <div class="flex items-baseline justify-between gap-3">
+      <h{{ hl }} class="text-xl font-semibold leading-snug"><a href="{{ project.url }}" data-project-open class="hover:underline focus-visible:underline">{{ project.data.title }}</a></h{{ hl }}>
+      <div class="flex shrink-0 items-center gap-2">
+        {%- if showYear != false %}<time datetime="{{ project.date | isoDate }}" class="text-sm text-neutral-600 dark:text-neutral-400">{{ project.date | isoDate | truncate(4, true, "") }}</time>{% endif %}
+        {%- set preview = project.data.preview %}{%- set status = project.data.status %}{%- set title = project.data.title %}{%- set variant = "meta" %}
+        {%- include "partials/live-link.njk" %}
+      </div>
+    </div>
+    {%- if project.data.technologies %}
+    <ul class="mt-2 flex flex-wrap gap-2 text-xs" aria-label="Technologies">
+      {%- for t in project.data.technologies %}<li><a href="/technologies/{{ t | urlize }}/" class="inline-block rounded bg-primary-50 px-2 py-1 text-primary-700 hover:bg-primary-100 dark:bg-primary-900/40 dark:text-primary-100">{{ t }}</a></li>{% endfor %}
+    </ul>
+    {%- endif %}
+    <p class="mt-3 line-clamp-3 text-sm text-neutral-700 dark:text-neutral-300">{{ project.data.summary or (project.templateContent | excerpt(40)) }}</p>
+  </div>
+  {%- if n %}
+  <div class="grid gap-0.5 bg-neutral-100 dark:bg-neutral-800 {% if n == 1 %}aspect-video{% elif n == 2 %}aspect-[2/1] grid-cols-2{% else %}aspect-video grid-cols-2 grid-rows-2{% endif %}">
+    {%- for img in gal | head(4) %}
+    <a href="{{ project.url }}" data-project-open data-index="{{ loop.index0 }}" aria-label="{{ project.data.title }}, image {{ loop.index }}" class="relative block overflow-hidden{% if n == 3 and loop.first %} row-span-2{% endif %}">
+      <img src="{{ img.src }}" alt="" class="h-full w-full object-cover object-top"{% if eager and loop.first %} loading="eager" fetchpriority="high"{% endif %}>
+      {%- if n > 4 and loop.last %}<span class="absolute inset-0 flex items-center justify-center bg-black/50 text-2xl font-semibold text-white" aria-hidden="true">+{{ n - 4 }}</span>{% endif %}
+    </a>
+    {%- endfor %}
+  </div>
+  {%- endif %}
+</article>

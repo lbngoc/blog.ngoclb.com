@@ -14,5 +14,12 @@ technologies:
   - Java
   - Android
 slug: mbookclub
+summary: "A book reader application for Android that supports PDF and ePub3, gets books from Overdrive and integrates with a third party billing gateway."
+type: "Mobile app"
+highlights:
+  - "Supports PDF and ePub3 formats"
+  - "Gets books from Overdrive"
+  - "Integrates with a third party billing gateway"
+status: offline
 ---
 **mBookClub** is a book reader application for Android that supports PDF and ePub3 format. It gets books from Overdrive and integrates with a third party billing gateway.

@@ -11,6 +11,12 @@ technologies:
   - Wordpress
   - Visual Composer
 slug: pizza-bia
+summary: "A website for Pizza & Bia on Dien Bien Phu St., District 3, HCMC, available in English and Vietnamese."
+type: "Restaurant website"
+highlights:
+  - "Available in 2 languages, English and Vietnamese"
+  - "Modern, fast and SEO optimized"
+status: offline
 ---
 Website built for Pizza & Bia, 193 Dien Bien Phu St., District 3, HCMC, available in 2 languages English and Vietnamese.
 

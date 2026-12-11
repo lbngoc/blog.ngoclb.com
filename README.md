@@ -84,6 +84,29 @@ description: "Tối đa 160 ký tự"
 - Shortcode giữ cú pháp Hugo: `{{< codepen id="abc" user="x" >}}`, `{{< youtube ID >}}`, `{{< figure src="…" >}}`…
   Danh sách đầy đủ: [`content-schema.md`](specs/001-hugo-to-eleventy/contracts/content-schema.md).
 - Front matter sai, thiếu `title`/`date`, ảnh không tồn tại hay shortcode lạ ⇒ build lỗi kèm tên file.
+- Trường tuỳ chọn mới: `featured: true` (bài) ghim đầu khối *Popular posts* của sidebar (không phải boolean ⇒ build lỗi);
+  `summary` (project) là đoạn tóm tắt trên card portfolio (thiếu ⇒ 40 từ đầu của mô tả).
+
+### Front matter của project (`content/projects/*.md`)
+
+Ngoài `title`, `date`, `images`, `technologies`, `preview`, các trường tuỳ chọn sau (trường trống thì ẩn dòng tương ứng):
+
+| Trường | Kiểu | Hiển thị |
+|--------|------|----------|
+| `summary` | chuỗi | Đoạn dẫn ở đầu cột thông tin và trên card (thiếu ⇒ 40 từ đầu của mô tả) |
+| `type` | chuỗi | Dòng *Type*, vd. `WordPress theme`, `Mobile app` |
+| `role` | chuỗi | Dòng *Role* (chỉ chủ site điền) |
+| `client` | chuỗi | Dòng *Client* (chỉ chủ site điền) |
+| `industry` | chuỗi | Dòng *Industry* (chỉ chủ site điền) |
+| `status` | `live` \| `offline` \| `archived` | Dòng *Status*; `offline`/`archived` hoặc thiếu `preview` ⇒ ẩn link "Live site ↗" |
+| `highlights` | danh sách chuỗi | Danh sách có dấu ✓ |
+
+Giá trị sai kiểu (vd. `status: dead`, `highlights` không phải danh sách chuỗi) ⇒ build lỗi kèm tên file.
+
+Dòng `# draft: generated from existing description — review` đứng ngay trên các trường mới là **bản nháp** do công cụ
+soạn từ mô tả có sẵn, chưa được chủ site duyệt. Duyệt xong thì sửa nội dung cho đúng và xoá dòng này. `role`, `client`,
+`industry` cố ý để trống. `npm run check:projects` kiểm link `preview` và gợi ý `status`; kết quả `403`/timeout/chuyển
+sang host khác có thể là dương tính giả, nên xem tay.
 
 Kiểm trước khi push: `npm test && npm run build`.
 
@@ -154,6 +177,48 @@ gắn domain vào project `legacy-domain` (mục dưới) — không tốn phí,
 Rollback: gỡ domain khỏi project `legacy-domain`, gắn lại hosting cũ; xoá `SITE_INDEXING` và redeploy.
 Checklist đầy đủ: [`checklists/release.md`](specs/001-hugo-to-eleventy/checklists/release.md).
 
+## 5. Bình luận (giscus)
+
+Bình luận dùng [giscus](https://giscus.app) trên **Discussions của chính repo site** `lbngoc/blog.ngoclb.com` (repo
+public, category `Comments` kiểu *Announcement*). Mỗi bài là một discussion có tiêu đề = đường dẫn bài (`mapping: specific`).
+
+- Cấu hình ở `src/_data/site.js` → `comments`. Thiếu `repoId` hoặc `categoryId` ⇒ `site.commentsEnabled` = false: trang bài
+  không có khu bình luận, build vẫn chạy.
+- Lấy `categoryId`: tạo category `Comments` (Announcement) tại *Discussions → Categories*, cài GitHub App giscus cho repo,
+  rồi lấy ID ở giscus.app (mục *Discussion category*) hoặc `gh api graphql` (`discussionCategories`). Đã ghi cứng vào `site.js`
+  (`DIC_kwDOWLeCnM4DNL5L`, không phải secret).
+- `giscus.json` (gốc repo) chỉ cho phép `https://blog.ngoclb.com` và `localhost`: bản preview `*.pages.dev` chỉ hiện liên kết
+  GitHub. File này phải nằm trên nhánh mặc định của repo.
+- Script giscus chỉ nạp khi cuộn tới gần khu bình luận; đổi sáng/tối được đồng bộ qua `postMessage`.
+
+### Nhập bình luận Disqus cũ
+
+1. Export Disqus (Admin → Community → Export) ra file XML, để **ngoài repo** (`*disqus*.xml` đã git-ignore).
+2. Tạo tài khoản GitHub bot và một **classic PAT** của bot với scope `public_repo`, đặt vào `GITHUB_TOKEN_BOT`.
+   Không dùng được fine-grained PAT, vì loại token này chỉ ghi được vào repo thuộc chính tài khoản bot. Category
+   `Comments` dạng *Announcement* chỉ cho chủ repo tạo discussion, nên trong lúc import tạm đổi category sang
+   *Open-ended discussion*, import xong thì đổi lại *Announcement*.
+3. `npm run build:blog` (script phân giải URL cũ trên `_site/_redirects`).
+4. Soát trước: `npm run import:disqus -- --export /duong/dan/export.xml --dry-run`. Báo cáo gồm số thread/bình luận và danh sách
+   `UNMAPPED`; còn unmapped thì thoát mã 3 (dùng `--allow-unmapped` nếu chấp nhận bỏ).
+5. Chạy thật: bỏ `--dry-run` (có `--limit N` để thử vài bình luận). Chạy lại an toàn: bình luận đã nhập mang marker
+   `<!-- disqus-id: … -->` nên bị bỏ qua, báo cáo ghi `to create 0`.
+
+Mã thoát: 0 xong · 1 lỗi API/IO (chạy lại sẽ tiếp tục) · 2 thiếu tham số/env/`_site` · 3 còn thread không ánh xạ được.
+
+## 6. Popular posts (sidebar)
+
+Khối *Popular posts* đọc `src/_data/popular.json`, một snapshot lượt xem 90 ngày lấy từ GA4. Build **không** gọi mạng.
+Bài có `featured: true` luôn đứng đầu; path cũ (alias, rule redirect nội bộ) được gộp về bài hiện tại. Snapshot rỗng ⇒ chỉ còn
+bài ghim, khối ẩn nếu không có gì.
+
+- Làm mới hằng tuần bằng workflow `.github/workflows/popular-posts.yml` (thứ Hai 02:00 UTC, hoặc *Run workflow* thủ công); có
+  thay đổi thì commit `chore(data): refresh popular posts`.
+- Thiết lập một lần: bật *Google Analytics Data API* trong Google Cloud, tạo service account + khoá JSON, thêm email của nó vào
+  GA4 (*Admin → Property access*) với quyền **Viewer**; đặt secret `GA4_SA_KEY` (nội dung JSON) và `GA4_PROPERTY_ID` (số) cho repo.
+- Thử tại máy: `GA4_SA_KEY="$(cat ga-sa.json)" GA4_PROPERTY_ID=123456789 npm run popular -- --dry-run` (in top 20, không ghi
+  file). `ga-sa*.json` đã git-ignore. Thiếu env ⇒ thoát mã 2; lỗi API ⇒ mã 1, giữ snapshot cũ.
+
 ## Tham khảo
 
 ### Lệnh
@@ -167,6 +232,9 @@ Checklist đầy đủ: [`checklists/release.md`](specs/001-hugo-to-eleventy/che
 | `npm run preview:legacy` | Chạy redirect domain cũ tại http://localhost:8789 |
 | `npm test` | Unit test |
 | `npm run verify` | Kiểm `_site/` đã build |
+| `npm run check:projects` | Kiểm link `preview` của project, gợi ý `status` (chỉ đọc, không ghi file) |
+| `npm run popular -- --dry-run` | Thử lấy top trang từ GA4 (cần `GA4_SA_KEY`, `GA4_PROPERTY_ID`) |
+| `npm run import:disqus -- --export <xml> --dry-run` | Soát việc nhập bình luận Disqus vào giscus |
 | `npm run check:live -- --origin <url>` | Kiểm toàn bộ URL cũ trên một site đang chạy |
 | `npm run redirects:netlify` | Sinh `_redirects` cho site Hugo cũ trên Netlify (chuyển `ngoclb.com` sang blog) |
 | `npm run inventory` / `npm run migrate` | Sinh lại danh mục URL / nội dung từ repo Hugo cũ (`../src`, chỉ đọc) — chỉ khi migrate lại |
@@ -178,6 +246,8 @@ Checklist đầy đủ: [`checklists/release.md`](specs/001-hugo-to-eleventy/che
 | `SITE_INDEXING=true` | Cho lập chỉ mục: `robots.txt` có `Sitemap`, bỏ `noindex`. Mặc định **tắt** |
 | `GA4_ID=G-XXXXXXXXXX` | Bật Google Analytics 4 (sai định dạng ⇒ cảnh báo, bỏ qua) |
 | `DRAFTS=true` | Build cả bài nháp |
+| `GA4_SA_KEY`, `GA4_PROPERTY_ID` | Chỉ cho `npm run popular` / workflow popular-posts |
+| `GITHUB_TOKEN_BOT` | Chỉ cho `npm run import:disqus` (không dry-run) |
 
 ### Cấu trúc
 
@@ -189,4 +259,5 @@ Checklist đầy đủ: [`checklists/release.md`](specs/001-hugo-to-eleventy/che
 | `lib/` | Logic có test: URL kiểu Hugo, shortcode, taxonomy, redirect, filter |
 | `legacy/url-inventory.json` | Danh mục URL của blog cũ (đóng băng) — chuẩn cho `verify` |
 | `legacy-domain/` | Pages project redirect `ngoclb.com` → `blog.ngoclb.com` |
-| `specs/001-hugo-to-eleventy/` | Spec, plan, contract, checklist release |
+| `scripts/` | Công cụ dòng lệnh (migrate, verify, `fetch-popular`, `import-disqus`…) |
+| `specs/001-hugo-to-eleventy/`, `specs/002-…/` | Spec, plan, contract, checklist release |

@@ -9,6 +9,12 @@ technologies:
   - PHP
   - Translator API
 slug: qtrans
+summary: "qTrans (Quick Translate) is a single web application for translation, built with AngularJS and using Bing Translator."
+type: "Web app"
+highlights:
+  - "Translates any text to your language"
+  - "Uses Bing Translator for best performance"
+status: offline
 ---
 qTrans (Quick Translate) is a single web application for translation, built with AngularJS
 

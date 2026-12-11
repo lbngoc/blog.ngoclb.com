@@ -1,0 +1,15 @@
+{#- biến: collapsible, widgetClass -#}
+{%- set seriesItems = collections.taxonomies | seriesList %}
+{%- if seriesItems.length %}
+<section aria-labelledby="w-series" data-widget="series" class="{{ widgetClass }}">
+  {%- if collapsible %}<details open x-data x-init="if (!matchMedia('(min-width: 1024px)').matches) $el.open = false">
+    <summary class="flex min-h-11 cursor-pointer items-center lg:pointer-events-none lg:list-none lg:[&::-webkit-details-marker]:hidden"><h2 id="w-series" class="text-sm font-semibold uppercase tracking-wide">Series</h2></summary>
+    {%- else %}<h2 id="w-series" class="mb-2 text-sm font-semibold uppercase tracking-wide">Series</h2>{% endif %}
+  <ul class="space-y-1 text-sm">
+    {%- for s in seriesItems %}
+    <li><a href="{{ s.term.url }}" class="flex items-center justify-between gap-2 rounded px-2 py-2 hover:bg-neutral-100 dark:hover:bg-neutral-800"><span>{{ s.term.name }}</span><span class="text-neutral-600 dark:text-neutral-400">{{ s.count }} parts</span></a></li>
+    {%- endfor %}
+  </ul>
+  {%- if collapsible %}</details>{% endif %}
+</section>
+{%- endif %}

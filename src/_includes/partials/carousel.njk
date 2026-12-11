@@ -1,0 +1,29 @@
+{%- from "partials/icons.njk" import icon -%}
+{#- biến: gallery (mảng {src, url}), title. Scroll-snap thuần CSS,
+    Alpine lo nút, phím, chỉ số, thumbnail và cờ `tall` (R12). -#}
+{%- if gallery.length %}
+<div x-data="carousel" data-start="0" tabindex="0" role="group" aria-roledescription="carousel" aria-label="{{ title }} screenshots" class="flex flex-col lg:h-full" x-on:keydown.left.prevent="prev()" x-on:keydown.right.prevent="next()">
+  <div class="relative h-[45dvh] lg:h-[calc(100dvh-10rem)] in-dialog:lg:h-auto in-dialog:lg:min-h-0 in-dialog:lg:flex-1">
+    <div x-ref="track" class="flex h-full snap-x snap-mandatory overflow-x-auto scroll-smooth [scrollbar-width:none]">
+      {%- for img in gallery %}
+      <figure data-slide data-full="{{ img.url }}" class="m-0 h-full w-full shrink-0 snap-start">
+        <img src="{{ img.src }}" alt="{{ title }} screenshot {{ loop.index }}" x-on:load="measure({{ loop.index0 }}, $el)" class="h-full w-full object-contain"{% if loop.first %} loading="eager"{% else %} loading="lazy"{% endif %}>
+      </figure>
+      {%- endfor %}
+    </div>
+    {%- if gallery.length > 1 %}
+    <button type="button" x-on:click="prev()" x-bind:disabled="index === 0" aria-label="Previous image" class="absolute left-2 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/80 disabled:opacity-30">{{ icon("chevron-left") }}</button>
+    <button type="button" x-on:click="next()" x-bind:disabled="index === total - 1" aria-label="Next image" class="absolute right-2 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/80 disabled:opacity-30">{{ icon("chevron-right") }}</button>
+    {%- endif %}
+    <a x-show="tall" x-cloak x-effect="$el.setAttribute('href', fullUrl)" target="_blank" rel="noopener" class="absolute bottom-2 right-2 rounded-full bg-black/60 px-3 py-1.5 text-sm text-white hover:bg-black/80">Open full image ↗</a>
+  </div>
+  {%- if gallery.length > 1 %}
+  <p aria-live="polite" class="py-2 text-center text-sm tabular-nums text-neutral-600 dark:text-neutral-400"><span x-text="index + 1">1</span>/{{ gallery.length }}</p>
+  <ul class="hidden shrink-0 justify-center gap-2 overflow-x-auto px-2 pb-2 lg:flex" aria-label="Thumbnails">
+    {%- for img in gallery %}
+    <li><button type="button" x-on:click="go({{ loop.index0 }})" x-bind:aria-current="index === {{ loop.index0 }}" aria-label="Show image {{ loop.index }}" class="block h-14 w-20 overflow-hidden rounded border-2 border-transparent opacity-70 hover:opacity-100 aria-[current=true]:border-primary-600 aria-[current=true]:opacity-100"><img src="{{ img.src }}" alt="" loading="lazy" class="h-full w-full object-cover"></button></li>
+    {%- endfor %}
+  </ul>
+  {%- endif %}
+</div>
+{%- endif %}

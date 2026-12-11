@@ -1,0 +1,15 @@
+{%- from "partials/icons.njk" import icon -%}
+{#- biến: variant ("row" | "rail"), title, page. Kênh lấy từ site.share, không hardcode từng kênh. -#}
+{%- set shareUrl = (site.url + page.url) | urlencode %}
+{%- set shareTitle = title | urlencode %}
+<div x-data="copyLink" class="flex flex-wrap items-center gap-2 {% if variant == 'rail' %}text-sm{% else %}text-sm{% endif %}">
+  <span class="{% if variant == 'rail' %}w-full text-sm font-semibold uppercase tracking-wide{% else %}mr-1 font-medium{% endif %}">Share</span>
+  {%- for ch in site.share %}
+  <a rel="noopener" target="_blank" href="{{ ch.url | replace('{url}', shareUrl) | replace('{title}', shareTitle) }}" aria-label="Share on {{ ch.label }}" title="Share on {{ ch.label }}" class="inline-flex h-11 w-11 items-center justify-center rounded-full bg-neutral-100 text-neutral-800 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700">{{ icon(ch.id) }}</a>
+  {%- endfor %}
+  <button type="button" x-on:click="copy" x-bind:aria-label="copied ? 'Copied' : 'Copy link'" x-bind:title="copied ? 'Copied' : 'Copy link'" aria-label="Copy link" title="Copy link" class="inline-flex h-11 w-11 items-center justify-center rounded-full bg-neutral-100 text-neutral-800 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700">
+    <span x-show="!copied">{{ icon("link") }}</span><span x-show="copied" x-cloak>{{ icon("check") }}</span>
+  </button>
+  <button type="button" x-data="shareNative" x-show="canShare" x-cloak x-on:click="share" aria-label="Share…" title="Share…" class="inline-flex h-11 w-11 items-center justify-center rounded-full bg-neutral-100 text-neutral-800 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700">{{ icon("share") }}</button>
+  <span class="sr-only" role="status" aria-live="polite" x-text="copied ? 'Link copied' : ''"></span>
+</div>

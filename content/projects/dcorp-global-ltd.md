@@ -8,5 +8,8 @@ technologies:
   - PHP
   - Bootstrap
 slug: dcorp-global-ltd.
+summary: "An informative website introducing DCorp Global Ltd."
+type: "Company website"
+status: offline
 ---
 An informative website to introduce **DCorp Global Ltd.**

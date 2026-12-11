@@ -13,6 +13,13 @@ technologies:
   - Docker
   - Webpack
 slug: honsen-group
+summary: "A website for Honsen Group presenting their company and services, built on the latest WordPress with BeTheme as the parent theme, the Bulma CSS framework and Webpack."
+type: "WordPress site"
+highlights:
+  - "Built on the latest WordPress"
+  - "BeTheme as parent theme"
+  - "Bulma CSS framework and Webpack"
+status: offline
 ---
 This website is built for Honsen Group to introduce all information about their company and services.
 

@@ -16,7 +16,7 @@
   {% include "partials/header.njk" %}
   {% block main %}{{ content | safe }}{% endblock %}
   {% include "partials/footer.njk" %}
-  <div x-data="backToTop" x-show="show" x-cloak class="fixed bottom-4 right-4 z-40">
+  <div x-data="backToTop" x-show="show" x-cloak class="fixed bottom-4 right-4 z-40{% if hasRail %} lg:hidden{% endif %}">
     <button type="button" x-on:click="go" class="h-11 w-11 rounded-full bg-primary-600 text-white shadow-lg hover:bg-primary-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600" aria-label="Back to top">
       <svg class="mx-auto h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>
     </button>

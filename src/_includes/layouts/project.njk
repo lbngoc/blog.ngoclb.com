@@ -1,27 +1,8 @@
 {% extends "layouts/base.njk" %}
 {% set gallery = { data: { images: images, title: title, page: page } } | images %}
 {% block main %}
-<main id="main" class="mx-auto max-w-4xl px-4 py-8">
+<main id="main" class="mx-auto max-w-6xl px-4 py-8">
   <p class="text-sm"><a href="/portfolio/" class="underline">← Back to portfolio</a></p>
-  <article class="mt-2">
-    <h1 class="text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{{ title }}</h1>
-    <p class="mt-2 text-sm text-neutral-600 dark:text-neutral-400"><time datetime="{{ page.date | isoDate }}">{{ page.date | isoDate | truncate(4, true, "") }}</time></p>
-    {%- if technologies %}
-    <ul class="mt-4 flex flex-wrap gap-2 text-sm" aria-label="Technologies">
-      {%- for t in technologies %}<li><a href="/technologies/{{ t | urlize }}/" class="rounded-full bg-primary-50 px-3 py-1 text-primary-700 hover:bg-primary-100 dark:bg-primary-900/40 dark:text-primary-100">{{ t }}</a></li>{% endfor %}
-    </ul>
-    {%- endif %}
-    {%- if preview %}
-    <p class="mt-4"><a href="{{ preview }}" rel="noopener" class="inline-block rounded-md bg-primary-600 px-4 py-2 font-medium text-white hover:bg-primary-700">Live preview<span class="sr-only"> (opens an external site)</span></a></p>
-    {%- endif %}
-    {%- if gallery.length %}
-    <div class="mt-6 grid gap-4 {% if gallery.length > 1 %}sm:grid-cols-2{% endif %}">
-      {%- for img in gallery %}
-      <img src="{{ img.src }}" alt="{{ title }} screenshot {{ loop.index }}" class="h-auto w-full rounded-lg border border-neutral-200 dark:border-neutral-800"{% if loop.first %} loading="eager" fetchpriority="high"{% endif %}>
-      {%- endfor %}
-    </div>
-    {%- endif %}
-    <div class="prose prose-lg mt-8 max-w-none dark:prose-invert">{{ content | safe }}</div>
-  </article>
+  <div class="mt-2">{% include "partials/project-detail.njk" %}</div>
 </main>
 {% endblock %}

@@ -1,0 +1,9 @@
+{%- from "partials/icons.njk" import icon -%}
+<div role="group" aria-label="Layout" x-data="viewToggle" x-cloak class="inline-flex shrink-0 gap-1">
+  <button type="button" x-on:click="toggle('grid')" x-bind:aria-pressed="mode === 'grid'" aria-label="Grid view" title="Grid view"
+    x-bind:class="mode === 'grid' ? 'bg-primary-600 text-white' : 'bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700'"
+    class="inline-flex h-10 w-10 items-center justify-center rounded-md">{{ icon("grid") }}</button>
+  <button type="button" x-on:click="toggle('list')" x-bind:aria-pressed="mode === 'list'" aria-label="List view" title="List view"
+    x-bind:class="mode === 'list' ? 'bg-primary-600 text-white' : 'bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700'"
+    class="inline-flex h-10 w-10 items-center justify-center rounded-md">{{ icon("list") }}</button>
+</div>
