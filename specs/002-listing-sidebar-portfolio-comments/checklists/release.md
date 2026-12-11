@@ -2,13 +2,27 @@
 
 ## Baseline (main @ 9618b3d)
 
-> Chưa đo: cần chạy Lighthouse mobile bằng tay (DevTools, throttling mặc định) trên bản build của `main` trước khi merge.
+Đo 2026-12-11, **local** (không đo lại được bản live cũ): build `9618b3d`, `main` @ `e79a321` và nhánh
+`perf/codepen-facade`, mỗi bản `wrangler pages dev`, Lighthouse 12 CLI mobile, Chrome headless, median 3 lần.
+TTFB local ≈ 0 nên số cao hơn live; dùng để so tương đối giữa các bản.
 
-| Trang | Performance | Accessibility | LCP | CLS | TBT |
-|-------|-------------|---------------|-----|-----|-----|
-| `/` | | | | | |
-| Bài dài (`/2017/12/css-timeline-examples-from-codepen/`) | | | | | |
-| `/portfolio/` | | | | | |
+| Trang | Bản | Performance | Accessibility | LCP | CLS | TBT | Request / KB |
+|-------|-----|-------------|---------------|-----|-----|-----|--------------|
+| `/` | baseline | 100 | 100 | 1.50 s | 0 | 0 ms | 10 / 139 |
+| `/` | main | 100 | 100 | 1.44 s | 0.008 | 2 ms | 10 / 155 |
+| `/` | facade | 100 | 100 | 1.45 s | 0.008 | 0 ms | 10 / 156 |
+| Bài dài (`/2017/12/css-timeline-examples-from-codepen/`) | baseline | 100 | 100 | 1.31 s | 0 | 86 ms | 14 / 50 |
+| Bài dài | main | 100 | 100 | 1.31 s | 0 | 6 ms | 23 / 181 |
+| Bài dài | facade | 100 | 100 | 1.27 s | 0 | 0 ms | 6 / 59 |
+| `/2022/06/404-page-templates-with-svg-animations/` (36 pen) | baseline | 98 | 100 | 1.54 s | 0 | 73 ms | 8 / 65 |
+| (36 pen) | main | 100 | 100 | 1.51 s | 0 | 0 ms | 15 / 168 |
+| (36 pen) | facade | 100 | 100 | 1.50 s | 0 | 0 ms | 8 / 79 |
+| `/portfolio/` | baseline | 100 | 100 | 1.49 s | 0.002 | 0 ms | 10 / 170 |
+| `/portfolio/` | main | 100 | 100 | 1.48 s | 0.002 | 10 ms | 11 / 202 |
+| `/portfolio/` | facade | 100 | 100 | 1.49 s | 0.002 | 7 ms | 11 / 202 |
+
+Không trang nào thấp hơn baseline. Facade CodePen cắt request/byte của bài có pen về gần baseline (iframe CodePen chỉ
+nạp khi bấm "Run Pen").
 
 ## Sau thay đổi
 
@@ -56,10 +70,22 @@ gắn `?v=<hash nội dung>` vào mọi tham chiếu `/assets/` (`lib/fingerprin
 
 ## Kiểm tay còn lại
 
-- [ ] Baseline Lighthouse (mục trên) — đo trên bản build của `main`
-- [ ] Lighthouse sau thay đổi: Performance ≥ 90, không thấp hơn baseline, LCP < 2.5s, CLS < 0.1 (T056) — `/` và `/portfolio/` đạt; bài dài dao động (xem trên)
-- [ ] axe DevTools: `/`, một bài, `/portfolio/` (dialog mở) — 0 lỗi critical; điều hướng bàn phím toggle, rail, share, dialog, carousel (T055)
-- [ ] Quickstart §2 (16 kịch bản) ở 375px và 1440px, sáng và tối (T057)
+Chạy 2026-12-11 trên live (`e79a321`) bằng script Chrome headless (puppeteer + axe-core 4), ảnh chụp 375/1366/1440, sáng
+và tối, xem bằng mắt.
+
+- [x] Baseline Lighthouse (mục trên) — đo local trên build `9618b3d` (T003)
+- [x] Lighthouse sau thay đổi: Performance ≥ 90, không thấp hơn baseline, LCP < 2.5s, CLS < 0.1 (T056) — local đạt
+  cả 4 trang; live: `/` 98, `/portfolio/` 97; bài dài dao động trước facade (đo lại live sau khi deploy facade)
+- [x] axe: `/` (1440, 375), bài (1440, 375), `/portfolio/` (dialog mở) — **0 critical** (T055). 1 serious:
+  `scrollable-region-focusable` ở track carousel ⇒ sửa (`tabindex="0"` trên track). Bàn phím: toggle, TOC, share, dialog
+  (←/→, Esc, focus về card) chạy
+- [x] Quickstart §2 (T057): #1–#15 đạt (#16 chủ site đã bình luận thử). Lỗi tìm được: #3 storage bị chặn ⇒ `themeToggle`
+  ném `SecurityError` (toggle list/grid vẫn chạy) ⇒ sửa (bọc `try`). Ghi chú: #11 sau Esc cuộn lệch ~40 px do focus về
+  card (chấp nhận); #9 "Share…" chỉ hiện khi trình duyệt có `navigator.share`
+- [x] Quickstart §2b (T077): #17–#23, #25–#29 đạt (#24 không còn áp dụng: bản nháp đã duyệt). Nhận xét UX (không chặn):
+  `/portfolio/` mobile — 27 chip công nghệ chiếm gần hết màn hình đầu; `itviecs-blog` summary trùng câu mở đầu nội dung
+- [ ] CodePen: đa số embed bị `ERR_BLOCKED_BY_RESPONSE` **trong Chrome headless** (CodePen chặn trình duyệt tự động),
+  nên chưa xác định được pen nào thật sự đã xoá — mở bài bằng trình duyệt thường, bấm "Run Pen" để kiểm
 
 ## Phase 9 (T063–T077) — kết quả kiểm tự động, 2026-12-10
 
@@ -67,6 +93,6 @@ gắn `?v=<hash nội dung>` vào mọi tham chiếu `/assets/` (`lib/fingerprin
 - [x] `_site/index.html` và `_site/page/2/index.html` có đúng 1 `<h1`
 - [x] `_site/portfolio/index.html` có 7 `section[data-year]` theo thứ tự 2020 → 2014, có dòng "More recent work", không còn "Live preview"
 - [x] Link "Live site" trên `/portfolio/`: 6 (pizza-bia, hb-electronics, và 4 project chưa đặt `status`); `bidcarros` (offline) không có link
-- [ ] Quickstart §2b (#17–#29) ở 375×667, 1366×768, 1440×900, sáng và tối — **chưa chạy** (cần trình duyệt)
+- [x] Quickstart §2b (#17–#29) ở 375×667, 1366×768, 1440×900, sáng và tối — chạy 2026-12-11, xem "Kiểm tay còn lại"
 - [x] Soát diff `content/projects/` (bản nháp `# draft`): `status` do `npm run check:projects` gợi ý. 4 project để trống `status` vì kết quả không chắc chắn (`itviecs-blog` 403, `press2blogger` 403, `qtrans` chuyển sang chromewebstore.google.com, `wp-pleasewait` timeout); `honsen-group` lỗi chứng chỉ TLS nên đặt `offline`
 - Lưu ý: `hb-electronics.md` có sẵn `type: project` (di sản Hugo, không nơi nào dùng) đã được thay bằng `type: "E-commerce website"`
