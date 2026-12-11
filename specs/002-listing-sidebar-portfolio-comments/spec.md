@@ -433,11 +433,10 @@ Task còn mở trong `tasks.md` và mục chưa tick ở `checklists/release.md`
 
 | Task | Việc | Khi |
 |------|------|-----|
-| — | Đo lại Lighthouse bài dài trên live sau khi deploy facade CodePen (trước đó Perf 79–100) | sau deploy |
 | — | Mở 2 bài CodePen bằng trình duyệt thường, bấm "Run Pen" từng pen, gỡ pen đã xoá (headless bị CodePen chặn nên chưa kiểm được) | khi rảnh |
-| — | UX: `/portfolio/` mobile — 27 chip công nghệ chiếm màn hình đầu (cân nhắc thu gọn); `itviecs-blog` summary trùng nội dung | khi rảnh |
+| — | UX `/portfolio/` (bộ lọc 27 chip trên mobile, summary `itviecs-blog` trùng nội dung) | spec 005 |
 | — | Workflow `popular-posts` chạy đều hằng tuần; `popular.json` có dữ liệu thật | sau 1–2 tuần |
 
 ### Tiếp theo
 
-Chưa có spec tiếp nối.
+- Spec 005 `portfolio-filter-ux`: UX bộ lọc công nghệ và summary project trên `/portfolio/`.

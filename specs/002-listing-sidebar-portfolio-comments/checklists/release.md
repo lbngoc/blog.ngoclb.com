@@ -41,6 +41,16 @@ PR #7), 2026-12-11. Best Practices 100, SEO 100 cả 3 trang.
 - Live check chức năng (Chrome headless): 0 lỗi JS trên `/`, bài dài, `/portfolio/`; toggle list/grid nhớ lựa chọn;
   dialog project mở và đổi URL; giscus nạp iframe. Chủ site đã tạo thử bình luận giscus trên live: OK.
 
+### Sau facade CodePen (PR #10), live @ `63910dc`, 5 lần mỗi bài
+
+| Trang | Performance | LCP | CLS | TBT |
+|-------|-------------|-----|-----|-----|
+| Bài dài (26 pen) | 96–100 | 1.3–2.1 s | 0 | 50–150 ms |
+| `/2022/06/404-page-templates-with-svg-animations/` (36 pen) | 94–100 | 1.4–1.9 s | 0 | 20–230 ms |
+
+Accessibility/Best Practices 100 cả 10 lần. Trước facade bài dài dao động Perf 79–100, LCP tới 3.9 s; phần chênh còn lại
+theo TTFB Cloudflare (150–780 ms).
+
 ### Sự cố cache asset (đã sửa, PR #7)
 
 `/assets/*` cache `immutable` 1 năm nhưng tên file cố định ⇒ sau deploy PR #4, Cloudflare vẫn trả `main.js` của spec
@@ -75,7 +85,7 @@ và tối, xem bằng mắt.
 
 - [x] Baseline Lighthouse (mục trên) — đo local trên build `9618b3d` (T003)
 - [x] Lighthouse sau thay đổi: Performance ≥ 90, không thấp hơn baseline, LCP < 2.5s, CLS < 0.1 (T056) — local đạt
-  cả 4 trang; live: `/` 98, `/portfolio/` 97; bài dài dao động trước facade (đo lại live sau khi deploy facade)
+  cả 4 trang; live: `/` 98, `/portfolio/` 97, bài dài 96–100 sau facade (xem "Sau facade CodePen")
 - [x] axe: `/` (1440, 375), bài (1440, 375), `/portfolio/` (dialog mở) — **0 critical** (T055). 1 serious:
   `scrollable-region-focusable` ở track carousel ⇒ sửa (`tabindex="0"` trên track). Bàn phím: toggle, TOC, share, dialog
   (←/→, Esc, focus về card) chạy
