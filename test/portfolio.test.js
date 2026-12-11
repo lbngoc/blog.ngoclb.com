@@ -1,7 +1,7 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { groupByYear } from "../lib/collections/portfolio.js";
+import { groupByYear, techFilterTerms } from "../lib/collections/portfolio.js";
 import { validateData } from "../lib/validate-front-matter.js";
 
 const proj = (slug, date) => ({ url: `/project/${slug}/`, date: new Date(date), data: { title: slug } });
@@ -24,6 +24,45 @@ describe("groupByYear", () => {
   });
 });
 
+describe("techFilterTerms", () => {
+  const term = (name, slug, urls) => ({ name, slug, url: `/technologies/${slug}/`, items: urls.map((url) => ({ url })) });
+  const P = (n) => Array.from({ length: n }, (_, i) => `/project/p${i}/`);
+  const terms = [
+    term("Blogger", "blogger", P(2)),
+    term("angular", "angular", P(2)),
+    term("PHP", "php", P(5)),
+    term("OnlyPosts", "onlyposts", ["/2016/01/x/", "/2016/02/y/"]),
+    term("Mixed", "mixed", ["/2016/01/x/", "/project/a/"]),
+  ];
+  const out = techFilterTerms(terms);
+
+  test("count = số project; term count 0 bị loại", () => {
+    assert.ok(!out.some((t) => t.slug === "onlyposts"));
+    assert.equal(out.find((t) => t.slug === "mixed").count, 1);
+    assert.equal(out.find((t) => t.slug === "php").count, 5);
+  });
+  test("sắp count giảm dần, bằng nhau theo tên A–Z không phân biệt hoa/thường", () => {
+    assert.deepEqual(out.map((t) => t.slug), ["php", "angular", "blogger", "mixed"]);
+  });
+  test("rank = index 0-based; trả đủ name/slug/url", () => {
+    assert.deepEqual(out.map((t) => t.rank), [0, 1, 2, 3]);
+    assert.deepEqual(Object.keys(out[0]).sort(), ["count", "name", "rank", "slug", "url"]);
+  });
+  test("đầu vào rỗng ⇒ mảng rỗng", () => assert.deepEqual(techFilterTerms([]), []));
+});
+
+describe("groupByYear().techs", () => {
+  const p = (date, technologies) => ({ url: "/project/x/", date: new Date(date), data: { technologies } });
+  const g = groupByYear([p("2016-01-01", ["PHP", "Word Press"]), p("2016-02-01", ["php", "MySQL"]), p("2018-01-01", undefined), p("2019-01-01", [])]);
+  test("slug không trùng, cách bằng khoảng trắng", () => {
+    assert.deepEqual(g.find((x) => x.year === 2016).techs.split(" ").sort(), ["mysql", "php", "word-press"]);
+  });
+  test("năm không có công nghệ ⇒ chuỗi rỗng", () => {
+    assert.equal(g.find((x) => x.year === 2018).techs, "");
+    assert.equal(g.find((x) => x.year === 2019).techs, "");
+  });
+});
+
 describe("validateData (project, trường mới)", () => {
   const base = { title: "X", date: "2016-06-13T15:50:22+07:00" };
   const check = (extra) => () => validateData({ ...base, ...extra }, "x.md", "project");
@@ -43,4 +82,30 @@ test("carousel: vùng cuộn (track) focus được bằng bàn phím (axe scrol
   const tpl = readFileSync("src/_includes/partials/carousel.njk", "utf8");
   assert.match(tpl, /<div x-ref="track" tabindex="0" aria-label="[^"]+"/);
   assert.doesNotMatch(tpl, /x-data="carousel"[^>]*tabindex/);
+});
+
+test("project-feed-card: n > 4 ảnh có link 'View N screenshots'", () => {
+  const tpl = readFileSync("src/_includes/partials/project-feed-card.njk", "utf8");
+  assert.match(tpl, /\{%-?\s*if n > 4\s*%\}\s*<a href="\{\{ project\.url \}\}" data-project-open data-index="0" aria-label="View \{\{ n \}\} screenshots of \{\{ project\.data\.title \}\}"/);
+  assert.match(tpl, /View \{\{ n \}\} screenshots\s*<\/a>/);
+});
+
+describe("portfolio.njk — markup bộ lọc (US1)", () => {
+  const tpl = readFileSync("src/pages/portfolio.njk", "utf8");
+  test("aside chứa nav Years rồi nav Filter by technology", () => {
+    const aside = /<aside[\s\S]*?<\/aside>/.exec(tpl)?.[0] ?? "";
+    assert.ok(aside, "thiếu <aside");
+    const y = aside.indexOf('aria-label="Years"');
+    const f = aside.indexOf('aria-label="Filter by technology"');
+    assert.ok(y >= 0 && f > y);
+  });
+  test("chip dùng techFilterTerms, không còn nút All", () => {
+    assert.match(tpl, /\|\s*techFilterTerms/);
+    assert.doesNotMatch(tpl, /active = 'all'/);
+  });
+  test("link '+N more' → /technologies/ với aria-expanded + aria-controls", () => {
+    assert.match(tpl, /<a href="\/technologies\/"[^>]*aria-controls="tech-list"[^>]*aria-expanded="false"|<a href="\/technologies\/"[^>]*aria-expanded="false"[^>]*aria-controls="tech-list"/);
+    assert.match(tpl, /id="tech-list"/);
+  });
+  test("'+N more' nhận cả phím Space (là thẻ <a>)", () => assert.match(tpl, /x-on:keydown\.space="toggleMore\(\$event\)"/));
 });

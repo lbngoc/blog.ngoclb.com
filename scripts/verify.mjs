@@ -3,6 +3,7 @@
 import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
 import { join, posix } from "node:path";
 import { ASSET_REF, assetHasher } from "../lib/fingerprint.js";
+import { findSummaryOverlaps, formatSummaryWarnings } from "../lib/summary-overlap.js";
 
 const SITE = "_site";
 const errors = {};
@@ -268,6 +269,9 @@ if (warnings.length) {
   console.warn(`\ncảnh báo: ${warnings.length} <img> thiếu alt`);
   for (const w of warnings.slice(0, 10)) console.warn("  - " + w);
 }
+// Cảnh báo summary trùng đoạn đầu (spec 005, FR-015): chỉ in, không đụng `errors` ⇒ không đổi exit code.
+const summaryWarn = formatSummaryWarnings(findSummaryOverlaps());
+if (summaryWarn) console.warn("\n" + summaryWarn);
 let bad = 0;
 for (const [group, list] of Object.entries(errors)) {
   bad += list.length;

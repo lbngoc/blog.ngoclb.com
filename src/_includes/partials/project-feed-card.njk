@@ -23,11 +23,14 @@
   {%- if n %}
   <div class="grid gap-0.5 bg-neutral-100 dark:bg-neutral-800 {% if n == 1 %}aspect-video{% elif n == 2 %}aspect-[2/1] grid-cols-2{% else %}aspect-video grid-cols-2 grid-rows-2{% endif %}">
     {%- for img in gal | head(4) %}
-    <a href="{{ project.url }}" data-project-open data-index="{{ loop.index0 }}" aria-label="{{ project.data.title }}, image {{ loop.index }}" class="relative block overflow-hidden{% if n == 3 and loop.first %} row-span-2{% endif %}">
+    <a href="{{ project.url }}" data-project-open data-index="{{ loop.index0 }}" aria-label="{{ project.data.title }}, image {{ loop.index }}{% if n > 4 and loop.last %}, +{{ n - 4 }} more{% endif %}" class="relative block overflow-hidden{% if n == 3 and loop.first %} row-span-2{% endif %}">
       <img src="{{ img.src }}" alt="" class="h-full w-full object-cover object-top"{% if eager and loop.first %} loading="eager" fetchpriority="high"{% endif %}>
       {%- if n > 4 and loop.last %}<span class="absolute inset-0 flex items-center justify-center bg-black/50 text-2xl font-semibold text-white" aria-hidden="true">+{{ n - 4 }}</span>{% endif %}
     </a>
     {%- endfor %}
   </div>
+  {%- endif %}
+  {%- if n > 4 %}
+  <a href="{{ project.url }}" data-project-open data-index="0" aria-label="View {{ n }} screenshots of {{ project.data.title }}" class="flex min-h-11 items-center justify-center gap-2 border-t border-neutral-200 text-sm font-medium text-primary-700 hover:bg-neutral-50 dark:border-neutral-800 dark:text-primary-400 dark:hover:bg-neutral-800">View {{ n }} screenshots</a>
   {%- endif %}
 </article>

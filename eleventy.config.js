@@ -1,6 +1,6 @@
 import { postsCollection } from "./lib/collections/posts.js";
 import { projectsCollection } from "./lib/collections/projects.js";
-import { groupByYear } from "./lib/collections/portfolio.js";
+import { groupByYear, techFilterTerms } from "./lib/collections/portfolio.js";
 import { readableDate, isoDate } from "./lib/filters/date.js";
 import { buildTaxonomies } from "./lib/collections/taxonomies.js";
 import { parseLegacy } from "./src/_data/legacyRedirects.js";
@@ -54,6 +54,7 @@ export default function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy({ "content/images": "/images" });
 
   eleventyConfig.addFilter("groupByYear", groupByYear);
+  eleventyConfig.addFilter("techFilterTerms", techFilterTerms);
   eleventyConfig.addCollection("posts", postsCollection);
   eleventyConfig.addCollection("projects", projectsCollection);
 
