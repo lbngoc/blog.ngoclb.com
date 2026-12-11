@@ -27,7 +27,7 @@
     "preview:blog": "wrangler pages dev _site/blog --port 8788",
     "preview:work": "wrangler pages dev _site/work --port 8790",
     "preview:about": "wrangler pages dev _site/about --port 8791",
-    "test": "node --test \"test/**/*.test.js\"",
+    "test": "SITE=blog node --test \"test/**/*.test.js\"",
     "migrate": "node scripts/migrate-hugo.mjs --src ../src",
     "inventory": "node scripts/build-inventory.mjs --src ../src",
     "check:live": "node scripts/check-live.mjs",

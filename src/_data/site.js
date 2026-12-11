@@ -1,3 +1,6 @@
+import SITES, { currentSite } from "./sites.js";
+
+const current = currentSite();
 const ga = process.env.GA4_ID;
 let ga4Id = null;
 if (ga) {
@@ -6,9 +9,13 @@ if (ga) {
 }
 
 export default {
-  url: "https://blog.ngoclb.com",
+  key: current.key,
+  name: current.name,
+  url: current.origin,
+  feed: current.feed,
+  sites: SITES,
   title: "ngoclb",
-  description: "Fullstack Developer and Freelancer",
+  description: current.description,
   author: "ngoclb",
   lang: "en",
   dateFormat: "January 2, 2006",
@@ -51,6 +58,6 @@ export default {
   postsPerPage: 12,
   get commentsEnabled() {
     const c = this.comments;
-    return !!(c.provider && c.repoId && c.categoryId);
+    return !!(current.comments && c.provider && c.repoId && c.categoryId);
   },
 };

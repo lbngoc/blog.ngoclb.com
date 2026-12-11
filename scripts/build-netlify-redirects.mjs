@@ -18,7 +18,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const BLOG = "https://blog.ngoclb.com";
 const outArg = process.argv.indexOf("--out");
 const out = join(root, outArg > -1 ? process.argv[outArg + 1] : "legacy-domain/netlify/_redirects");
-const siteRedirects = join(root, "_site/_redirects");
+const siteRedirects = join(root, "_site/blog/_redirects");
 if (!existsSync(siteRedirects)) {
   console.error("Thiếu _site/_redirects — chạy `npm run build:blog` trước.");
   process.exit(1);

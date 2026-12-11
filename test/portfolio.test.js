@@ -91,7 +91,7 @@ test("project-feed-card: n > 4 ảnh có link 'View N screenshots'", () => {
 });
 
 describe("portfolio.njk — markup bộ lọc (US1)", () => {
-  const tpl = readFileSync("src/pages/portfolio.njk", "utf8");
+  const tpl = readFileSync("src/sites/work/index.njk", "utf8");
   test("aside chứa nav Years rồi nav Filter by technology", () => {
     const aside = /<aside[\s\S]*?<\/aside>/.exec(tpl)?.[0] ?? "";
     assert.ok(aside, "thiếu <aside");

@@ -9,9 +9,11 @@
         { key: "rss", label: "RSS feed", href: site.social.rss, path: "M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16M5 19a1 1 0 1 0 0 .01" }
       ] %}
       {%- for i in icons %}
+      {%- if i.key != "rss" or site.feed %}
       <li><a href="{{ i.href }}" class="inline-flex h-10 w-10 items-center justify-center rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-800"{% if i.key != "email" and i.key != "rss" %} rel="me noopener"{% endif %}>
         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ i.path }}"/></svg>
         <span class="sr-only">{{ i.label }}</span></a></li>
+      {%- endif %}
       {%- endfor %}
     </ul>
     <p>{{ site.copyright | safe }}</p>

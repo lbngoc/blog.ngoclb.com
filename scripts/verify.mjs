@@ -4,13 +4,25 @@ import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
 import { join, posix } from "node:path";
 import { ASSET_REF, assetHasher } from "../lib/fingerprint.js";
 import { findSummaryOverlaps, formatSummaryWarnings } from "../lib/summary-overlap.js";
+import { resolveSite } from "../src/_data/sites.js";
 
-const SITE = "_site";
+// Dùng: node scripts/verify.mjs --site blog|work|about  (đọc _site/<site>, origin lấy từ registry)
+const siteArg = process.argv.indexOf("--site");
+let site;
+try {
+  site = resolveSite(siteArg > 0 ? process.argv[siteArg + 1] : undefined);
+} catch (e) {
+  console.error(`verify: cần --site <s>. ${e.message}`);
+  process.exit(1);
+}
+const SITE = site.outDir;
+const SITE_URL = site.origin;
+const IS_BLOG = site.key === "blog";
 const errors = {};
 const fail = (group, msg) => (errors[group] ??= []).push(msg);
 
 if (!existsSync(SITE)) {
-  console.error("verify: thiếu thư mục _site — chạy `npm run build:blog` trước");
+  console.error(`verify: thiếu thư mục ${SITE} — chạy "npm run build:${site.key}" trước`);
   process.exit(1);
 }
 
@@ -52,7 +64,7 @@ function fileExists(path) {
 const resolves = (path) => fileExists(path) || !!matchRule(path.split(/[?#]/)[0]);
 
 // --- 1. inventory
-const inventory = JSON.parse(readFileSync("legacy/url-inventory.json", "utf8"));
+const inventory = IS_BLOG ? JSON.parse(readFileSync("legacy/url-inventory.json", "utf8")) : [];
 let invChecked = 0;
 for (const item of inventory) {
   invChecked++;
@@ -109,7 +121,6 @@ for (const file of htmlFiles) {
 }
 
 // --- 4. SEO
-const SITE_URL = "https://blog.ngoclb.com";
 let seoPages = 0;
 for (const file of htmlFiles) {
   const rel = "/" + file.slice(SITE.length + 1).replace(/\\/g, "/");
@@ -144,6 +155,17 @@ for (const file of htmlFiles) {
       else if (!fileExists(path)) fail("seo", `sitemap: ${path} không tồn tại`);
       else if (matchRule(path)) fail("seo", `sitemap: ${path} là URL redirect`);
     }
+  }
+}
+
+// --- 4b. feed: index.xml chỉ có ở site `feed: true`
+{
+  const has = existsSync(join(SITE, "index.xml"));
+  if (site.feed && !has) fail("feed", "thiếu index.xml");
+  if (!site.feed && has) fail("feed", "index.xml không được có ở site này");
+  for (const file of htmlFiles) {
+    const rss = /type="application\/rss\+xml"/i.test(readFileSync(file, "utf8"));
+    if (rss !== site.feed && !file.endsWith("404.html")) fail("feed", `${file.slice(SITE.length)}: link RSS ${rss ? "không được có" : "thiếu"}`);
   }
 }
 
@@ -204,10 +226,12 @@ function checkArticle(html, pageUrl) {
       if (/\/content\//.test(src)) fail("content", `${pageUrl}: <img> trỏ file nguồn ${src}`);
     }
   }
-  const wantPosts = inventory.filter((i) => i.kind === "post").length;
-  const wantProjects = inventory.filter((i) => i.kind === "project").length;
-  if (posts !== wantPosts) fail("content", `số bài công khai ${posts} ≠ inventory ${wantPosts}`);
-  if (projects !== wantProjects) fail("content", `số project ${projects} ≠ inventory ${wantProjects}`);
+  if (IS_BLOG) {
+    const wantPosts = inventory.filter((i) => i.kind === "post").length;
+    const wantProjects = inventory.filter((i) => i.kind === "project").length;
+    if (posts !== wantPosts) fail("content", `số bài công khai ${posts} ≠ inventory ${wantPosts}`);
+    if (projects !== wantProjects) fail("content", `số project ${projects} ≠ inventory ${wantProjects}`);
+  }
 
   const all = walk(SITE);
   const MiB = 1024 * 1024;
@@ -263,14 +287,14 @@ function checkArticle(html, pageUrl) {
 const mark = (g) => (errors[g]?.length ? `✗ ${errors[g].length}` : "✓");
 const missing = errors.inventory?.length ?? 0;
 console.log(
-  `inventory ${mark("inventory")} (${invChecked} mục, ${missing} lỗi) · links ${mark("links")} (${linkCount} link, ${htmlFiles.length} trang) · redirects ${mark("redirects")} (${rules.length} rule) · seo ${mark("seo")} (${seoPages} trang) · content ${mark("content")} · budget ${mark("budget")} · cache ${mark("cache")} · ui ${["disqus", "post-page", "empty-widget", "class-token"].some((g) => errors[g]?.length) ? "✗" : "✓"}`,
+  `[${site.key}] inventory ${mark("inventory")} (${invChecked} mục, ${missing} lỗi) · links ${mark("links")} (${linkCount} link, ${htmlFiles.length} trang) · redirects ${mark("redirects")} (${rules.length} rule) · seo ${mark("seo")} (${seoPages} trang) · content ${mark("content")} · budget ${mark("budget")} · feed ${mark("feed")} · cache ${mark("cache")} · ui ${["disqus", "post-page", "empty-widget", "class-token"].some((g) => errors[g]?.length) ? "✗" : "✓"}`,
 );
 if (warnings.length) {
   console.warn(`\ncảnh báo: ${warnings.length} <img> thiếu alt`);
   for (const w of warnings.slice(0, 10)) console.warn("  - " + w);
 }
 // Cảnh báo summary trùng đoạn đầu (spec 005, FR-015): chỉ in, không đụng `errors` ⇒ không đổi exit code.
-const summaryWarn = formatSummaryWarnings(findSummaryOverlaps());
+const summaryWarn = site.key === "work" ? formatSummaryWarnings(findSummaryOverlaps()) : "";
 if (summaryWarn) console.warn("\n" + summaryWarn);
 let bad = 0;
 for (const [group, list] of Object.entries(errors)) {

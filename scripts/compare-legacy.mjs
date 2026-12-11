@@ -28,7 +28,7 @@ const measure = (html) => {
 const rows = [];
 for (const item of inv) {
   const oldFile = `${src}/public${item.path}index.html`;
-  const newFile = `_site${item.path}index.html`;
+  const newFile = `_site/blog${item.path}index.html`;
   if (!existsSync(oldFile)) {
     rows.push({ path: item.path, status: "chỉ có ở bản mới (sitemap cũ chưa có)", diffs: [] });
     continue;

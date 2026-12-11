@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
-const redirects = join(root, "_site/_redirects");
+const redirects = join(root, "_site/blog/_redirects");
 
 if (!existsSync(redirects)) {
   execSync("npm ci --prefix ..", { cwd: here, stdio: "inherit" });
