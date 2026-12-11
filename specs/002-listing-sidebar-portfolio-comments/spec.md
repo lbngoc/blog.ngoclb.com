@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-09
 
-**Status**: Clarified
+**Status**: Implemented (đóng 2026-12-11, xem "Đóng spec" cuối file)
 
 **Input**: User description: "Cải tiến giao diện blog 11ty (sau spec 001 đã merge). 4 phần: (1) Listing bài viết: hỗ trợ 2
 chế độ xem list / grid, có icon toggle để chuyển (nhớ lựa chọn của người đọc, ví dụ localStorage, Alpine.js); đề xuất số
@@ -411,3 +411,39 @@ chuyển sáng/tối; đăng một bình luận thử, thấy nó hiển thị; 
   tin xác thực chỉ đặt ở biến môi trường lúc chạy import.
 - Bình luận nhập chỉ mang tên hiển thị gốc (không email, không link hồ sơ Disqus) để tránh lộ dữ liệu cá nhân.
 - Không thêm tìm kiếm, newsletter hay lọc nâng cao ở spec này.
+
+## Đóng spec (2026-12-11)
+
+### Đã giao (merge vào main)
+
+- **PR #4** `feat/002-listing-sidebar-portfolio-comments` — listing list/grid (nhớ lựa chọn, không nháy, 12 bài/trang);
+  layout sidebar dùng chung (listing: categories, series, popular, tags; bài: rail TOC/series/share/back to top, related
+  posts + share cuối bài); popular posts từ snapshot GA4 (workflow hằng tuần); portfolio dạng feed + `<dialog>` (URL
+  `pushState`, carousel); giscus thay Disqus (lazy, đồng bộ theme, preview chỉ hiện link GitHub) + `import-disqus.mjs`;
+  `verify` thêm kiểm Disqus, related/share, widget rỗng. Góp ý giao diện R11–R15 (Phase 9): bỏ intro trang chủ, portfolio
+  timeline theo năm, link "Live site" kín đáo, chi tiết project 1 màn hình, trường project mới + `check:projects`.
+  Converge Phase 8/10/11 (phím ←/→ trong dialog, chip công nghệ là link, origin preview, thứ bậc heading…).
+- **Vận hành**: category Discussions `Comments` + app giscus + `categoryId` trong `site.js`; `giscus.json` đã commit; bản
+  nháp `content/projects/` đã duyệt (không còn `# draft`); secrets GA4 đã đặt, workflow `popular-posts` đã chạy
+  (`f766ce4`). `npm test` 122/122, `npm run build` verify 0 lỗi.
+
+### Chưa làm, theo dõi sau release (không chặn đóng spec)
+
+Task còn mở trong `tasks.md` và mục chưa tick ở `checklists/release.md`. Cột "Khi" là gợi ý.
+
+| Task | Việc | Khi |
+|------|------|-----|
+| T003 | Baseline Lighthouse mobile (`/`, bài dài, `/portfolio/`) — `main` đã đổi, đo trên commit `9618b3d` hoặc bỏ, chỉ giữ ngưỡng tuyệt đối | tuần đầu |
+| T056 | Lighthouse sau thay đổi: Performance ≥ 90, LCP < 2.5s, CLS < 0.1; ghi vào `checklists/release.md` | tuần đầu |
+| T055 | axe DevTools `/`, 1 bài, `/portfolio/` (dialog mở) 0 lỗi critical; điều hướng bàn phím | tuần đầu |
+| T057 | Quickstart §2 (16 kịch bản) ở 375px/1440px, sáng/tối | tuần đầu |
+| T077 | Quickstart §2b (#17–#29) ở 375×667, 1366×768, 1440×900, sáng/tối | tuần đầu |
+| — | Bot + classic PAT `public_repo`; export Disqus → `import:disqus --dry-run` (unmapped = 0) → chạy thật → chạy lại ra "to create 0" | ngay |
+| — | Kiểm giscus trên bản live: 1 bài có bình luận cũ (sau import), tạo thử 1 bình luận | sau import |
+| — | Cloudflare Pages có `GA4_ID` (spec 001) — xác nhận | ngay |
+| — | Workflow `popular-posts` chạy đều hằng tuần; `popular.json` có dữ liệu thật | sau 1–2 tuần |
+| — | Tick lại các mục đã xong trong `checklists/release.md` (category, app giscus, `giscus.json`, secrets GA4, duyệt bản nháp project, `status` 4 project) | lần sửa docs kế |
+
+### Tiếp theo
+
+Chưa có spec tiếp nối.
