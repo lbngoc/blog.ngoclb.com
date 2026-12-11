@@ -6,7 +6,9 @@ document.addEventListener("alpine:init", () => {
   Alpine.data("themeToggle", () => ({
     mode: "system",
     init() {
-      this.mode = localStorage.getItem("theme") || "system";
+      try {
+        this.mode = localStorage.getItem("theme") || "system";
+      } catch {} // storage bị chặn (Safari "Block all cookies"): theo hệ thống, không nhớ
       mq.addEventListener("change", () => this.apply());
     },
     apply() {
@@ -16,8 +18,10 @@ document.addEventListener("alpine:init", () => {
     },
     cycle() {
       this.mode = { system: "light", light: "dark", dark: "system" }[this.mode];
-      if (this.mode === "system") localStorage.removeItem("theme");
-      else localStorage.setItem("theme", this.mode);
+      try {
+        if (this.mode === "system") localStorage.removeItem("theme");
+        else localStorage.setItem("theme", this.mode);
+      } catch {}
       this.apply();
     },
     get label() {
@@ -276,6 +280,7 @@ document.addEventListener("alpine:init", () => {
       iframe.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
       iframe.allowFullscreen = true;
       iframe.className = "h-full w-full";
+      if (el.dataset.height) el.style.height = `${Number(el.dataset.height) || 500}px`;
       el.replaceChildren(iframe);
       iframe.focus();
     },

@@ -1,5 +1,6 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { groupByYear } from "../lib/collections/portfolio.js";
 import { validateData } from "../lib/validate-front-matter.js";
 
@@ -36,4 +37,10 @@ describe("validateData (project, trường mới)", () => {
     assert.throws(check({ highlights: [{ a: 1 }] }), /highlights/);
   });
   test("type không phải chuỗi ⇒ lỗi", () => assert.throws(check({ type: 5 }), /type/));
+});
+
+test("carousel: vùng cuộn (track) focus được bằng bàn phím (axe scrollable-region-focusable)", () => {
+  const tpl = readFileSync("src/_includes/partials/carousel.njk", "utf8");
+  assert.match(tpl, /<div x-ref="track" tabindex="0" aria-label="[^"]+"/);
+  assert.doesNotMatch(tpl, /x-data="carousel"[^>]*tabindex/);
 });
