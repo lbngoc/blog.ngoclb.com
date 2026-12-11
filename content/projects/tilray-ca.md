@@ -12,7 +12,6 @@ technologies:
   - Wordpress
   - Webpack
 slug: tilray-ca
-# draft: generated from existing description — review
 summary: "A quick design of a new modern theme for Tilray.ca."
 type: "WordPress theme"
 status: offline

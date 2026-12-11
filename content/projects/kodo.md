@@ -8,7 +8,6 @@ technologies:
   - PHP
   - Bootstrap
 slug: ko-do
-# draft: generated from existing description — review
 summary: "An informative website introducing the company, its services and products to customers."
 type: "Company website"
 status: offline

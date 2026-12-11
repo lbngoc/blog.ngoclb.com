@@ -11,12 +11,11 @@ technologies:
   - CodeIgniter
   - Wordpress
 slug: junior-explorers
-# draft: generated from existing description — review
 summary: "A responsive website where a company sells physical missions for children. Parents can buy a package for their child or send one as a gift."
 type: "Web app"
-status: offline
 highlights:
   - "Responsive website"
   - "Parents buy a package directly for their child or as a gift for friends"
+status: offline
 ---
 **Junior Explorers** is responsive website that allow company to buy those physical mission for children. Parent can buy directly package for their children or use it as a gift for friends.

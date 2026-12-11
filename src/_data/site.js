@@ -26,14 +26,14 @@ export default {
   },
   copyright: `Copyright © 2008–${new Date().getFullYear()}, <strong>⌈ ngoclb ⌋</strong> by <a href="https://luongbaongoc.com">Ngoc Luong</a>. All rights reserved.`,
   homepageImage: "/images/homepage-image.jpg",
-  // giscus (Discussions của repo site). categoryId ghi cứng vào đây khi tạo xong category "Comments" (ID không phải secret);
-  // env GISCUS_CATEGORY_ID chỉ để thử trước đó. Thiếu repoId/categoryId ⇒ commentsEnabled = false, ẩn khu bình luận.
+  // giscus (Discussions của repo site, category "Comments"). ID không phải secret. Thiếu repoId/categoryId ⇒
+  // commentsEnabled = false, ẩn khu bình luận.
   comments: {
     provider: "giscus",
     repo: "lbngoc/blog.ngoclb.com",
     repoId: "R_kgDOWLeCnA",
     category: "Comments",
-    categoryId: process.env.GISCUS_CATEGORY_ID || "",
+    categoryId: "DIC_kwDOWLeCnM4DNL5L",
     mapping: "specific",
     strict: true,
     reactions: true,

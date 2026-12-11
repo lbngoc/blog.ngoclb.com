@@ -185,8 +185,8 @@ public, category `Comments` kiểu *Announcement*). Mỗi bài là một discuss
 - Cấu hình ở `src/_data/site.js` → `comments`. Thiếu `repoId` hoặc `categoryId` ⇒ `site.commentsEnabled` = false: trang bài
   không có khu bình luận, build vẫn chạy.
 - Lấy `categoryId`: tạo category `Comments` (Announcement) tại *Discussions → Categories*, cài GitHub App giscus cho repo,
-  rồi lấy ID ở giscus.app (mục *Discussion category*) hoặc `gh api graphql` (`discussionCategories`). Ghi cứng vào `site.js`
-  (không phải secret); biến `GISCUS_CATEGORY_ID` chỉ để thử trước.
+  rồi lấy ID ở giscus.app (mục *Discussion category*) hoặc `gh api graphql` (`discussionCategories`). Đã ghi cứng vào `site.js`
+  (`DIC_kwDOWLeCnM4DNL5L`, không phải secret).
 - `giscus.json` (gốc repo) chỉ cho phép `https://blog.ngoclb.com` và `localhost`: bản preview `*.pages.dev` chỉ hiện liên kết
   GitHub. File này phải nằm trên nhánh mặc định của repo.
 - Script giscus chỉ nạp khi cuộn tới gần khu bình luận; đổi sáng/tối được đồng bộ qua `postMessage`.
@@ -246,7 +246,6 @@ bài ghim, khối ẩn nếu không có gì.
 | `SITE_INDEXING=true` | Cho lập chỉ mục: `robots.txt` có `Sitemap`, bỏ `noindex`. Mặc định **tắt** |
 | `GA4_ID=G-XXXXXXXXXX` | Bật Google Analytics 4 (sai định dạng ⇒ cảnh báo, bỏ qua) |
 | `DRAFTS=true` | Build cả bài nháp |
-| `GISCUS_CATEGORY_ID=DIC_…` | Thử bình luận giscus trước khi ghi `categoryId` vào `site.js` |
 | `GA4_SA_KEY`, `GA4_PROPERTY_ID` | Chỉ cho `npm run popular` / workflow popular-posts |
 | `GITHUB_TOKEN_BOT` | Chỉ cho `npm run import:disqus` (không dry-run) |
 

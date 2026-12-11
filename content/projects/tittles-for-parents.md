@@ -13,13 +13,12 @@ technologies:
   - Wordpress
   - Webpack
 slug: tittles-for-parents
-# draft: generated from existing description — review
 summary: "A fully responsive landing page for the Tittles for Parents app, built with Betheme and some plugins from the customer's mock-ups."
 type: "Landing page"
-status: offline
 highlights:
   - "Fully responsive"
   - "Built with Betheme and some plugins"
   - "Layout based on the customer's mock-ups"
+status: offline
 ---
 A landing page for Tittles for Parents app with fully responsive supported, use Betheme and some plugins to build layout base on the mock-ups from customer.
