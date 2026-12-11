@@ -434,12 +434,10 @@ Task còn mở trong `tasks.md` và mục chưa tick ở `checklists/release.md`
 | Task | Việc | Khi |
 |------|------|-----|
 | T003 | Baseline Lighthouse mobile (`/`, bài dài, `/portfolio/`) — `main` đã đổi, đo trên commit `9618b3d` hoặc bỏ, chỉ giữ ngưỡng tuyệt đối | tuần đầu |
-| T056 | Lighthouse sau thay đổi: Performance ≥ 90, LCP < 2.5s, CLS < 0.1; ghi vào `checklists/release.md` | tuần đầu |
+| T056 | Lighthouse sau thay đổi: `/` và `/portfolio/` đạt (đo live 2026-12-11, xem `checklists/release.md`); bài dài dao động Perf 79–100, LCP 1.4–3.9 s — xem embed CodePen (facade, pen bị chặn) | khi rảnh |
 | T055 | axe DevTools `/`, 1 bài, `/portfolio/` (dialog mở) 0 lỗi critical; điều hướng bàn phím | tuần đầu |
 | T057 | Quickstart §2 (16 kịch bản) ở 375px/1440px, sáng/tối | tuần đầu |
 | T077 | Quickstart §2b (#17–#29) ở 375×667, 1366×768, 1440×900, sáng/tối | tuần đầu |
-| — | Kiểm giscus trên bản live: tạo thử 1 bình luận (Disqus không có gì để import, xem `checklists/release.md`) | ngay |
-| — | Cloudflare Pages có `GA4_ID` (spec 001) — xác nhận | ngay |
 | — | Workflow `popular-posts` chạy đều hằng tuần; `popular.json` có dữ liệu thật | sau 1–2 tuần |
 
 ### Tiếp theo

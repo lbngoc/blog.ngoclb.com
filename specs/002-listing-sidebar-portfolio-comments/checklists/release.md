@@ -12,11 +12,26 @@
 
 ## Sau thay đổi
 
+Lighthouse 12 CLI, mobile (throttling mặc định), Chrome headless, trên **live** `blog.ngoclb.com` @ `ec80f17` (sau hotfix
+PR #7), 2026-12-11. Best Practices 100, SEO 100 cả 3 trang.
+
 | Trang | Performance | Accessibility | LCP | CLS | TBT |
 |-------|-------------|---------------|-----|-----|-----|
-| `/` | | | | | |
-| Bài dài | | | | | |
-| `/portfolio/` | | | | | |
+| `/` | 98 | 100 | 1.9 s | 0.008 | 50 ms |
+| Bài dài | 79–100 (3 lần: 83, 100, 79) | 100 | 1.4–3.9 s | 0 | 40 ms |
+| `/portfolio/` | 97 | 100 | 1.9 s | 0.002 | 150 ms |
+
+- Bài dài chưa ổn định: ở lần xấu ảnh LCP tải xong ~0.6 s nhưng "render delay" ~3.1 s (nghi do iframe CodePen chiếm
+  luồng chính). Embed `codepen.io/jtholloran/embed/JuLjg` bị chặn (`ERR_BLOCKED_BY_RESPONSE`), có từ nội dung cũ.
+- Lần đo trước hotfix (asset cũ trong cache): BP 75–96 do lỗi console; `/portfolio/` Perf 86, LCP 4.0 s (TTFB 1.1 s).
+- Live check chức năng (Chrome headless): 0 lỗi JS trên `/`, bài dài, `/portfolio/`; toggle list/grid nhớ lựa chọn;
+  dialog project mở và đổi URL; giscus nạp iframe. Chủ site đã tạo thử bình luận giscus trên live: OK.
+
+### Sự cố cache asset (đã sửa, PR #7)
+
+`/assets/*` cache `immutable` 1 năm nhưng tên file cố định ⇒ sau deploy PR #4, Cloudflare vẫn trả `main.js` của spec
+001 (thiếu `viewToggle`, `commentsLoader`, `projectDialog`…): toggle, dialog portfolio, giscus không chạy. Sửa: build
+gắn `?v=<hash nội dung>` vào mọi tham chiếu `/assets/` (`lib/fingerprint.js`), `verify` nhóm `cache` chặn khi thiếu.
 
 ## Việc ngoài repo (quickstart §0)
 
@@ -28,7 +43,7 @@
 - [x] Export Disqus (XML, để ngoài repo) → `import:disqus --dry-run` — **không có gì để import** (2026-12-11, xem mục dưới)
 - [x] Google Cloud: bật Analytics Data API, service account + khoá JSON; thêm SA vào GA4 quyền Viewer
 - [x] Secrets `GA4_SA_KEY`, `GA4_PROPERTY_ID` trong repo; chạy tay workflow `popular-posts` lần đầu (`f766ce4`, github-actions[bot])
-- [ ] Cloudflare Pages có `GA4_ID` (spec 001)
+- [x] Cloudflare Pages có `GA4_ID` (spec 001) — live nạp `gtag` `G-R1CSXJS972`, chủ site xác nhận 2026-12-11
 
 ## Kết quả export Disqus (2026-12-11)
 
@@ -42,7 +57,7 @@
 ## Kiểm tay còn lại
 
 - [ ] Baseline Lighthouse (mục trên) — đo trên bản build của `main`
-- [ ] Lighthouse sau thay đổi: Performance ≥ 90, không thấp hơn baseline, LCP < 2.5s, CLS < 0.1 (T056)
+- [ ] Lighthouse sau thay đổi: Performance ≥ 90, không thấp hơn baseline, LCP < 2.5s, CLS < 0.1 (T056) — `/` và `/portfolio/` đạt; bài dài dao động (xem trên)
 - [ ] axe DevTools: `/`, một bài, `/portfolio/` (dialog mở) — 0 lỗi critical; điều hướng bàn phím toggle, rail, share, dialog, carousel (T055)
 - [ ] Quickstart §2 (16 kịch bản) ở 375px và 1440px, sáng và tối (T057)
 
