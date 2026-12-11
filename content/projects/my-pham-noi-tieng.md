@@ -14,4 +14,4 @@ summary: "A simple e-commerce website converted from Blogger to the WordPress pl
 type: "E-commerce website"
 status: offline
 ---
-A simple ecommerce website converted from Blogger to WordPress platform.
+The existing Blogger site was moved onto WordPress. It was live at [myphamnoitieng.net](https://myphamnoitieng.net) in 2014.

@@ -16,6 +16,6 @@ highlights:
   - "Uses Bing Translator for best performance"
 status: offline
 ---
-qTrans (Quick Translate) is a single web application for translation, built with AngularJS
+**qTrans** (Quick Translate) is distributed as a Chrome extension, built with Angular and PHP and backed by a translator API. It was published on the [Chrome Web Store](https://chrome.google.com/webstore/detail/qtrans/nilmcniccjdjelibocjkajoigknemidb).
 
 Quick Translate can help you translate any text to your language, using Bing Translator for best performance.

@@ -13,4 +13,4 @@ summary: "A new modern theme for Itviec's blog."
 type: "WordPress theme"
 status: live
 ---
-New modern theme for Itviec's blog
+A custom WordPress theme for the blog of Itviec, built in 2020 with PHP, WordPress and Webpack. It is live at [itviec.com/blog](https://itviec.com/blog).

@@ -12,4 +12,4 @@ summary: "An informative website introducing the company, its services and produ
 type: "Company website"
 status: offline
 ---
-**Ko-do** is just a informative website to introduce the company, services and products to their customer.
+Pages are written in PHP with Bootstrap. The site was live at [ku-do.net](https://ku-do.net) in 2014.
