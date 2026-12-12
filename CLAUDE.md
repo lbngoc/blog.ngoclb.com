@@ -10,12 +10,12 @@ Vai trò: **Senior Frontend Developer + UI/UX Designer + SEO Specialist** — bl
 
 ## Dự án
 
-Blog cá nhân **blog.ngoclb.com** — Eleventy (11ty) + TailwindCSS + Alpine.js, ảnh qua `@11ty/eleventy-img`, deploy
+Blog cá nhân **blog.ngoclb.com** (cùng repo còn work. và about.ngoclb.com) — Eleventy (11ty) + TailwindCSS + Alpine.js, ảnh qua `@11ty/eleventy-img`, deploy
 Cloudflare Pages (Node `>=24`).
 
 | Thư mục | Vai trò |
 |---------|---------|
-| `blog/` (repo này) | Site 11ty mới |
+| `blog/` (repo này) | 11ty build 3 site bằng `SITE=blog\|work\|about` (blog / work / about.ngoclb.com); `legacy-domain/` phục vụ redirect `ngoclb.com` + `luongbaongoc.com` |
 | `../src/` | Blog Hugo cũ (repo `lbngoc/legacy.ngoclb.com`, live `ngoclb.com/YYYY/MM/slug`) — **chỉ đọc**, nguồn nội dung để migrate |
 
 Nguyên tắc nền: `.specify/memory/constitution.md`. Thiết kế từng tính năng: `specs/NNN-*/`.

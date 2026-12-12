@@ -171,9 +171,9 @@ Single project ở gốc repo (worktree `blog-wt-feat-003-multi-site-split`): `l
 
 ## Phase 9: Polish & Cross-Cutting Concerns
 
-- [ ] T067 [P] Cập nhật bảng "Dự án" trong `CLAUDE.md`: repo build 3 site (blog/work/about) bằng `SITE`, `legacy-domain/` phục vụ `ngoclb.com` + `luongbaongoc.com`
+- [X] T067 [P] Cập nhật bảng "Dự án" trong `CLAUDE.md`: repo build 3 site (blog/work/about) bằng `SITE`, `legacy-domain/` phục vụ `ngoclb.com` + `luongbaongoc.com`
 - [ ] T068 Chạy toàn bộ — **điều kiện merge**, chạy lại ngay trước merge trên nhánh đã rebase mới nhất: `npm test` + `npm run build` (cross-site không bỏ qua site nào) + `cd legacy-domain && node build.mjs` xanh; ghi số liệu verify (số trang, số rule, budget) của 3 site vào ghi chú PR
-- [ ] T069 [P] Tạo `.github/workflows/build.yml`: trên `pull_request` vào `main` — Node 24, `npm ci`, `npm test`, `npm run build` (3 site + verify kiểm chéo), `cd legacy-domain && node build.mjs`; không cần secret (GA4/indexing tắt)
+- [X] T069 [P] Tạo `.github/workflows/build.yml`: trên `pull_request` vào `main` — Node 24, `npm ci`, `npm test`, `npm run build` (3 site + verify kiểm chéo), `cd legacy-domain && node build.mjs`; không cần secret (GA4/indexing tắt)
 - [ ] T070 Kiểm thủ công quickstart §1–§6 trên `preview:blog|work|about`: mobile + desktop × light + dark cho trang chủ, trang project, trang about, trang listing có "Recent work"; Lighthouse mobile trang chủ 3 site (CWV xanh, SC-006) + axe không lỗi nghiêm trọng; ghi kết quả vào `specs/003-multi-site-split/quickstart.md` (mục kết quả kiểm)
 - [ ] T071 Chủ site duyệt nội dung about + CV (các `TODO(owner)` trong `src/_data/profile.js` và `content/about/index.md`); khối rỗng phải ẩn đúng nếu chưa điền — không merge khi còn sự kiện chưa được xác nhận
 - [ ] T072 Việc ngoài repo trước merge (deploy-contract §2–§4, quickstart §7) — chủ site làm, Claude hướng dẫn: đổi build command/output project blog; tạo `ngoclb-work`, `ngoclb-about` + domain + biến môi trường + watch paths; CNAME `apps` → `lbngoc.github.io` (DNS only) + GitHub Pages custom domain `apps.ngoclb.com`, kiểm `https://apps.ngoclb.com/ionic-pos-app/` 200; chuyển zone `luongbaongoc.com` về Cloudflare, gắn `luongbaongoc.com` + `www` vào `ngoclb-legacy`; kiểm preview `*.pages.dev` của nhánh cho 3 project
