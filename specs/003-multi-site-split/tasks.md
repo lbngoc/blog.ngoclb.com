@@ -161,9 +161,9 @@ Single project ở gốc repo (worktree `blog-wt-feat-003-multi-site-split`): `l
 
 **Independent Test**: quickstart §6 (cookie ghi đúng, di trú, storage bị chặn không lỗi).
 
-- [ ] T064 [US6] Sửa `src/_includes/partials/theme-script.njk` (ui-contract §4): đọc cookie `theme` (`light|dark`); không có ⇒ đọc `localStorage.theme`, nếu có thì ghi cookie (`Path=/; Max-Age=31536000; SameSite=Lax` + `Secure` khi `location.protocol === "https:"` + `Domain=ngoclb.com` khi `location.hostname` kết thúc `ngoclb.com`) và xoá key; áp class `dark` theo cookie hoặc `prefers-color-scheme`; giữ phần `view`; mọi thao tác trong `try`
-- [ ] T065 [US6] Sửa `themeToggle` trong `src/assets/js/main.js`: `init` đọc mode từ cookie; `cycle` ghi cookie (cùng thuộc tính T064) hoặc xoá cookie khi `system` (`Max-Age=0` cùng `Domain`); helper `readThemeCookie`/`writeThemeCookie` dùng chung trong file; bị chặn ⇒ chỉ đổi trong phiên
-- [ ] T066 [US6] Thêm test trong `test/main-js.test.js` (hoặc `test/theme.test.js`): chạy script inline với `document`/`localStorage` giả — cookie `dark` ⇒ class `dark`; chỉ có `localStorage.theme=dark` ⇒ cookie được ghi với `Domain=ngoclb.com` (host `blog.ngoclb.com`) và key cũ bị xoá; host `http://localhost` ⇒ cookie không có `Domain`, không có `Secure`; `localStorage` ném lỗi ⇒ không throw
+- [X] T064 [US6] Sửa `src/_includes/partials/theme-script.njk` (ui-contract §4): đọc cookie `theme` (`light|dark`); không có ⇒ đọc `localStorage.theme`, nếu có thì ghi cookie (`Path=/; Max-Age=31536000; SameSite=Lax` + `Secure` khi `location.protocol === "https:"` + `Domain=ngoclb.com` khi `location.hostname` kết thúc `ngoclb.com`) và xoá key; áp class `dark` theo cookie hoặc `prefers-color-scheme`; giữ phần `view`; mọi thao tác trong `try`
+- [X] T065 [US6] Sửa `themeToggle` trong `src/assets/js/main.js`: `init` đọc mode từ cookie; `cycle` ghi cookie (cùng thuộc tính T064) hoặc xoá cookie khi `system` (`Max-Age=0` cùng `Domain`); helper `readThemeCookie`/`writeThemeCookie` dùng chung trong file; bị chặn ⇒ chỉ đổi trong phiên
+- [X] T066 [US6] Thêm test trong `test/main-js.test.js` (hoặc `test/theme.test.js`): chạy script inline với `document`/`localStorage` giả — cookie `dark` ⇒ class `dark`; chỉ có `localStorage.theme=dark` ⇒ cookie được ghi với `Domain=ngoclb.com` (host `blog.ngoclb.com`) và key cũ bị xoá; host `http://localhost` ⇒ cookie không có `Domain`, không có `Secure`; `localStorage` ném lỗi ⇒ không throw
 
 **Checkpoint**: theme giữ nguyên khi chuyển blog ↔ work ↔ about.
 

@@ -174,3 +174,93 @@ test("portfolioFilter.clear: bỏ lọc rồi focus chip vừa bỏ", () => {
   assert.equal(c.active, "");
   assert.equal(chips.php.focused, true);
 });
+
+// ---- theme cookie dùng chung subdomain (spec 003, US6) ----
+function fakeDoc(initialCookie = "") {
+  const writes = [];
+  const doc = {
+    documentElement: { dataset: {}, classList: { toggle() {} } },
+    addEventListener() {},
+    querySelectorAll: () => [],
+    get cookie() {
+      return initialCookie;
+    },
+    set cookie(v) {
+      writes.push(v);
+    },
+  };
+  return { doc, writes };
+}
+
+test("themeToggle.init đọc mode từ cookie", () => {
+  const { doc } = fakeDoc("a=1; theme=dark; b=2");
+  const c = loadComponents({ env: { document: doc } }).themeToggle();
+  c.init();
+  assert.equal(c.mode, "dark");
+});
+
+test("themeToggle.cycle ghi cookie Domain=ngoclb.com (https), system ⇒ xoá cookie Max-Age=0", () => {
+  const { doc, writes } = fakeDoc("");
+  const location = { protocol: "https:", hostname: "work.ngoclb.com" };
+  const c = loadComponents({ env: { document: doc, location } }).themeToggle();
+  c.init();
+  c.cycle(); // light
+  assert.match(writes[0], /^theme=light; Path=\/; Max-Age=31536000; SameSite=Lax; Secure; Domain=ngoclb\.com$/);
+  c.cycle(); // dark
+  c.cycle(); // system
+  assert.match(writes.at(-1), /^theme=; Path=\/; Max-Age=0; SameSite=Lax; Secure; Domain=ngoclb\.com$/);
+});
+
+test("themeToggle: localhost ⇒ không Domain, không Secure; cookie bị chặn ⇒ không ném", () => {
+  const { doc, writes } = fakeDoc("");
+  const c = loadComponents({ env: { document: doc, location: { protocol: "http:", hostname: "localhost" } } }).themeToggle();
+  c.cycle();
+  assert.equal(writes[0], "theme=light; Path=/; Max-Age=31536000; SameSite=Lax");
+  const blocked = { documentElement: { dataset: {}, classList: { toggle() {} } }, addEventListener() {}, querySelectorAll: () => [], get cookie() { throw new Error("blocked"); }, set cookie(v) { throw new Error("blocked"); } };
+  const b = loadComponents({ env: { document: blocked } }).themeToggle();
+  assert.doesNotThrow(() => b.init());
+  assert.doesNotThrow(() => b.cycle());
+  assert.equal(b.mode, "light");
+});
+
+// Chạy script inline của theme-script.njk với document/localStorage/location giả.
+function runThemeScript({ cookie = "", ls = {}, host = "blog.ngoclb.com", protocol = "https:", lsThrows = false, prefersDark = false } = {}) {
+  const src = /<script>([\s\S]*?)<\/script>/.exec(readFileSync("src/_includes/partials/theme-script.njk", "utf8"))[1];
+  const writes = [];
+  const classes = new Set();
+  const store = new Map(Object.entries(ls));
+  const boom = () => {
+    throw new Error("SecurityError");
+  };
+  const localStorage = lsThrows ? { getItem: boom, setItem: boom, removeItem: boom } : { getItem: (k) => store.get(k) ?? null, removeItem: (k) => store.delete(k) };
+  const document = {
+    documentElement: { dataset: {}, classList: { add: (c) => classes.add(c) } },
+    get cookie() {
+      return cookie;
+    },
+    set cookie(v) {
+      writes.push(v);
+    },
+  };
+  vm.runInNewContext(src, { document, localStorage, location: { hostname: host, protocol }, matchMedia: () => ({ matches: prefersDark }) });
+  return { writes, classes, store };
+}
+
+test("theme-script: cookie dark ⇒ class dark; cookie light ⇒ không dark dù hệ thống tối", () => {
+  assert.ok(runThemeScript({ cookie: "theme=dark" }).classes.has("dark"));
+  assert.ok(!runThemeScript({ cookie: "theme=light", prefersDark: true }).classes.has("dark"));
+  assert.ok(runThemeScript({ prefersDark: true }).classes.has("dark"));
+});
+
+test("theme-script: chỉ có localStorage.theme ⇒ ghi cookie Domain=ngoclb.com và xoá key cũ", () => {
+  const r = runThemeScript({ ls: { theme: "dark" } });
+  assert.equal(r.writes[0], "theme=dark; Path=/; Max-Age=31536000; SameSite=Lax; Secure; Domain=ngoclb.com");
+  assert.ok(!r.store.has("theme"));
+  assert.ok(r.classes.has("dark"));
+});
+
+test("theme-script: localhost ⇒ cookie không Domain/Secure; localStorage ném lỗi ⇒ không throw", () => {
+  const r = runThemeScript({ ls: { theme: "light" }, host: "localhost", protocol: "http:" });
+  assert.equal(r.writes[0], "theme=light; Path=/; Max-Age=31536000; SameSite=Lax");
+  assert.doesNotThrow(() => runThemeScript({ lsThrows: true }));
+});

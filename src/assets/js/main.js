@@ -3,12 +3,41 @@ document.addEventListener("alpine:init", () => {
   const root = document.documentElement;
   const mq = window.matchMedia("(prefers-color-scheme: dark)");
 
+  // Theme lưu ở cookie `theme=light|dark` phạm vi `.ngoclb.com` để blog/work/about dùng chung (thiếu cookie = theo hệ thống).
+  // Thuộc tính khớp script inline trong partials/theme-script.njk. Cookie bị chặn ⇒ chỉ đổi trong phiên.
+  const themeCookie = {
+    attrs(maxAge) {
+      let s = `; Path=/; Max-Age=${maxAge}; SameSite=Lax`;
+      try {
+        if (location.protocol === "https:") s += "; Secure";
+        if (/(^|\.)ngoclb\.com$/.test(location.hostname)) s += "; Domain=ngoclb.com";
+      } catch {}
+      return s;
+    },
+    read() {
+      try {
+        const m = /(?:^|; )theme=(light|dark)(?:;|$)/.exec(document.cookie || "");
+        return m ? m[1] : null;
+      } catch {
+        return null;
+      }
+    },
+    write(mode) {
+      try {
+        document.cookie = `theme=${mode}${this.attrs(31536000)}`;
+      } catch {}
+    },
+    clear() {
+      try {
+        document.cookie = `theme=${this.attrs(0)}`;
+      } catch {}
+    },
+  };
+
   Alpine.data("themeToggle", () => ({
     mode: "system",
     init() {
-      try {
-        this.mode = localStorage.getItem("theme") || "system";
-      } catch {} // storage bị chặn (Safari "Block all cookies"): theo hệ thống, không nhớ
+      this.mode = themeCookie.read() || "system";
       mq.addEventListener("change", () => this.apply());
     },
     apply() {
@@ -18,10 +47,8 @@ document.addEventListener("alpine:init", () => {
     },
     cycle() {
       this.mode = { system: "light", light: "dark", dark: "system" }[this.mode];
-      try {
-        if (this.mode === "system") localStorage.removeItem("theme");
-        else localStorage.setItem("theme", this.mode);
-      } catch {}
+      if (this.mode === "system") themeCookie.clear();
+      else themeCookie.write(this.mode);
       this.apply();
     },
     get label() {
