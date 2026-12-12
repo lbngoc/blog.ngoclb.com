@@ -71,7 +71,7 @@ export default function (eleventyConfig) {
   eleventyConfig.addCollection("projects", projectsCollection);
 
   const taxonomyTitles = { categories: "Categories", tags: "Tags", series: "Series", technologies: "Technologies", authors: "Authors" };
-  const built = (api) => buildTaxonomies(postsCollection(api), projectsCollection(api), termData(), parseLegacy());
+  const built = (api) => buildTaxonomies(postsCollection(api), projectsCollection(api), termData(), parseLegacy(), SITE.taxonomies);
   eleventyConfig.addCollection("taxonomies", (api) =>
     Object.entries(built(api).taxonomies).map(([key, terms]) => ({ key, title: taxonomyTitles[key], url: `/${key}/`, terms })),
   );

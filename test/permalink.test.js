@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { postPermalink, projectPermalink, yearMonthFromRaw } from "../lib/url/permalink.js";
+import { postPermalink, projectPermalink, legacyProjectPath, yearMonthFromRaw } from "../lib/url/permalink.js";
 
 test("postPermalink dùng chuỗi date gốc", () => {
   assert.equal(postPermalink({ rawDate: "2016-09-16T05:46:15+00:00", slug: "x" }), "/2016/09/x/");
@@ -13,8 +13,10 @@ test("postPermalink thiếu slug dùng urlize(title)", () => {
 });
 
 test("projectPermalink", () => {
-  assert.equal(projectPermalink({ slug: "itviecs-blog" }), "/project/itviecs-blog/");
-  assert.equal(projectPermalink({ title: "ITviec Blog" }), "/project/itviec-blog/");
+  assert.equal(projectPermalink({ slug: "itviecs-blog" }), "/itviecs-blog/");
+  assert.equal(projectPermalink({ title: "ITviec Blog" }), "/itviec-blog/");
+  assert.equal(legacyProjectPath({ slug: "itviecs-blog" }), "/project/itviecs-blog/");
+  assert.equal(legacyProjectPath({ title: "ITviec Blog" }), "/project/itviec-blog/");
 });
 
 test("yearMonthFromRaw lỗi khi date sai", () => {

@@ -5,6 +5,10 @@ import { join, posix } from "node:path";
 import { ASSET_REF, assetHasher } from "../lib/fingerprint.js";
 import { findSummaryOverlaps, formatSummaryWarnings } from "../lib/summary-overlap.js";
 import { resolveSite } from "../src/_data/sites.js";
+import { buildMoves, movesInput } from "../lib/sites/moves.js";
+import { readdirSync as readDir } from "node:fs";
+import { splitFrontMatter } from "../lib/front-matter.js";
+import { legacyProjectPath, projectPermalink } from "../lib/url/permalink.js";
 
 // Dùng: node scripts/verify.mjs --site blog|work|about  (đọc _site/<site>, origin lấy từ registry)
 const siteArg = process.argv.indexOf("--site");
@@ -18,6 +22,18 @@ try {
 const SITE = site.outDir;
 const SITE_URL = site.origin;
 const IS_BLOG = site.key === "blog";
+
+// Project trong content (nguồn sự thật cho work + moves).
+const projectItems = readDir("content/projects")
+  .filter((f) => f.endsWith(".md"))
+  .map((f) => {
+    const { data } = splitFrontMatter(readFileSync(join("content/projects", f), "utf8"));
+    const slugPath = projectPermalink({ slug: data.slug != null ? String(data.slug) : undefined, title: data.title });
+    return { data: { ...data, legacyPath: legacyProjectPath({ slug: data.slug != null ? String(data.slug) : undefined, title: data.title }), workUrl: `${resolveSite("work").origin}${slugPath}` }, slugPath };
+  });
+const MOVES = buildMoves(movesInput(projectItems));
+const moveFrom = new Map(MOVES.map((m) => [m.from, m]));
+const moveFor = (path) => moveFrom.get(path.split(/[?#]/)[0].replace(/\/?$/, "/"));
 const errors = {};
 const fail = (group, msg) => (errors[group] ??= []).push(msg);
 
@@ -68,7 +84,13 @@ const inventory = IS_BLOG ? JSON.parse(readFileSync("legacy/url-inventory.json",
 let invChecked = 0;
 for (const item of inventory) {
   invChecked++;
-  if (item.expect === 200) {
+  const move = moveFor(item.path);
+  if (move) {
+    // URL đã chuyển sang work/about: blog phải 301 một bước tới đích tuyệt đối (inventory là bản chụp cũ, giữ nguyên).
+    const rule = matchRule(item.path) ?? matchRule(item.path.replace(/\/$/, ""));
+    if (!rule) fail("inventory", `thiếu redirect cho ${item.path} (${item.kind}, đã chuyển → ${move.to})`);
+    else if (rule.status !== 301 || rule.to !== move.to) fail("inventory", `${item.path}: ${rule.status} → ${rule.to}, mong 301 → ${move.to}`);
+  } else if (item.expect === 200) {
     if (!fileExists(item.path)) fail("inventory", `thiếu ${item.path} (${item.kind})`);
   } else {
     const rule = matchRule(item.path) ?? matchRule(item.path.replace(/\/$/, ""));
@@ -96,7 +118,8 @@ for (const file of htmlFiles) {
       if (!u || u.startsWith("#") || /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(u)) continue;
       const abs = u.startsWith("/") ? u : posix.join(posix.dirname(pageUrl.endsWith("/") ? pageUrl + "x" : pageUrl), u);
       linkCount++;
-      if (!resolves(abs)) fail("links", `${pageUrl} → ${u}`);
+      if (IS_BLOG && moveFor(abs)) fail("links", `${pageUrl} → ${u} (đã chuyển sang ${moveFor(abs).to}, link thẳng tới đích — FR-015)`);
+      else if (!resolves(abs)) fail("links", `${pageUrl} → ${u}`);
     }
   }
 }
@@ -228,9 +251,8 @@ function checkArticle(html, pageUrl) {
   }
   if (IS_BLOG) {
     const wantPosts = inventory.filter((i) => i.kind === "post").length;
-    const wantProjects = inventory.filter((i) => i.kind === "project").length;
     if (posts !== wantPosts) fail("content", `số bài công khai ${posts} ≠ inventory ${wantPosts}`);
-    if (projects !== wantProjects) fail("content", `số project ${projects} ≠ inventory ${wantProjects}`);
+    if (projects !== 0) fail("content", `blog còn ${projects} trang project (phải 0 — project sống ở work)`);
   }
 
   const all = walk(SITE);
@@ -243,6 +265,43 @@ function checkArticle(html, pageUrl) {
   }
   if (all.length >= 20000) fail("budget", `${all.length} file ≥ 20.000`);
   console.log(`budget: ${all.length} file, ${(bytes / MiB).toFixed(1)} MiB · bài ${posts} · project ${projects}`);
+}
+
+// --- 5b. kiểm theo site
+{
+  const pageUrlOf = (file) => {
+    const rel = "/" + file.slice(SITE.length + 1).replace(/\\/g, "/");
+    return rel.endsWith("/index.html") ? rel.slice(0, -"index.html".length) : rel;
+  };
+  const ldOf = (html) => {
+    const m = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/i.exec(html);
+    try {
+      return JSON.parse(m?.[1] ?? "null")?.["@graph"] ?? [];
+    } catch {
+      return null;
+    }
+  };
+  if (IS_BLOG) {
+    const n = htmlFiles.filter((f) => /^\/project\//.test(pageUrlOf(f))).length;
+    if (n) fail("work", `blog còn ${n} trang /project/…`);
+  }
+  if (site.key === "work") {
+    const want = new Set(projectItems.map((p) => p.slugPath));
+    for (const p of want) if (!fileExists(p)) fail("work", `thiếu trang project ${p}`);
+    const have = htmlFiles.map(pageUrlOf).filter((u) => !["/", "/404.html"].includes(u) && !u.startsWith("/technologies/"));
+    for (const u of have) if (!want.has(u)) fail("work", `trang lạ ngoài danh sách project: ${u}`);
+    if (!fileExists("/technologies/")) fail("work", "thiếu /technologies/");
+    for (const p of want) {
+      const f = join(SITE, decodeURI(p), "index.html");
+      if (!existsSync(f)) continue;
+      const g = ldOf(readFileSync(f, "utf8"));
+      if (!g?.some((x) => x["@type"] === "CreativeWork")) fail("work", `${p}: JSON-LD thiếu CreativeWork`);
+    }
+    const home = ldOf(readFileSync(join(SITE, "index.html"), "utf8"));
+    if (!home?.some((x) => x["@type"] === "CollectionPage" && x.mainEntity?.["@type"] === "ItemList")) fail("work", "/: JSON-LD thiếu CollectionPage + ItemList");
+    const sm = readFileSync(join(SITE, "sitemap.xml"), "utf8");
+    for (const p of want) if (!sm.includes(`<loc>${SITE_URL}${p}</loc>`)) fail("work", `sitemap thiếu ${p}`);
+  }
 }
 
 // --- 6. giao diện 002: không còn Disqus (SC-008), trang bài có related + share (FR-009a/b), không widget sidebar rỗng (SC-003)
@@ -287,7 +346,7 @@ function checkArticle(html, pageUrl) {
 const mark = (g) => (errors[g]?.length ? `✗ ${errors[g].length}` : "✓");
 const missing = errors.inventory?.length ?? 0;
 console.log(
-  `[${site.key}] inventory ${mark("inventory")} (${invChecked} mục, ${missing} lỗi) · links ${mark("links")} (${linkCount} link, ${htmlFiles.length} trang) · redirects ${mark("redirects")} (${rules.length} rule) · seo ${mark("seo")} (${seoPages} trang) · content ${mark("content")} · budget ${mark("budget")} · feed ${mark("feed")} · cache ${mark("cache")} · ui ${["disqus", "post-page", "empty-widget", "class-token"].some((g) => errors[g]?.length) ? "✗" : "✓"}`,
+  `[${site.key}] inventory ${mark("inventory")} (${invChecked} mục, ${missing} lỗi) · links ${mark("links")} (${linkCount} link, ${htmlFiles.length} trang) · redirects ${mark("redirects")} (${rules.length} rule) · seo ${mark("seo")} (${seoPages} trang) · content ${mark("content")} · budget ${mark("budget")} · site ${mark("work")} · feed ${mark("feed")} · cache ${mark("cache")} · ui ${["disqus", "post-page", "empty-widget", "class-token"].some((g) => errors[g]?.length) ? "✗" : "✓"}`,
 );
 if (warnings.length) {
   console.warn(`\ncảnh báo: ${warnings.length} <img> thiếu alt`);

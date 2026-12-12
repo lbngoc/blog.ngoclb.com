@@ -7,7 +7,7 @@ pagination:
 permalink: "{{ term.url }}"
 eleventyComputed:
   title: "{{ term.name }}"
-  description: "{{ term.description or ('Posts and projects filed under ' + term.name + ' (' + term.taxonomy + ') on ' + site.title + '.') }}"
+  description: "{{ term.description or ('Posts filed under ' + term.name + ' (' + term.taxonomy + ') on ngoclb.') }}"
 ---
 <div class="pb-8">
   <p class="text-sm"><a href="/{{ term.taxonomy }}/" class="underline">{{ term.taxonomy | capitalize }}</a></p>
@@ -24,11 +24,7 @@ eleventyComputed:
   {%- if term.items.length %}
   <div data-listing class="grid gap-6 md:grid-cols-2 xl:grid-cols-3 list-view:grid-cols-1 list-view:gap-4">
     {%- for item in term.items %}
-    {%- if item.url.indexOf("/project/") == 0 %}
-    {%- set project = item %}{% include "partials/project-card.njk" %}
-    {%- else %}
     {%- set post = item %}{% include "partials/post-card.njk" %}
-    {%- endif %}
     {%- endfor %}
   </div>
   {%- else %}

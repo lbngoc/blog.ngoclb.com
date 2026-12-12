@@ -1,5 +1,5 @@
 {
-  "origins": ["https://blog.ngoclb.com"],
+  "origins": ["https://blog.ngoclb.com", "https://work.ngoclb.com"],
   "originsRegex": ["^http://localhost:\\d+$"],
   "defaultCommentOrder": "oldest"
 }

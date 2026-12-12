@@ -2,9 +2,12 @@ import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { groupByYear, techFilterTerms } from "../lib/collections/portfolio.js";
-import { validateData } from "../lib/validate-front-matter.js";
+import { validateData, validateFile, RESERVED_WORK_SLUGS } from "../lib/validate-front-matter.js";
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
-const proj = (slug, date) => ({ url: `/project/${slug}/`, date: new Date(date), data: { title: slug } });
+const proj = (slug, date) => ({ url: `/${slug}/`, date: new Date(date), data: { title: slug } });
 
 describe("groupByYear", () => {
   const items = [proj("a", "2014-03-01"), proj("b", "2016-06-13"), proj("c", "2016-01-02"), proj("d", "2020-05-05"), proj("e", "2016-12-31T12:00:00Z")];
@@ -26,18 +29,18 @@ describe("groupByYear", () => {
 
 describe("techFilterTerms", () => {
   const term = (name, slug, urls) => ({ name, slug, url: `/technologies/${slug}/`, items: urls.map((url) => ({ url })) });
-  const P = (n) => Array.from({ length: n }, (_, i) => `/project/p${i}/`);
+  const P = (n) => Array.from({ length: n }, (_, i) => `/p${i}/`);
   const terms = [
     term("Blogger", "blogger", P(2)),
     term("angular", "angular", P(2)),
     term("PHP", "php", P(5)),
-    term("OnlyPosts", "onlyposts", ["/2016/01/x/", "/2016/02/y/"]),
-    term("Mixed", "mixed", ["/2016/01/x/", "/project/a/"]),
+    term("Empty", "empty", []),
+    term("Mixed", "mixed", ["/a/"]),
   ];
   const out = techFilterTerms(terms);
 
-  test("count = số project; term count 0 bị loại", () => {
-    assert.ok(!out.some((t) => t.slug === "onlyposts"));
+  test("count = số project; term rỗng bị loại", () => {
+    assert.ok(!out.some((t) => t.slug === "empty"));
     assert.equal(out.find((t) => t.slug === "mixed").count, 1);
     assert.equal(out.find((t) => t.slug === "php").count, 5);
   });
@@ -52,7 +55,7 @@ describe("techFilterTerms", () => {
 });
 
 describe("groupByYear().techs", () => {
-  const p = (date, technologies) => ({ url: "/project/x/", date: new Date(date), data: { technologies } });
+  const p = (date, technologies) => ({ url: "/x/", date: new Date(date), data: { technologies } });
   const g = groupByYear([p("2016-01-01", ["PHP", "Word Press"]), p("2016-02-01", ["php", "MySQL"]), p("2018-01-01", undefined), p("2019-01-01", [])]);
   test("slug không trùng, cách bằng khoảng trắng", () => {
     assert.deepEqual(g.find((x) => x.year === 2016).techs.split(" ").sort(), ["mysql", "php", "word-press"]);
@@ -60,6 +63,33 @@ describe("groupByYear().techs", () => {
   test("năm không có công nghệ ⇒ chuỗi rỗng", () => {
     assert.equal(g.find((x) => x.year === 2018).techs, "");
     assert.equal(g.find((x) => x.year === 2019).techs, "");
+  });
+});
+
+describe("slug dành riêng của work (FR-010)", () => {
+  const withSite = (site, fn) => {
+    const old = process.env.SITE;
+    process.env.SITE = site;
+    try {
+      return fn();
+    } finally {
+      process.env.SITE = old;
+    }
+  };
+  const dir = mkdtempSync(join(tmpdir(), "reserved-"));
+  const file = (slug) => {
+    const f = join(dir, `${slug}.md`);
+    writeFileSync(f, `---\ntitle: T\ndate: 2020-01-01T00:00:00+07:00\nslug: ${slug}\n---\n`);
+    return f;
+  };
+  test("work: slug trùng đường dẫn dành riêng ⇒ lỗi nêu file + slug", () => {
+    for (const slug of RESERVED_WORK_SLUGS) {
+      assert.throws(() => withSite("work", () => validateFile(file(slug), "project")), (e) => e.message.includes(slug) && e.message.includes(".md"));
+    }
+  });
+  test("work: slug thường hợp lệ; blog không kiểm", () => {
+    assert.doesNotThrow(() => withSite("work", () => validateFile(file("auto-rater"), "project")));
+    assert.doesNotThrow(() => withSite("blog", () => validateFile(file("technologies"), "project")));
   });
 });
 

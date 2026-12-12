@@ -58,7 +58,7 @@ test("themeToggle nhớ lựa chọn khi storage dùng được", () => {
 });
 
 // ---- portfolioFilter (spec 005) ----
-function makeFilter({ href = "https://blog.ngoclb.com/portfolio/", state = null, techActive, slugs = ["php", "mysql", "wordpress"] } = {}) {
+function makeFilter({ href = "https://work.ngoclb.com/", state = null, techActive, slugs = ["php", "mysql", "wordpress"] } = {}) {
   const log = [];
   const history = {
     state,
@@ -105,20 +105,20 @@ test("portfolioFilter.select: lưu cuộn rồi pushState ?tech=", () => {
   assert.equal(root.dataset.techActive, "php");
   assert.equal(log[0][0], "replace");
   assert.equal(log[0][1].scroll, 123);
-  assert.deepEqual(JSON.parse(JSON.stringify(log[1])), ["push", { tech: "php" }, "/portfolio/?tech=php"]);
+  assert.deepEqual(JSON.parse(JSON.stringify(log[1])), ["push", { tech: "php" }, "/?tech=php"]);
   assert.match(live.textContent, /2 projects/);
 });
 
 test("portfolioFilter.select: chọn lại chip đang chọn ⇒ bỏ lọc", () => {
-  const { c, log, root } = makeFilter({ techActive: "php", href: "https://blog.ngoclb.com/portfolio/?tech=php" });
+  const { c, log, root } = makeFilter({ techActive: "php", href: "https://work.ngoclb.com/?tech=php" });
   c.select("php");
   assert.equal(c.active, "");
   assert.equal(root.dataset.techActive, undefined);
-  assert.equal(log.at(-1)[2], "/portfolio/");
+  assert.equal(log.at(-1)[2], "/");
 });
 
 test("portfolioFilter.select: giữ tham số khác, bỏ hash", () => {
-  const { c, log } = makeFilter({ href: "https://blog.ngoclb.com/portfolio/?utm_source=x#y-2016" });
+  const { c, log } = makeFilter({ href: "https://work.ngoclb.com/?utm_source=x#y-2016" });
   c.select("php");
   const url = log.at(-1)[2];
   assert.match(url, /utm_source=x/);
@@ -127,35 +127,35 @@ test("portfolioFilter.select: giữ tham số khác, bỏ hash", () => {
 });
 
 test("portfolioFilter.onPop: state.project ⇒ bỏ qua", () => {
-  const { c, log } = makeFilter({ state: { project: "/project/a/" }, href: "https://blog.ngoclb.com/portfolio/?tech=mysql" });
+  const { c, log } = makeFilter({ state: { project: "/project/a/" }, href: "https://work.ngoclb.com/?tech=mysql" });
   c.onPop();
   assert.equal(c.active, "");
   assert.equal(log.length, 0);
 });
 
 test("portfolioFilter.onPop: đọc ?tech từ location, không pushState", () => {
-  const { c, log } = makeFilter({ href: "https://blog.ngoclb.com/portfolio/?tech=mysql" });
+  const { c, log } = makeFilter({ href: "https://work.ngoclb.com/?tech=mysql" });
   c.onPop();
   assert.equal(c.active, "mysql");
   assert.ok(!log.some((l) => l[0] === "push"));
 });
 
 test("portfolioFilter.onPop: tech không hợp lệ ⇒ không lọc", () => {
-  const { c } = makeFilter({ href: "https://blog.ngoclb.com/portfolio/?tech=khong-co" });
+  const { c } = makeFilter({ href: "https://work.ngoclb.com/?tech=khong-co" });
   c.onPop();
   assert.equal(c.active, "");
 });
 
 test("portfolioFilter.onPop: tech chứa ký tự đặc biệt ⇒ không ném, không lọc", () => {
-  const { c } = makeFilter({ href: "https://blog.ngoclb.com/portfolio/?tech=a%22b" });
+  const { c } = makeFilter({ href: "https://work.ngoclb.com/?tech=a%22b" });
   assert.doesNotThrow(() => c.onPop());
   assert.equal(c.active, "");
 });
 
 test("portfolioFilter.init: ?tech sai ⇒ replaceState bỏ tech, không push", () => {
-  const { c, log } = makeFilter({ href: "https://blog.ngoclb.com/portfolio/?tech=khong-co&utm=1" });
+  const { c, log } = makeFilter({ href: "https://work.ngoclb.com/?tech=khong-co&utm=1" });
   c.init();
-  assert.deepEqual(JSON.parse(JSON.stringify(log)), [["replace", null, "/portfolio/?utm=1"]]);
+  assert.deepEqual(JSON.parse(JSON.stringify(log)), [["replace", null, "/?utm=1"]]);
 });
 
 test("portfolioFilter.count: đếm theo data-techs, không dựa layout", () => {
@@ -169,7 +169,7 @@ test("portfolioFilter.count: đếm theo data-techs, không dựa layout", () =>
 });
 
 test("portfolioFilter.clear: bỏ lọc rồi focus chip vừa bỏ", () => {
-  const { c, chips } = makeFilter({ techActive: "php", href: "https://blog.ngoclb.com/portfolio/?tech=php" });
+  const { c, chips } = makeFilter({ techActive: "php", href: "https://work.ngoclb.com/?tech=php" });
   c.clear();
   assert.equal(c.active, "");
   assert.equal(chips.php.focused, true);

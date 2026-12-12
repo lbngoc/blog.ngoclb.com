@@ -52,14 +52,29 @@ test("<!--more-->: tóm tắt = phần trước tag; meta cắt ≤ 160 ký tự
   assert.equal(pickDescription({ description: "Mô tả" }, body), "Mô tả");
 });
 
-test("/portfolio/ là CollectionPage có mainEntity ItemList đủ 25 mục", () => {
-  const projects = Array.from({ length: 25 }, (_, i) => ({ url: `/project/p${i}/`, data: { title: `P${i}` } }));
-  const g = JSON.parse(jsonLd({ url: "/portfolio/" }, { title: "Portfolio", collections: { projects } }, site))["@graph"];
+test("trang chủ work: WebSite + CollectionPage có mainEntity ItemList đủ 25 mục", () => {
+  const work = { ...site, key: "work", url: "https://work.ngoclb.com" };
+  const projects = Array.from({ length: 25 }, (_, i) => ({ url: `/p${i}/`, data: { title: `P${i}` } }));
+  const g = JSON.parse(jsonLd({ url: "/" }, { title: "Work", collections: { projects } }, work))["@graph"];
+  assert.deepEqual(g.map((n) => n["@type"]), ["WebSite", "Person", "CollectionPage"]);
   const list = g.find((n) => n["@type"] === "CollectionPage").mainEntity;
   assert.equal(list["@type"], "ItemList");
   assert.equal(list.itemListElement.length, 25);
-  assert.deepEqual(list.itemListElement[0], { "@type": "ListItem", position: 1, url: `${site.url}/project/p0/`, name: "P0" });
-  // trang collection khác không có ItemList
+  assert.deepEqual(list.itemListElement[0], { "@type": "ListItem", position: 1, url: "https://work.ngoclb.com/p0/", name: "P0" });
+  // trang chủ blog và trang collection khác không có ItemList
+  const blogHome = JSON.parse(jsonLd({ url: "/" }, { collections: { projects } }, site))["@graph"];
+  assert.ok(!blogHome.some((n) => n.mainEntity));
   const other = JSON.parse(jsonLd({ url: "/tags/css/" }, { term: { name: "css", taxonomy: "tags" }, collections: { projects } }, site))["@graph"];
   assert.equal(other[0].mainEntity, undefined);
+});
+
+test("project trên work: breadcrumb Work → tên project; technologies là CollectionPage", () => {
+  const work = { ...site, key: "work", url: "https://work.ngoclb.com" };
+  const g = JSON.parse(jsonLd({ url: "/a/", inputPath: "content/projects/a.md" }, { title: "A" }, work))["@graph"];
+  const crumbs = g.find((n) => n["@type"] === "BreadcrumbList").itemListElement;
+  assert.deepEqual(crumbs.map((c) => [c.name, c.item]), [["Work", "https://work.ngoclb.com/"], ["A", "https://work.ngoclb.com/a/"]]);
+  const t = JSON.parse(jsonLd({ url: "/technologies/" }, { title: "Technologies", taxonomy: { key: "technologies", title: "Technologies" } }, work))["@graph"];
+  assert.equal(t[0]["@type"], "CollectionPage");
+  const term = JSON.parse(jsonLd({ url: "/technologies/php/" }, { term: { name: "PHP", taxonomy: "technologies" } }, work))["@graph"];
+  assert.equal(term[0]["@type"], "CollectionPage");
 });

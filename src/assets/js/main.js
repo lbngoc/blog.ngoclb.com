@@ -102,7 +102,7 @@ document.addEventListener("alpine:init", () => {
     },
   }));
 
-  // Hộp thoại chi tiết project trên /portfolio/: fetch trang riêng, trích [data-project-detail], showModal + pushState.
+  // Hộp thoại chi tiết project trên trang chủ work (`/`): fetch trang riêng, trích [data-project-detail], showModal + pushState.
   Alpine.data("projectDialog", () => {
     const cache = new Map();
     const fetchDetail = (url) => {
@@ -197,7 +197,7 @@ document.addEventListener("alpine:init", () => {
   const countCards = (scope, active) =>
     [...scope.querySelectorAll("[data-card]")].filter((el) => !active || (el.dataset.techs || "").split(" ").includes(active)).length;
 
-  // Bộ lọc công nghệ của /portfolio/ (spec 005). Nguồn trạng thái duy nhất: `active`, phản chiếu lên
+  // Bộ lọc công nghệ của trang chủ work (spec 005). Nguồn trạng thái duy nhất: `active`, phản chiếu lên
   // <html data-tech-active> (CSS build-time ẩn/hiện), ?tech= và lịch sử. Mọi truy vấn DOM qua `document` vì
   // `$root`/`$refs` bị giới hạn theo x-data lồng nhau (projectDialog).
   Alpine.data("portfolioFilter", () => {
@@ -290,7 +290,7 @@ document.addEventListener("alpine:init", () => {
     };
   });
 
-  // Thanh năm của timeline /portfolio/: đánh dấu năm đang xem, cuộn mượt khi bấm. Ẩn/hiện theo bộ lọc do CSS (data-techs).
+  // Thanh năm của timeline trang chủ work: đánh dấu năm đang xem, cuộn mượt khi bấm. Ẩn/hiện theo bộ lọc do CSS (data-techs).
   Alpine.data("yearSpy", () => ({
     jump(year) {
       const sec = document.getElementById(`y-${year}`);

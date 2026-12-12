@@ -4,7 +4,7 @@
 <section id="comments" x-data="commentsLoader" class="mt-12 min-h-64" aria-labelledby="comments-title"
   data-repo="{{ c.repo }}" data-repo-id="{{ c.repoId }}" data-category="{{ c.category }}" data-category-id="{{ c.categoryId }}"
   data-mapping="{{ c.mapping }}" data-strict="{{ 1 if c.strict else 0 }}" data-reactions="{{ 1 if c.reactions else 0 }}"
-  data-input-position="{{ c.inputPosition }}" data-lang="{{ c.lang }}" data-term="{{ page.url }}" data-origins="{{ site.url }}">
+  data-input-position="{{ c.inputPosition }}" data-lang="{{ c.lang }}" data-term="{{ commentTerm or page.url }}" data-origins="{{ site.url }}">
   <h2 id="comments-title" class="mb-4 text-xl font-semibold">Comments</h2>
   <button type="button" x-on:click="load" x-show="!loaded" class="min-h-11 rounded-md border border-neutral-300 px-4 py-2 hover:bg-neutral-100 dark:border-neutral-700 dark:hover:bg-neutral-800">Show comments</button>
   <div class="giscus" x-ref="host"></div>

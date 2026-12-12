@@ -19,11 +19,8 @@ export default {
   author: "ngoclb",
   lang: "en",
   dateFormat: "January 2, 2006",
-  menu: [
-    { name: "Home", url: "/" },
-    { name: "Portfolio", url: "/portfolio/" },
-    { name: "About", url: "/about/" },
-  ],
+  // Menu chung 3 site: URL tuyệt đối từ registry, đánh dấu site hiện tại.
+  menu: Object.values(SITES).map((s) => ({ name: s.name, url: `${s.origin}/`, key: s.key, current: s.key === current.key })),
   social: {
     email: "hi@ngoclb.com",
     linkedin: "https://www.linkedin.com/in/ngoclb/",
