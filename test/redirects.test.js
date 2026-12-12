@@ -99,7 +99,7 @@ test("moves thắng alias trùng from; đích tương đối ⇒ throw; from tr�
   b.moves = [{ from: "/x/", to: "/about/" }];
   assert.throws(() => buildRedirects(b), /tuyệt đối/);
   b.moves = [{ from: "/about/", to: "https://about.ngoclb.com/" }];
-  assert.throws(() => buildRedirects(b), /\/about\//);
+  assert.throws(() => buildRedirects(b), /\/about\//); // pages test set vẫn có /about/ như trang 200
 });
 
 test("buildMoves: project, alias tương đối, technologies, section", () => {
@@ -118,6 +118,8 @@ test("buildMoves: project, alias tương đối, technologies, section", () => {
   assert.equal(to("/project/auto-rater/"), "https://work.ngoclb.com/auto-rater/");
   assert.equal(to("/project/tilray-ca-landing-page/"), "https://work.ngoclb.com/tilray-ca/");
   assert.equal(to("/technologies/"), "https://work.ngoclb.com/technologies/");
+  assert.equal(to("/about/"), "https://about.ngoclb.com/");
+  assert.equal(to("/contact/"), "https://about.ngoclb.com/");
   assert.equal(to("/technologies/php/"), "https://work.ngoclb.com/technologies/php/");
   assert.equal(moves.filter((m) => m.from === "/technologies/php/").length, 1);
   // bất biến: from duy nhất, to không là from khác

@@ -26,6 +26,7 @@ import { createMarkdown } from "./lib/markdown/index.js";
 import { sidebarCategories, seriesList, topTags, popularPosts, relatedPosts, seriesProgress, buildAliasMap } from "./lib/collections/sidebar.js";
 import { normalizePath } from "./lib/url/normalize-path.js";
 import { readFileSync } from "node:fs";
+import profile from "./src/_data/profile.js";
 import SITES, { currentSite } from "./src/_data/sites.js";
 
 export default function (eleventyConfig) {
@@ -64,6 +65,7 @@ export default function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy({ "content/static": "/" });
   // Ảnh bài/project: blog (bài + thumbnail "Recent work") và work. About chỉ có ảnh chân dung (thêm ở profile).
   if (SITE.key !== "about") eleventyConfig.addPassthroughCopy({ "content/images": "/images" });
+  else if (profile.avatar) eleventyConfig.addPassthroughCopy({ [`content${profile.avatar}`]: profile.avatar });
 
   eleventyConfig.addFilter("groupByYear", groupByYear);
   eleventyConfig.addFilter("techFilterTerms", techFilterTerms);

@@ -1,13 +1,7 @@
 // Hồ sơ tác giả. `ngoclb` đầy đủ; tác giả nguồn chỉ có tên hiển thị đúng như front matter (lấy từ inventory).
 import { readFileSync, existsSync } from "node:fs";
-import { splitFrontMatter } from "../../lib/front-matter.js";
 
-const firstParagraph = () => {
-  const f = "content/pages/about.md";
-  if (!existsSync(f)) return "";
-  const { body } = splitFrontMatter(readFileSync(f, "utf8"));
-  return body.trim().split(/\n\s*\n/)[0].replace(/\[([^\]]+)\]\([^)]*\)/g, "$1");
-};
+import profile from "./profile.js";
 
 export default function () {
   const authors = {};
@@ -19,9 +13,9 @@ export default function () {
     }
   }
   authors.ngoclb = {
-    name: "Ngoc Luong",
-    url: "https://luongbaongoc.com",
-    bio: firstParagraph(),
+    name: profile.name,
+    url: "https://about.ngoclb.com/",
+    bio: `${profile.tagline} ${profile.role}.`,
   };
   return authors;
 }

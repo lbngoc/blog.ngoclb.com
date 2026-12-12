@@ -78,3 +78,19 @@ test("project trên work: breadcrumb Work → tên project; technologies là Col
   const term = JSON.parse(jsonLd({ url: "/technologies/php/" }, { term: { name: "PHP", taxonomy: "technologies" } }, work))["@graph"];
   assert.equal(term[0]["@type"], "CollectionPage");
 });
+
+test("about: ProfilePage với mainEntity Person (@id about); trang chủ blog/work dùng cùng Person", () => {
+  const about = { ...site, key: "about", name: "About", url: "https://about.ngoclb.com" };
+  const g = JSON.parse(jsonLd({ url: "/", inputPath: "content/about/index.md" }, { title: "About" }, about))["@graph"];
+  assert.deepEqual(g.map((n) => n["@type"]), ["ProfilePage"]);
+  const p = g[0].mainEntity;
+  assert.equal(p["@type"], "Person");
+  assert.equal(p["@id"], "https://about.ngoclb.com/#person");
+  assert.equal(p.url, "https://about.ngoclb.com/");
+  assert.ok(p.sameAs.length >= 1 && p.knowsAbout.length >= 1);
+  const home = JSON.parse(jsonLd({ url: "/" }, {}, { ...site, key: "blog", name: "Blog" }))["@graph"];
+  assert.equal(home[0].name, "ngoclb · Blog");
+  assert.deepEqual(home[0].author, { "@id": "https://about.ngoclb.com/#person" });
+  assert.equal(home[1]["@id"], "https://about.ngoclb.com/#person");
+  assert.ok(!JSON.stringify(home).includes("luongbaongoc"));
+});

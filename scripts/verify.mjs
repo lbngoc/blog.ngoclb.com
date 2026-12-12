@@ -285,6 +285,18 @@ function checkArticle(html, pageUrl) {
     const n = htmlFiles.filter((f) => /^\/project\//.test(pageUrlOf(f))).length;
     if (n) fail("work", `blog còn ${n} trang /project/…`);
   }
+  if (site.key === "about") {
+    const html = readFileSync(join(SITE, "index.html"), "utf8");
+    const g = ldOf(html) ?? [];
+    const pp = g.find((x) => x["@type"] === "ProfilePage");
+    if (!pp || pp.mainEntity?.["@type"] !== "Person") fail("about", "/: JSON-LD thiếu ProfilePage với mainEntity Person");
+    for (const sec of ["intro", "contact"]) if (!html.includes(`data-section="${sec}"`)) fail("about", `/: thiếu khối data-section="${sec}"`);
+    const cv = join(SITE, "cv.pdf");
+    if (!existsSync(cv) || readFileSync(cv).subarray(0, 5).toString() !== "%PDF-") fail("about", "/cv.pdf thiếu hoặc không phải PDF");
+    if (!html.includes('href="/cv.pdf"')) fail("about", "/: không có link tới /cv.pdf");
+    const urls = [...readFileSync(join(SITE, "sitemap.xml"), "utf8").matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+    if (urls.length !== 1 || urls[0] !== `${SITE_URL}/`) fail("about", `sitemap phải chỉ có ${SITE_URL}/ (có ${urls.join(", ")})`);
+  }
   if (site.key === "work") {
     const want = new Set(projectItems.map((p) => p.slugPath));
     for (const p of want) if (!fileExists(p)) fail("work", `thiếu trang project ${p}`);
@@ -346,7 +358,7 @@ function checkArticle(html, pageUrl) {
 const mark = (g) => (errors[g]?.length ? `✗ ${errors[g].length}` : "✓");
 const missing = errors.inventory?.length ?? 0;
 console.log(
-  `[${site.key}] inventory ${mark("inventory")} (${invChecked} mục, ${missing} lỗi) · links ${mark("links")} (${linkCount} link, ${htmlFiles.length} trang) · redirects ${mark("redirects")} (${rules.length} rule) · seo ${mark("seo")} (${seoPages} trang) · content ${mark("content")} · budget ${mark("budget")} · site ${mark("work")} · feed ${mark("feed")} · cache ${mark("cache")} · ui ${["disqus", "post-page", "empty-widget", "class-token"].some((g) => errors[g]?.length) ? "✗" : "✓"}`,
+  `[${site.key}] inventory ${mark("inventory")} (${invChecked} mục, ${missing} lỗi) · links ${mark("links")} (${linkCount} link, ${htmlFiles.length} trang) · redirects ${mark("redirects")} (${rules.length} rule) · seo ${mark("seo")} (${seoPages} trang) · content ${mark("content")} · budget ${mark("budget")} · site ${["work", "about"].some((g) => errors[g]?.length) ? `✗ ${(errors.work?.length ?? 0) + (errors.about?.length ?? 0)}` : "✓"} · feed ${mark("feed")} · cache ${mark("cache")} · ui ${["disqus", "post-page", "empty-widget", "class-token"].some((g) => errors[g]?.length) ? "✗" : "✓"}`,
 );
 if (warnings.length) {
   console.warn(`\ncảnh báo: ${warnings.length} <img> thiếu alt`);
