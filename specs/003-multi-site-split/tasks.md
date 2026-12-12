@@ -130,9 +130,9 @@ Single project ở gốc repo (worktree `blog-wt-feat-003-multi-site-split`): `l
 
 - [X] T053 [US4] Thay `menu` trong `src/_data/site.js` bằng danh sách suy ra từ registry: `[{ name, url: origin + "/", key, current: key === SITE }]` theo thứ tự Blog, Work, About (data-model §Menu item)
 - [X] T054 [US4] Sửa `src/_includes/partials/header.njk` (ui-contract §1): logo → `{{ site.url }}/`; menu desktop + mobile dùng `site.menu`, mục `current` có `aria-current="page"` khi `page.url == "/"`, ngược lại `aria-current="true"`, kiểu đậm + nền nhạt (light/dark đủ tương phản)
-- [ ] T055 [P] [US4] Tạo `src/_includes/partials/sidebar/recent-work.njk` theo ui-contract §3: `<section data-widget="recent-work">`, H2 "Recent work", 3 project đầu của `collections.projects` (link `project.data.workUrl`, thumbnail ảnh đầu 64×48 qua `imgSrc`/image transform, `alt=""`, lazy, có width/height; không ảnh ⇒ chỉ chữ), tên · năm, `↗` `aria-hidden` + `sr-only` "(opens work.ngoclb.com)", link "All work ↗" → `https://work.ngoclb.com/`; không `target`
-- [ ] T056 [US4] Sửa `src/_includes/layouts/listing.njk`: include `recent-work.njk` sau categories/series, trước popular (chỉ layout listing — trang bài không dùng); kiểm `test/sidebar.test.js` (thêm case widget có 3 `<li>` và link tuyệt đối work)
-- [ ] T057 [US4] Thêm kiểm vào `scripts/verify.mjs` (blog): trang listing (`/`, `/page/N/`, trang term) có `data-widget="recent-work"`; trang bài không có; mọi site: header có đủ 3 link `https://{blog,work,about}.ngoclb.com/` và đúng 1 mục `aria-current`
+- [X] T055 [P] [US4] Tạo `src/_includes/partials/sidebar/recent-work.njk` theo ui-contract §3: `<section data-widget="recent-work">`, H2 "Recent work", 3 project đầu của `collections.projects` (link `project.data.workUrl`, thumbnail ảnh đầu 64×48 qua `imgSrc`/image transform, `alt=""`, lazy, có width/height; không ảnh ⇒ chỉ chữ), tên · năm, `↗` `aria-hidden` + `sr-only` "(opens work.ngoclb.com)", link "All work ↗" → `https://work.ngoclb.com/`; không `target`
+- [X] T056 [US4] Sửa `src/_includes/layouts/listing.njk`: include `recent-work.njk` sau categories/series, trước popular (chỉ layout listing — trang bài không dùng); kiểm `test/sidebar.test.js` (thêm case widget có 3 `<li>` và link tuyệt đối work)
+- [X] T057 [US4] Thêm kiểm vào `scripts/verify.mjs` (blog): trang listing (`/`, `/page/N/`, trang term) có `data-widget="recent-work"`; trang bài không có; mọi site: header có đủ 3 link `https://{blog,work,about}.ngoclb.com/` và đúng 1 mục `aria-current`
 
 **Checkpoint**: chuyển giữa 3 site bằng menu một lần bấm.
 

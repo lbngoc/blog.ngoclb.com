@@ -147,3 +147,21 @@ describe("buildAliasMap", () => {
     assert.ok(![...map.keys()].some((k) => k.startsWith("/vultr-vps"))); // affiliate bên ngoài
   });
 });
+
+describe("recent-work widget (US4)", async () => {
+  const { readFileSync } = await import("node:fs");
+  const tpl = readFileSync("src/_includes/partials/sidebar/recent-work.njk", "utf8");
+  test("3 project, link tuyệt đối sang work, không target, có chữ cho trình đọc màn hình", () => {
+    assert.match(tpl, /collections\.projects \| head\(3\)/);
+    assert.match(tpl, /data-widget="recent-work"/);
+    assert.match(tpl, /href="\{\{ project\.data\.workUrl \}\}"/);
+    assert.match(tpl, /href="\{\{ site\.sites\.work\.origin \}\}\/"/);
+    assert.doesNotMatch(tpl, /target=/);
+    assert.match(tpl, /\(opens work\.ngoclb\.com\)/);
+    assert.match(tpl, /<img[^>]*alt=""/);
+  });
+  test("chỉ layout listing dùng widget (trang bài không)", () => {
+    assert.match(readFileSync("src/_includes/layouts/listing.njk", "utf8"), /recent-work\.njk/);
+    for (const f of ["post.njk", "page.njk", "project.njk"]) assert.doesNotMatch(readFileSync(`src/_includes/layouts/${f}`, "utf8"), /recent-work/);
+  });
+});
