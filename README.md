@@ -1,8 +1,16 @@
 # blog.ngoclb.com
 
-Blog cá nhân của ngoclb — [Eleventy](https://www.11ty.dev/) 3 + Tailwind CSS 4 + Alpine.js, ảnh tối ưu bằng
-`@11ty/eleventy-img`, deploy Cloudflare Pages. Thay thế blog Hugo cũ (`ngoclb.com`); mọi URL cũ vẫn trả 200 hoặc 301
-đúng đích.
+Một repo [Eleventy](https://www.11ty.dev/) 3 + Tailwind CSS 4 + Alpine.js sinh **3 site** chọn bằng biến `SITE`
+lúc build, ảnh tối ưu bằng `@11ty/eleventy-img`, deploy Cloudflare Pages:
+
+| `SITE` | Domain | Nội dung | Output |
+|--------|--------|----------|--------|
+| `blog` | `blog.ngoclb.com` | bài viết, taxonomy, RSS | `_site/blog` |
+| `work` | `work.ngoclb.com` | portfolio (timeline, `/<slug>/`, `/technologies/`) | `_site/work` |
+| `about` | `about.ngoclb.com` | trang hồ sơ + `/cv.pdf` | `_site/about` |
+
+Thay thế blog Hugo cũ (`ngoclb.com`); mọi URL cũ vẫn trả 200 hoặc 301 **một bước** tới đích cuối (blog / work / about).
+`legacy-domain/` lo `ngoclb.com` và `luongbaongoc.com`. `SITE` thiếu/sai ⇒ build dừng.
 
 ## 1. Chạy dev (viết bài, sửa giao diện)
 
@@ -10,7 +18,8 @@ Cần Node.js **≥ 24** (xem `.nvmrc`).
 
 ```sh
 npm ci          # lần đầu
-npm start       # http://localhost:8080 — tự reload khi sửa file
+npm start       # = npm run dev:blog, http://localhost:8080 — tự reload khi sửa file
+npm run dev:work    # hoặc dev:about (mỗi lệnh một site, output _site/<site>)
 ```
 
 - Xem cả bài nháp: `DRAFTS=true npm start`
@@ -22,29 +31,29 @@ npm start       # http://localhost:8080 — tự reload khi sửa file
 Build giống hệt Cloudflare Pages rồi chạy bằng `wrangler` (giả lập Pages: có `_redirects`, `_headers`, trang 404):
 
 ```sh
-npm run build       # build _site/ + verify (fail nếu thiếu URL cũ, link gãy, SEO thiếu…)
-npm run preview     # http://localhost:8788
+npm run build            # build 3 site rồi verify cả 3 (gồm kiểm chéo link/redirect giữa các site)
+npm run preview:blog     # http://localhost:8788   (preview:work 8790, preview:about 8791)
 ```
 
 Thử nhanh:
 
 ```sh
-curl -sI http://localhost:8788/contact     # 301 → /about/
+curl -sI http://localhost:8788/contact     # 301 → https://about.ngoclb.com/
 curl -sI http://localhost:8788/vultr-vps   # 302 → link affiliate
 curl -sI http://localhost:8788/            # có X-Robots-Tag: noindex (mặc định)
-npm run check:live -- --origin http://localhost:8788   # kiểm toàn bộ 422 URL cũ ⇒ "0 lỗi"
+npm run check:live -- --site blog --origin http://localhost:8788   # URL cũ: 200 hoặc 301 tới đích cuối ⇒ "0 lỗi"
 ```
 
 Preview như khi đã mở lập chỉ mục / bật GA4:
 
 ```sh
-SITE_INDEXING=true GA4_ID=G-XXXXXXXXXX npm run build && npm run preview
+SITE_INDEXING=true GA4_ID=G-XXXXXXXXXX npm run build && npm run preview:blog
 ```
 
 ### Preview redirect của domain cũ `ngoclb.com`
 
-Thư mục `legacy-domain/` là Pages project thứ hai, chỉ làm redirect `ngoclb.com/*` → `blog.ngoclb.com/*` (1 bước) và
-link affiliate đi thẳng tới đối tác. Cần đã chạy `npm run build` ở trên:
+Thư mục `legacy-domain/` là Pages project thứ tư, chỉ làm redirect (1 bước): `ngoclb.com/*` → blog/work/about, và
+`luongbaongoc.com/*` → about / `apps.ngoclb.com`; link affiliate đi thẳng tới đối tác. Cần đã chạy `npm run build` ở trên:
 
 ```sh
 npm run preview:legacy                                    # http://localhost:8789
@@ -112,41 +121,57 @@ Kiểm trước khi push: `npm test && npm run build`.
 
 ## 4. Deploy lên Cloudflare Pages
 
-Mỗi lần push nhánh `main` Pages tự build và deploy; mỗi PR có một bản preview `*.pages.dev` (tự `noindex`).
+Một repo ⇒ **4 Pages project**. Mỗi lần push `main` các project tự build; mỗi PR có preview `*.pages.dev` (tự `noindex`).
 
-### Lần đầu — project blog
+| Project | Custom domain | Build command | Output | Root dir |
+|---------|---------------|---------------|--------|----------|
+| blog (project hiện tại) | `blog.ngoclb.com` | `npm run build:blog && npm run verify:blog` | `_site/blog` | `/` |
+| `ngoclb-work` | `work.ngoclb.com` | `npm run build:work && npm run verify:work` | `_site/work` | `/` |
+| `ngoclb-about` | `about.ngoclb.com` | `npm run build:about && npm run verify:about` | `_site/about` | `/` |
+| `ngoclb-legacy` | `ngoclb.com`, `www.ngoclb.com`, `luongbaongoc.com`, `www.luongbaongoc.com` | `node build.mjs` | `public` | `legacy-domain` |
 
-Cloudflare Dashboard → **Workers & Pages → Create → Pages → Connect to Git** → chọn repo, rồi:
-
-| Mục | Giá trị |
-|-----|---------|
-| Production branch | `main` |
-| Build command | `npm run build` |
-| Build output directory | `_site` |
-| Environment variables | `NODE_VERSION=24`, `GA4_ID=G-…` (tuỳ chọn) |
-| Custom domain | `blog.ngoclb.com` |
-
+Biến môi trường (Production; Preview để trống `SITE_INDEXING`): `NODE_VERSION=24` cho cả 4; blog `GA4_ID`,
+`SITE_INDEXING=true`; work/about `GA4_ID` (cùng property), `SITE_INDEXING=true` sau khi `check:live` đạt.
 Chưa đặt `SITE_INDEXING` ⇒ site chạy thử, máy tìm kiếm không lập chỉ mục.
 
-### Lần đầu — project domain cũ
+### Build watch paths (Settings → Builds)
 
-Tạo thêm một Pages project từ **cùng repo**:
+Chung blog/work/about — **include** `*`; **exclude** `specs/*`, `.specify/*`, `.claude/*`, `legacy-domain/*`, `*.md` ở gốc,
+`test/*`. Exclude thêm:
 
-| Mục | Giá trị |
-|-----|---------|
-| Root directory | `legacy-domain` |
-| Build command | `node build.mjs` |
-| Build output directory | `public` |
-| Environment variables | `NODE_VERSION=24` |
+| Project | Exclude thêm |
+|---------|--------------|
+| blog | `content/about/*`, `src/sites/work/*`, `src/sites/about/*`, `assets/fonts/*` |
+| work | `content/posts/*`, `content/terms/*`, `content/pages/*`, `content/about/*`, `src/sites/blog/*`, `src/sites/about/*`, `src/_data/popular.json`, `assets/fonts/*` |
+| about | `content/posts/*`, `content/terms/*`, `content/pages/*`, `src/sites/blog/*`, `src/sites/work/*`, `src/_data/popular.json` |
+| legacy | include `legacy-domain/*`, `content/posts/*`, `content/projects/*`, `content/pages/*`, `content/terms/*`, `src/_data/legacyRedirects.js`, `lib/*`, `legacy/*`, `package*.json` |
 
-Thử trên URL `*.pages.dev` của nó trước; **chưa** gắn domain `ngoclb.com`.
+about đọc `content/projects` (link kinh nghiệm → work) nên không loại. Đổi bài viết chỉ build blog (+ legacy).
+
+### Việc ngoài repo trước khi merge (ra mắt một lần)
+
+1. Tạo project `ngoclb-work`, `ngoclb-about` (bảng trên) + custom domain + biến môi trường + watch paths; đổi build
+   command/output của project blog.
+2. `apps.ngoclb.com`: DNS CNAME `apps` → `lbngoc.github.io` (**DNS only**); repo `lbngoc.github.io` → Settings → Pages →
+   Custom domain `apps.ngoclb.com`, bật Enforce HTTPS; kiểm `https://apps.ngoclb.com/ionic-pos-app/` trả 200. Làm **trước** bước 3.
+3. Chuyển zone `luongbaongoc.com` về Cloudflare, gắn `luongbaongoc.com` + `www` vào `ngoclb-legacy`.
+4. `giscus.json` đã thêm origin work (có hiệu lực khi merge). Search Console: thêm property work/about, nộp sitemap sau
+   khi bật index.
+5. Merge, rồi chạy `check:live` cho 5 host trong 30 phút:
+   `npm run check:live -- --site blog|work|about --origin https://<host>`, `--site legacy --origin https://ngoclb.com`,
+   `--site luongbaongoc --origin https://luongbaongoc.com`.
+
+### Project domain cũ
+
+Tạo từ **cùng repo** với Root directory `legacy-domain` (bảng trên). Thử trên `*.pages.dev` trước; chi tiết hành vi ở
+`legacy-domain/README.md`.
 
 ### Chuyển hướng `ngoclb.com` khi domain cũ còn host trên Netlify
 
 Trong lúc `ngoclb.com` vẫn chạy trên Netlify (repo Hugo `lbngoc/legacy.ngoclb.com`), chỉ cần thay file redirect của site cũ:
 
 ```sh
-npm run build:blog                # cần _site/_redirects mới nhất
+npm run build:blog                # cần _site/blog/_redirects mới nhất
 npm run redirects:netlify         # → legacy-domain/netlify/_redirects (~230 rule)
 cp legacy-domain/netlify/_redirects ../src/static/_redirects   # repo Hugo cũ
 ```
@@ -225,17 +250,17 @@ bài ghim, khối ẩn nếu không có gì.
 
 | Lệnh | Việc |
 |------|------|
-| `npm start` | Dev server tại http://localhost:8080 |
-| `npm run build` | Build `_site/` + `verify` |
-| `npm run build:blog` | Chỉ build, không verify |
-| `npm run preview` | Chạy `_site/` như Cloudflare Pages tại http://localhost:8788 |
+| `npm start` / `npm run dev:blog` | Dev server blog tại http://localhost:8080 (`dev:work`, `dev:about` tương tự) |
+| `npm run build` | Build 3 site + verify cả 3 (kiểm chéo) |
+| `npm run build:blog` / `build:work` / `build:about` | Chỉ build một site vào `_site/<site>`, không verify |
+| `npm run verify:blog` / `verify:work` / `verify:about` | Kiểm `_site/<site>` đã build |
+| `npm run preview:blog` / `preview:work` / `preview:about` | Chạy `_site/<site>` như Cloudflare Pages (cổng 8788 / 8790 / 8791) |
 | `npm run preview:legacy` | Chạy redirect domain cũ tại http://localhost:8789 |
 | `npm test` | Unit test |
-| `npm run verify` | Kiểm `_site/` đã build |
 | `npm run check:projects` | Kiểm link `preview` của project, gợi ý `status` (chỉ đọc, không ghi file) |
 | `npm run popular -- --dry-run` | Thử lấy top trang từ GA4 (cần `GA4_SA_KEY`, `GA4_PROPERTY_ID`) |
 | `npm run import:disqus -- --export <xml> --dry-run` | Soát việc nhập bình luận Disqus vào giscus |
-| `npm run check:live -- --origin <url>` | Kiểm toàn bộ URL cũ trên một site đang chạy |
+| `npm run check:live -- --site <blog\|work\|about\|legacy\|luongbaongoc> --origin <url>` | Kiểm URL mẫu trên host đang chạy (không theo redirect) |
 | `npm run redirects:netlify` | Sinh `_redirects` cho site Hugo cũ trên Netlify (chuyển `ngoclb.com` sang blog) |
 | `npm run inventory` / `npm run migrate` | Sinh lại danh mục URL / nội dung từ repo Hugo cũ (`../src`, chỉ đọc) — chỉ khi migrate lại |
 
@@ -243,6 +268,7 @@ bài ghim, khối ẩn nếu không có gì.
 
 | Biến | Tác dụng |
 |------|----------|
+| `SITE=blog\|work\|about` | Site đang build (bắt buộc; các lệnh `build:*`/`dev:*` tự đặt) |
 | `SITE_INDEXING=true` | Cho lập chỉ mục: `robots.txt` có `Sitemap`, bỏ `noindex`. Mặc định **tắt** |
 | `GA4_ID=G-XXXXXXXXXX` | Bật Google Analytics 4 (sai định dạng ⇒ cảnh báo, bỏ qua) |
 | `DRAFTS=true` | Build cả bài nháp |
@@ -254,10 +280,12 @@ bài ghim, khối ẩn nếu không có gì.
 | Thư mục | Nội dung |
 |---------|----------|
 | `content/` | Bài, project, trang, ảnh, file tĩnh |
-| `src/_data/` | Cấu hình site (`site.js`: menu, social, domain…), rule redirect cũ |
-| `src/_includes/`, `src/pages/`, `src/feeds/` | Layout, partial, trang danh sách, RSS/sitemap/robots/_headers |
-| `lib/` | Logic có test: URL kiểu Hugo, shortcode, taxonomy, redirect, filter |
+| `src/_data/` | `sites.js` (registry 3 site), `site.js` (site hiện tại), `profile.js` (hồ sơ dùng chung), rule redirect cũ |
+| `src/_includes/` | Layout, partial dùng chung |
+| `src/shared/`, `src/sites/<site>/` | Template chung (404, sitemap, robots, `_headers`, `_redirects`) và template riêng từng site |
+| `lib/` | Logic có test: URL kiểu Hugo, shortcode, taxonomy, redirect, `sites/moves.js` (URL đã chuyển sang work/about), `cv/` (PDF), filter |
 | `legacy/url-inventory.json` | Danh mục URL của blog cũ (đóng băng) — chuẩn cho `verify` |
-| `legacy-domain/` | Pages project redirect `ngoclb.com` → `blog.ngoclb.com` |
+| `legacy-domain/` | Pages project redirect `ngoclb.com` + `luongbaongoc.com` |
+| `assets/fonts/` | Font OFL (Be Vietnam Pro) chỉ dùng cho CV PDF |
 | `scripts/` | Công cụ dòng lệnh (migrate, verify, `fetch-popular`, `import-disqus`…) |
 | `specs/001-hugo-to-eleventy/`, `specs/002-…/` | Spec, plan, contract, checklist release |

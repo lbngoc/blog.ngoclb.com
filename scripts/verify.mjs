@@ -4,11 +4,9 @@ import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
 import { join, posix } from "node:path";
 import { ASSET_REF, assetHasher } from "../lib/fingerprint.js";
 import { findSummaryOverlaps, formatSummaryWarnings } from "../lib/summary-overlap.js";
-import { resolveSite } from "../src/_data/sites.js";
+import { resolveSite, SITES } from "../src/_data/sites.js";
 import { buildMoves, movesInput } from "../lib/sites/moves.js";
-import { readdirSync as readDir } from "node:fs";
-import { splitFrontMatter } from "../lib/front-matter.js";
-import { legacyProjectPath, projectPermalink } from "../lib/url/permalink.js";
+import { loadProjectItems } from "../lib/sites/project-items.js";
 
 // Dùng: node scripts/verify.mjs --site blog|work|about  (đọc _site/<site>, origin lấy từ registry)
 const siteArg = process.argv.indexOf("--site");
@@ -24,13 +22,7 @@ const SITE_URL = site.origin;
 const IS_BLOG = site.key === "blog";
 
 // Project trong content (nguồn sự thật cho work + moves).
-const projectItems = readDir("content/projects")
-  .filter((f) => f.endsWith(".md"))
-  .map((f) => {
-    const { data } = splitFrontMatter(readFileSync(join("content/projects", f), "utf8"));
-    const slugPath = projectPermalink({ slug: data.slug != null ? String(data.slug) : undefined, title: data.title });
-    return { data: { ...data, legacyPath: legacyProjectPath({ slug: data.slug != null ? String(data.slug) : undefined, title: data.title }), workUrl: `${resolveSite("work").origin}${slugPath}` }, slugPath };
-  });
+const projectItems = loadProjectItems();
 const MOVES = buildMoves(movesInput(projectItems));
 const moveFrom = new Map(MOVES.map((m) => [m.from, m]));
 const moveFor = (path) => moveFrom.get(path.split(/[?#]/)[0].replace(/\/?$/, "/"));
@@ -316,6 +308,50 @@ function checkArticle(html, pageUrl) {
   }
 }
 
+// --- 5c. kiểm chéo giữa 3 site (R8): link/redirect tuyệt đối sang site khác phải trỏ tới trang có thật ở site đó
+{
+  const skipped = new Set();
+  const others = {};
+  for (const o of Object.values(SITES)) {
+    if (o.key === site.key) continue;
+    if (!existsSync(o.outDir)) {
+      skipped.add(o.key);
+      continue;
+    }
+    const redirectFroms = new Set();
+    const rf = join(o.outDir, "_redirects");
+    if (existsSync(rf)) {
+      for (const line of readFileSync(rf, "utf8").split("\n")) {
+        const from = line.trim().split(/\s+/)[0];
+        if (from && !from.startsWith("#")) redirectFroms.add(from);
+      }
+    }
+    others[o.origin] = { dir: o.outDir, key: o.key, redirectFroms };
+  }
+  const existsIn = (dir, path) => {
+    const clean = decodeURI(path.split(/[?#]/)[0]);
+    if (clean.endsWith("/")) return existsSync(join(dir, clean, "index.html"));
+    const f = join(dir, clean);
+    return existsSync(f) && (statSync(f).isFile() || existsSync(join(f, "index.html")));
+  };
+  const check = (where, url) => {
+    const m = /^(https:\/\/[a-z]+\.ngoclb\.com)(\/[^"'\s]*)?$/.exec(url);
+    if (!m) return;
+    const target = others[m[1]];
+    if (!target) return;
+    const path = m[2] ?? "/";
+    const bare = path.split(/[?#]/)[0];
+    if (!existsIn(target.dir, path)) fail("cross-site", `${where} → ${url} không tồn tại ở site ${target.key}`);
+    else if (target.redirectFroms.has(bare) || target.redirectFroms.has(bare.replace(/\/$/, ""))) fail("cross-site", `${where} → ${url} là nguồn redirect của site ${target.key}`);
+  };
+  for (const file of htmlFiles) {
+    const html = readFileSync(file, "utf8").replace(/<(script|style)[\s\S]*?<\/\1>/gi, "");
+    for (const m of html.matchAll(/<a\b[^>]*\shref="(https:\/\/[^"]+)"/gi)) check(file.slice(SITE.length), m[1]);
+  }
+  for (const r of rules) check(`_redirects ${r.from}`, r.to);
+  for (const k of skipped) console.log(`cross-site: bỏ qua ${k} (chưa build ${SITES[k].outDir})`);
+}
+
 // --- 6. giao diện 002: không còn Disqus (SC-008), trang bài có related + share (FR-009a/b), không widget sidebar rỗng (SC-003)
 {
   const REQUIRED_SHARE = ["X", "Facebook", "LinkedIn"];
@@ -358,7 +394,7 @@ function checkArticle(html, pageUrl) {
 const mark = (g) => (errors[g]?.length ? `✗ ${errors[g].length}` : "✓");
 const missing = errors.inventory?.length ?? 0;
 console.log(
-  `[${site.key}] inventory ${mark("inventory")} (${invChecked} mục, ${missing} lỗi) · links ${mark("links")} (${linkCount} link, ${htmlFiles.length} trang) · redirects ${mark("redirects")} (${rules.length} rule) · seo ${mark("seo")} (${seoPages} trang) · content ${mark("content")} · budget ${mark("budget")} · site ${["work", "about"].some((g) => errors[g]?.length) ? `✗ ${(errors.work?.length ?? 0) + (errors.about?.length ?? 0)}` : "✓"} · feed ${mark("feed")} · cache ${mark("cache")} · ui ${["disqus", "post-page", "empty-widget", "class-token"].some((g) => errors[g]?.length) ? "✗" : "✓"}`,
+  `[${site.key}] inventory ${mark("inventory")} (${invChecked} mục, ${missing} lỗi) · links ${mark("links")} (${linkCount} link, ${htmlFiles.length} trang) · redirects ${mark("redirects")} (${rules.length} rule) · seo ${mark("seo")} (${seoPages} trang) · content ${mark("content")} · budget ${mark("budget")} · site ${["work", "about"].some((g) => errors[g]?.length) ? `✗ ${(errors.work?.length ?? 0) + (errors.about?.length ?? 0)}` : "✓"} · cross-site ${mark("cross-site")} · feed ${mark("feed")} · cache ${mark("cache")} · ui ${["disqus", "post-page", "empty-widget", "class-token"].some((g) => errors[g]?.length) ? "✗" : "✓"}`,
 );
 if (warnings.length) {
   console.warn(`\ncảnh báo: ${warnings.length} <img> thiếu alt`);
