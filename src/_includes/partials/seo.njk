@@ -1,4 +1,4 @@
-{%- set pageTitle = (site.title + " — " + site.description) if page.url == "/" else ((title + " · " + site.title) if title else site.title) %}
+{%- set pageTitle = (site.name + " · ngoclb") if page.url == "/" else ((title + " · ngoclb") if title else "ngoclb") %}
 {%- set desc = (description or summary or (content | excerpt(40))) | metaDescription %}
 {%- set canonical = site.url + page.url %}
 {%- set isPost = page.inputPath and page.inputPath.indexOf("content/posts/") != -1 %}
@@ -13,7 +13,7 @@
 <meta property="og:url" content="{{ canonical }}">
 <meta property="og:type" content="{{ 'article' if isPost else 'website' }}">
 <meta property="og:locale" content="{{ 'vi_VN' if lang == 'vi' else 'en_US' }}">
-<meta property="og:site_name" content="{{ site.title }}">
+<meta property="og:site_name" content="ngoclb · {{ site.name }}">
 {%- if ogImage %}
 <meta property="og:image" content="{{ ogImage }}">
 {%- endif %}

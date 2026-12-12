@@ -28,7 +28,7 @@ export default {
     github: "https://github.com/lbngoc",
     rss: "/index.xml",
   },
-  copyright: `Copyright © 2008–${new Date().getFullYear()}, <strong>⌈ ngoclb ⌋</strong> by <a href="https://luongbaongoc.com">Ngoc Luong</a>. All rights reserved.`,
+  copyright: `Copyright © 2008–${new Date().getFullYear()}, <strong>⌈ ngoclb ⌋</strong> by <a href="https://about.ngoclb.com/">Ngoc Luong</a>. All rights reserved.`,
   homepageImage: "/images/homepage-image.jpg",
   // giscus (Discussions của repo site, category "Comments"). ID không phải secret. Thiếu repoId/categoryId ⇒
   // commentsEnabled = false, ẩn khu bình luận.

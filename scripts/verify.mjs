@@ -327,6 +327,30 @@ function checkArticle(html, pageUrl) {
   }
 }
 
+// --- 5d. thương hiệu (FR-021/FR-022): không "freelancer", không link luongbaongoc.com, title ` · ngoclb`, không TODO(owner)
+{
+  const pageUrlOf2 = (file) => {
+    const rel = "/" + file.slice(SITE.length + 1).replace(/\\/g, "/");
+    return rel.endsWith("/index.html") ? rel.slice(0, -"index.html".length) : rel;
+  };
+  for (const file of htmlFiles) {
+    const html = readFileSync(file, "utf8");
+    const u = pageUrlOf2(file);
+    // Bài viết là nội dung tác giả (vd. bài nhắc "freelancer"): chỉ kiểm phần khung trang, bỏ <article> của bài.
+    const chrome = /^\/\d{4}\/\d{2}\//.test(u) ? html.replace(/<article\b[\s\S]*?<\/article>/gi, "") : html;
+    if (/freelanc/i.test(chrome)) fail("branding", `${u}: còn chữ "freelancer"`);
+    if (/href="https?:\/\/(?:www\.)?luongbaongoc\.com/i.test(html)) fail("branding", `${u}: còn link luongbaongoc.com`);
+    if (/TODO\(owner\)/.test(html)) fail("branding", `${u}: còn TODO(owner)`);
+    {
+      const t = /<title>([^<]*)<\/title>/i.exec(html)?.[1];
+      if (!t || !t.endsWith(" · ngoclb")) fail("branding", `${u}: <title> phải kết thúc " · ngoclb" (có "${t}")`);
+      else if (u === "/" && t !== `${site.name} · ngoclb`) fail("branding", `/: title phải là "${site.name} · ngoclb" (có "${t}")`);
+    }
+  }
+  const cv = join(SITE, "cv.pdf");
+  if (existsSync(cv) && /freelanc|TODO\(owner\)/i.test(readFileSync(cv).toString("latin1"))) fail("branding", "cv.pdf chứa freelancer/TODO(owner)");
+}
+
 // --- 5c. kiểm chéo giữa 3 site (R8): link/redirect tuyệt đối sang site khác phải trỏ tới trang có thật ở site đó
 {
   const skipped = new Set();
@@ -413,7 +437,7 @@ function checkArticle(html, pageUrl) {
 const mark = (g) => (errors[g]?.length ? `✗ ${errors[g].length}` : "✓");
 const missing = errors.inventory?.length ?? 0;
 console.log(
-  `[${site.key}] inventory ${mark("inventory")} (${invChecked} mục, ${missing} lỗi) · links ${mark("links")} (${linkCount} link, ${htmlFiles.length} trang) · redirects ${mark("redirects")} (${rules.length} rule) · seo ${mark("seo")} (${seoPages} trang) · content ${mark("content")} · budget ${mark("budget")} · site ${["work", "about"].some((g) => errors[g]?.length) ? `✗ ${(errors.work?.length ?? 0) + (errors.about?.length ?? 0)}` : "✓"} · nav ${mark("nav")} · cross-site ${mark("cross-site")} · feed ${mark("feed")} · cache ${mark("cache")} · ui ${["disqus", "post-page", "empty-widget", "class-token"].some((g) => errors[g]?.length) ? "✗" : "✓"}`,
+  `[${site.key}] inventory ${mark("inventory")} (${invChecked} mục, ${missing} lỗi) · links ${mark("links")} (${linkCount} link, ${htmlFiles.length} trang) · redirects ${mark("redirects")} (${rules.length} rule) · seo ${mark("seo")} (${seoPages} trang) · content ${mark("content")} · budget ${mark("budget")} · site ${["work", "about"].some((g) => errors[g]?.length) ? `✗ ${(errors.work?.length ?? 0) + (errors.about?.length ?? 0)}` : "✓"} · nav ${mark("nav")} · branding ${mark("branding")} · cross-site ${mark("cross-site")} · feed ${mark("feed")} · cache ${mark("cache")} · ui ${["disqus", "post-page", "empty-widget", "class-token"].some((g) => errors[g]?.length) ? "✗" : "✓"}`,
 );
 if (warnings.length) {
   console.warn(`\ncảnh báo: ${warnings.length} <img> thiếu alt`);

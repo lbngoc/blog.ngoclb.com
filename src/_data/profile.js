@@ -1,4 +1,4 @@
-// Hồ sơ tác giả dùng chung 3 site (footer, about, JSON-LD Person, CV PDF). Nguồn: about cũ + CV luongbaongoc.com (2021).
+// Hồ sơ tác giả dùng chung 3 site (footer, about, JSON-LD Person, CV PDF). Nguồn: about cũ + CV cũ (2021).
 // Không bịa sự kiện: mục không suy ra được để rỗng + TODO(owner) — khối tương ứng tự ẩn khi rỗng.
 import site from "./site.js";
 
