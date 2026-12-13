@@ -44,7 +44,7 @@
     <ol class="space-y-6 border-l border-neutral-300 pl-5 dark:border-neutral-700">
       {%- for e in profile.experience %}
       <li>
-        <p class="text-sm text-neutral-600 dark:text-neutral-400">{{ e.start }} – {{ e.end or "Present" }}</p>
+        <p class="text-sm text-neutral-600 dark:text-neutral-400">{{ e.start }} – {% if e.end %}{{ e.end }}{% elif e.current %}Present{% endif %}</p>
         <p class="font-semibold">{{ e.role }} · {{ e.org }}</p>
         {%- if e.summary %}<p class="mt-1 text-neutral-700 dark:text-neutral-300">{{ e.summary }}</p>{% endif %}
         {%- if e.projects.length %}

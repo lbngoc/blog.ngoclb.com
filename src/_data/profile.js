@@ -20,18 +20,19 @@ export default {
   skills: [
     { group: "Frontend", items: ["JavaScript", "TypeScript", "Angular", "React", "Vue", "HTML & CSS", "Sass / Less", "Bootstrap", "Tailwind CSS"] },
     { group: "Backend", items: ["PHP (Yii, Laravel, Zend)", "Node.js", "WordPress", "Drupal", ".NET Framework", "Ruby on Rails", "WebSocket"] },
-    { group: "Mobile", items: ["Ionic Framework", "Cordova", "NativeScript", "Java (Android)"] },
+    { group: "Mobile", items: ["Ionic Framework", "NativeScript", "Java (Android)"] },
     { group: "Data", items: ["MySQL", "MSSQL", "MongoDB", "Firebase"] },
     { group: "DevOps & tools", items: ["Apache / Nginx / LiteSpeed / IIS", "Docker", "Vagrant", "AWS", "Git / SVN / Mercurial", "Shell / Bash", "UNIX"] },
   ],
-  // Mới → cũ. `end` rỗng = hiện tại. `projects` = slug project trên work (test/profile.test.js kiểm tồn tại).
+  // Mới → cũ. "Present" chỉ hiện khi `current: true`; `end` rỗng và không `current` ⇒ chỉ hiện năm bắt đầu. `projects` = slug project trên work (test/profile.test.js kiểm tồn tại).
   experience: [
     {
       start: "2016",
-      // TODO(owner): điền năm kết thúc nếu đã nghỉ (CV cũ ghi "2016-202?"); rỗng ⇒ "Present".
+      // TODO(owner): điền năm kết thúc nếu đã nghỉ (CV cũ ghi "2016-202?"); đang làm thì thêm `current: true`.
       end: "",
       role: "Mobile Developer",
       org: "CarMD.com Corp.",
+      // TODO(owner): xác nhận — summary suy ra từ dự án, chưa có nguồn.
       summary: "Ionic / Angular apps for automotive diagnostic tools.",
       projects: ["auto-rater"],
     },
