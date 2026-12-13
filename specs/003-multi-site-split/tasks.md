@@ -245,3 +245,15 @@ GitHub Pages, DNS).
 - Không sửa `legacy/url-inventory.json` (bản chụp đóng băng); lớp "đã chuyển" nằm ở `lib/sites/moves.js`.
 - Commit theo nhóm logic sau mỗi task/nhóm task; không commit `_site/`, `legacy-domain/functions/_rules.js`, `legacy-domain/public/`.
 - Mỗi checkpoint: `npm test` + build/verify site liên quan phải xanh trước khi sang phase sau.
+
+---
+
+## Phase 10: Convergence
+
+- [X] T074 Include `partials/comments.njk` in `src/_includes/layouts/project.njk` (after project content, only renders when `site.commentsEnabled`) so every work page `/<slug>/` has the giscus section with `data-term="/project/<slug>/"` (from `commentTerm`) and `data-origins="https://work.ngoclb.com"`; add the test T027 called for (render/read the 25 `_site/work/<slug>/index.html` or the template with project data: `data-term` equals the `/project/<slug>/` entries of `legacy/url-inventory.json`); add a work check in `scripts/verify.mjs`: every project page has `id="comments"` with `data-term` = its `legacyPath` per FR-009, US1/AC5, SC-003 (partial)
+- [X] T075 Remove the `<article>` exemption from the `branding` group in `scripts/verify.mjs` so "freelancer" is searched across all HTML/XML of every site (post bodies included) per FR-021, SC-004 (partial)
+
+## Phase 11: Convergence
+
+- [ ] T076 Stop asserting current employment when it is unknown: add optional `current: true` to `experience` entries in `src/_data/profile.js` (data-model §Profile), render "Present" only when `current` is true in `src/_includes/layouts/profile.njk` and `lib/cv/build-cv.js` (`period`); an entry with no `end` and no `current` renders the start year only (e.g. "2016 –") and keeps its `TODO(owner)` comment; leave CarMD without `current` (old CV says "2016-202?"); update `test/cv.test.js` and the about verify/test expectations per FR-011, FR-011a, spec Assumptions "không bịa sự kiện" (contradicts)
+- [ ] T077 Remove the unsourced skill "Cordova" from `skills` in `src/_data/profile.js`, and mark the inferred CarMD `summary` ("Ionic / Angular apps for automotive diagnostic tools.") with a `// TODO(owner): xác nhận` comment in the data file (comment only — output must stay free of `TODO(owner)`) so T071 review covers it, per spec Assumptions, research R11 (contradicts)

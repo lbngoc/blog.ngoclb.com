@@ -319,6 +319,14 @@ function checkArticle(html, pageUrl) {
       if (!existsSync(f)) continue;
       const g = ldOf(readFileSync(f, "utf8"));
       if (!g?.some((x) => x["@type"] === "CreativeWork")) fail("work", `${p}: JSON-LD thiếu CreativeWork`);
+      // FR-009: giữ thread giscus — data-term = legacyPath (/project/<slug>/), origin = work
+      if (site.comments) {
+        const html = readFileSync(f, "utf8");
+        const term = projectItems.find((x) => x.slugPath === p)?.data.legacyPath;
+        if (!/id="comments"/.test(html)) fail("work", `${p}: thiếu khu bình luận id="comments"`);
+        else if (!html.includes(`data-term="${term}"`)) fail("work", `${p}: data-term phải là "${term}"`);
+        if (!html.includes(`data-origins="${SITE_URL}"`)) fail("work", `${p}: data-origins phải là "${SITE_URL}"`);
+      }
     }
     const home = ldOf(readFileSync(join(SITE, "index.html"), "utf8"));
     if (!home?.some((x) => x["@type"] === "CollectionPage" && x.mainEntity?.["@type"] === "ItemList")) fail("work", "/: JSON-LD thiếu CollectionPage + ItemList");
@@ -336,9 +344,7 @@ function checkArticle(html, pageUrl) {
   for (const file of htmlFiles) {
     const html = readFileSync(file, "utf8");
     const u = pageUrlOf2(file);
-    // Bài viết là nội dung tác giả (vd. bài nhắc "freelancer"): chỉ kiểm phần khung trang, bỏ <article> của bài.
-    const chrome = /^\/\d{4}\/\d{2}\//.test(u) ? html.replace(/<article\b[\s\S]*?<\/article>/gi, "") : html;
-    if (/freelanc/i.test(chrome)) fail("branding", `${u}: còn chữ "freelancer"`);
+    if (/freelanc/i.test(html)) fail("branding", `${u}: còn chữ "freelancer"`);
     if (/href="https?:\/\/(?:www\.)?luongbaongoc\.com/i.test(html)) fail("branding", `${u}: còn link luongbaongoc.com`);
     if (/TODO\(owner\)/.test(html)) fail("branding", `${u}: còn TODO(owner)`);
     {

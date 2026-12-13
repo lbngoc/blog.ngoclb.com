@@ -139,3 +139,21 @@ describe("portfolio.njk — markup bộ lọc (US1)", () => {
   });
   test("'+N more' nhận cả phím Space (là thẻ <a>)", () => assert.match(tpl, /x-on:keydown\.space="toggleMore\(\$event\)"/));
 });
+
+describe("giscus trên trang project (FR-009, T074)", () => {
+  const inv = JSON.parse(readFileSync("legacy/url-inventory.json", "utf8"));
+  const terms = inv.map((i) => i.path).filter((p) => /^\/project\/[^/]+\/$/.test(p));
+
+  test("data-term của mỗi trang project trên work = /project/<slug>/ của inventory", (t) => {
+    let checked = 0;
+    for (const term of terms) {
+      const slug = term.split("/")[2];
+      let html;
+      try { html = readFileSync(`_site/work/${slug}/index.html`, "utf8"); } catch { continue; } // alias không có trang riêng
+      checked++;
+      assert.ok(html.includes(`data-term="${term}"`), `${slug}: data-term phải là ${term}`);
+      assert.ok(html.includes('data-origins="https://work.ngoclb.com"'), `${slug}: data-origins`);
+    }
+    if (!checked) t.skip("chưa build work (_site/work)");
+  });
+});
