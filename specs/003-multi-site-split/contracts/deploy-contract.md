@@ -27,19 +27,20 @@ work/about `GA4_ID` (cùng property), `SITE_INDEXING=true` sau khi check live đ
 
 ## 3. Build watch paths
 
-Cloudflare: Settings → Builds → Build watch paths (include / exclude, glob). Chung cho blog/work/about — **include**: `*`;
-**exclude** chung: `specs/*`, `.specify/*`, `.claude/*`, `legacy-domain/*`, `*.md` ở gốc (`README.md`, `CLAUDE.md`), `test/*`.
+Cloudflare: Settings → Builds → Build watch paths (include / exclude, glob). Dùng **include** (liệt kê thứ site thật sự
+dùng) cho ngắn. **Lõi** chung blog/work/about: `package*.json`, `eleventy.config.js`, `lib/*`, `scripts/*`, `src/_data/*`, `src/_includes/*`, `src/assets/*`, `src/shared/*`, `content/static/*`.
 
-| Project | Exclude thêm |
-|---------|--------------|
-| blog | `content/about/*`, `src/sites/work/*`, `src/sites/about/*`, `assets/fonts/*` |
-| work | `content/posts/*`, `content/terms/*`, `content/pages/*`, `content/about/*`, `src/sites/blog/*`, `src/sites/about/*`, `src/_data/popular.json`, `assets/fonts/*` |
-| about | `content/posts/*`, `content/terms/*`, `content/pages/*`, `src/sites/blog/*`, `src/sites/work/*`, `src/_data/popular.json` |
-| legacy | include: `legacy-domain/*`, `content/posts/*`, `content/projects/*`, `content/pages/*`, `content/terms/*`, `src/_data/legacyRedirects.js`, `lib/*`, `legacy/*`, `package*.json` |
+| Project | Include = lõi + | Exclude |
+|---------|-----------------|---------|
+| blog | `src/sites/blog/*`, `content/posts/*`, `content/pages/*`, `content/terms/*`, `content/projects/*`, `content/images/*`, `legacy/*` | — |
+| work | `src/sites/work/*`, `content/projects/*`, `content/images/*` | `src/_data/popular.json` |
+| about | `src/sites/about/*`, `content/about/*`, `content/projects/*`, `content/images/profile.jpg`, `assets/fonts/*` | `src/_data/popular.json` |
+| legacy | (không dùng lõi) `legacy-domain/*`, `content/posts/*`, `content/projects/*`, `content/pages/*`, `content/terms/*`, `src/_data/legacyRedirects.js`, `lib/*`, `legacy/*`, `package*.json` | — |
 
-Ghi chú: about đọc `content/projects` (link mốc kinh nghiệm → work) nên không loại. Đổi bài viết (`content/posts/*`) chỉ build
-blog (+ legacy) — SC-008. Watch paths là "best effort" (Cloudflare tính theo file đổi trong push); sai sót chỉ làm build thừa,
-không làm site sai.
+Ghi chú: `content/projects` có ở cả 3 site (blog: "Recent work" + redirect; about: link mốc kinh nghiệm → work). Exclude
+`popular.json` để lần làm mới hằng tuần chỉ build blog. Đổi bài viết (`content/posts/*`) chỉ build blog (+ legacy) — SC-008.
+Thêm thư mục gốc mới mà site dùng ⇒ **phải thêm vào include**, nếu không site không tự build lại (bỏ sót chỉ làm thiếu build,
+không làm site sai; khắc phục bằng Retry deployment). Watch paths là "best effort" (Cloudflare tính theo file đổi trong push).
 
 ## 4. Dữ liệu bên ngoài
 

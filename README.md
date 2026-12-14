@@ -136,17 +136,17 @@ Chưa đặt `SITE_INDEXING` ⇒ site chạy thử, máy tìm kiếm không lậ
 
 ### Build watch paths (Settings → Builds)
 
-Chung blog/work/about — **include** `*`; **exclude** `specs/*`, `.specify/*`, `.claude/*`, `legacy-domain/*`, `*.md` ở gốc,
-`test/*`. Exclude thêm:
+Dùng **include**. Lõi chung blog/work/about: `package*.json`, `eleventy.config.js`, `lib/*`, `scripts/*`, `src/_data/*`, `src/_includes/*`, `src/assets/*`, `src/shared/*`, `content/static/*`.
 
-| Project | Exclude thêm |
-|---------|--------------|
-| blog | `content/about/*`, `src/sites/work/*`, `src/sites/about/*`, `assets/fonts/*` |
-| work | `content/posts/*`, `content/terms/*`, `content/pages/*`, `content/about/*`, `src/sites/blog/*`, `src/sites/about/*`, `src/_data/popular.json`, `assets/fonts/*` |
-| about | `content/posts/*`, `content/terms/*`, `content/pages/*`, `src/sites/blog/*`, `src/sites/work/*`, `src/_data/popular.json` |
-| legacy | include `legacy-domain/*`, `content/posts/*`, `content/projects/*`, `content/pages/*`, `content/terms/*`, `src/_data/legacyRedirects.js`, `lib/*`, `legacy/*`, `package*.json` |
+| Project | Include = lõi + | Exclude |
+|---------|-----------------|---------|
+| blog | `src/sites/blog/*`, `content/posts/*`, `content/pages/*`, `content/terms/*`, `content/projects/*`, `content/images/*`, `legacy/*` | — |
+| work | `src/sites/work/*`, `content/projects/*`, `content/images/*` | `src/_data/popular.json` |
+| about | `src/sites/about/*`, `content/about/*`, `content/projects/*`, `content/images/profile.jpg`, `assets/fonts/*` | `src/_data/popular.json` |
+| legacy | (không dùng lõi) `legacy-domain/*`, `content/posts/*`, `content/projects/*`, `content/pages/*`, `content/terms/*`, `src/_data/legacyRedirects.js`, `lib/*`, `legacy/*`, `package*.json` | — |
 
-about đọc `content/projects` (link kinh nghiệm → work) nên không loại. Đổi bài viết chỉ build blog (+ legacy).
+Đổi bài viết chỉ build blog (+ legacy). Thêm thư mục gốc mới mà site dùng ⇒ thêm vào include
+(chi tiết: [deploy-contract §3](specs/003-multi-site-split/contracts/deploy-contract.md)).
 
 ### Việc ngoài repo trước khi merge (ra mắt một lần)
 

@@ -151,7 +151,7 @@ README.md                     # cấu hình 4 Pages project
 | Ra mắt một lần: vài phút 301 tới host chưa sẵn | Chấp nhận (Clarify Q1); tạo project + domain trước merge, merge giờ thấp điểm |
 | giscus mất thread nếu term đổi | `commentTerm = legacyPath`, test so `data-term` với inventory |
 | Cookie theme không hoạt động trên `*.pages.dev`/localhost | Không đặt `Domain` ngoài `ngoclb.com` |
-| Watch paths bỏ sót ⇒ site không build lại khi phần chung đổi | Dùng exclude (mặc định build) thay vì include hẹp |
+| Watch paths bỏ sót ⇒ site không build lại khi phần chung đổi | Ban đầu chọn exclude; 2026-12-14 chủ site đổi sang include cho ngắn (deploy-contract §3) — thêm thư mục gốc mới phải cập nhật include; bỏ sót thì Retry deployment |
 
 ## Complexity Tracking
 
