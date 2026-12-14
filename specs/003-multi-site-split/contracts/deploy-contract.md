@@ -9,7 +9,8 @@
 | `npm run build` | build 3 site + verify 3 site (kiểm chéo đầy đủ) | bất kỳ bước nào lỗi |
 | `npm test` | unit test (`node --test`) | test hỏng |
 | `npm run check:live -- --site <s> --origin <url>` | kiểm URL mẫu trên host thật | sai mã/đích |
-| `cd legacy-domain && node build.mjs` | `functions/_rules.js` từ `_site/blog/_redirects` (build blog nếu thiếu) | |
+| `npm run legacy:rules` | ghi `legacy-domain/functions/_rules.js` + `public/index.html` từ `_site/blog/_redirects` (cần `build:blog` trước) — **commit** kết quả | thiếu `_site/blog/_redirects` |
+| `npm run legacy:check` | so bảng rule đã commit với bản build blog (chạy trong `npm run build` ⇒ CI) | lệch ⇒ chạy `legacy:rules` rồi commit |
 
 `SITE` không đặt ⇒ build dừng: `SITE phải là một trong blog|work|about`.
 
@@ -20,7 +21,7 @@
 | blog (project hiện tại) | `blog.ngoclb.com` | `npm run build:blog && npm run verify:blog` | `_site/blog` | `/` |
 | `ngoclb-work` (mới) | `work.ngoclb.com` | `npm run build:work && npm run verify:work` | `_site/work` | `/` |
 | `ngoclb-about` (mới) | `about.ngoclb.com` | `npm run build:about && npm run verify:about` | `_site/about` | `/` |
-| `ngoclb-legacy` | `ngoclb.com`, `www.ngoclb.com`, **`luongbaongoc.com`, `www.luongbaongoc.com`** | `node build.mjs` | `public` | `legacy-domain` |
+| `ngoclb-legacy` | `ngoclb.com`, `www.ngoclb.com`, **`luongbaongoc.com`, `www.luongbaongoc.com`** | (trống — không build, chỉ upload `public/` + `functions/` đã commit) | `public` | `legacy-domain` |
 
 Biến môi trường (Production; Preview giữ `SITE_INDEXING` trống): `NODE_VERSION=24`; blog `GA4_ID`, `SITE_INDEXING=true`;
 work/about `GA4_ID` (cùng property), `SITE_INDEXING=true` sau khi check live đạt.
@@ -35,7 +36,7 @@ dùng) cho ngắn. **Lõi** chung blog/work/about: `package*.json`, `eleventy.co
 | blog | `src/sites/blog/*`, `content/posts/*`, `content/pages/*`, `content/terms/*`, `content/projects/*`, `content/images/*`, `legacy/*` | — |
 | work | `src/sites/work/*`, `content/projects/*`, `content/images/*` | `src/_data/popular.json` |
 | about | `src/sites/about/*`, `content/about/*`, `content/projects/*`, `content/images/profile.jpg`, `assets/fonts/*` | `src/_data/popular.json` |
-| legacy | (không dùng lõi) `legacy-domain/*`, `content/posts/*`, `content/projects/*`, `content/pages/*`, `content/terms/*`, `src/_data/legacyRedirects.js`, `lib/*`, `legacy/*`, `package*.json` | — |
+| legacy | (không dùng lõi) `legacy-domain/*` — bảng rule đã commit, đổi alias/redirect của blog ⇒ `npm run legacy:rules` tạo commit chạm `legacy-domain/` | — |
 
 Ghi chú: `content/projects` có ở cả 3 site (blog: "Recent work" + redirect; about: link mốc kinh nghiệm → work). Exclude
 `popular.json` để lần làm mới hằng tuần chỉ build blog. Đổi bài viết (`content/posts/*`) chỉ build blog (+ legacy) — SC-008.

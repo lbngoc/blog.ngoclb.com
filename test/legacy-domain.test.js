@@ -7,7 +7,7 @@ const legacy = parseLegacy();
 const BLOG = "https://blog.ngoclb.com";
 const WORK = "https://work.ngoclb.com";
 const ABOUT = "https://about.ngoclb.com";
-// Đích tuyệt đối như legacy-domain/build.mjs sinh từ _site/blog/_redirects.
+// Đích tuyệt đối như legacy-domain/generate-rules.mjs sinh từ _site/blog/_redirects.
 const aliases = [
   { from: "/contact", to: `${ABOUT}/` },
   { from: "/about", to: `${ABOUT}/` },

@@ -128,7 +128,7 @@ Một repo ⇒ **4 Pages project**. Mỗi lần push `main` các project tự bu
 | blog (project hiện tại) | `blog.ngoclb.com` | `npm run build:blog && npm run verify:blog` | `_site/blog` | `/` |
 | `ngoclb-work` | `work.ngoclb.com` | `npm run build:work && npm run verify:work` | `_site/work` | `/` |
 | `ngoclb-about` | `about.ngoclb.com` | `npm run build:about && npm run verify:about` | `_site/about` | `/` |
-| `ngoclb-legacy` | `ngoclb.com`, `www.ngoclb.com`, `luongbaongoc.com`, `www.luongbaongoc.com` | `node build.mjs` | `public` | `legacy-domain` |
+| `ngoclb-legacy` | `ngoclb.com`, `www.ngoclb.com`, `luongbaongoc.com`, `www.luongbaongoc.com` | (trống) | `public` | `legacy-domain` |
 
 Biến môi trường (Production; Preview để trống `SITE_INDEXING`): `NODE_VERSION=24` cho cả 4; blog `GA4_ID`,
 `SITE_INDEXING=true`; work/about `GA4_ID` (cùng property), `SITE_INDEXING=true` sau khi `check:live` đạt.
@@ -143,9 +143,10 @@ Dùng **include**. Lõi chung blog/work/about: `package*.json`, `eleventy.config
 | blog | `src/sites/blog/*`, `content/posts/*`, `content/pages/*`, `content/terms/*`, `content/projects/*`, `content/images/*`, `legacy/*` | — |
 | work | `src/sites/work/*`, `content/projects/*`, `content/images/*` | `src/_data/popular.json` |
 | about | `src/sites/about/*`, `content/about/*`, `content/projects/*`, `content/images/profile.jpg`, `assets/fonts/*` | `src/_data/popular.json` |
-| legacy | (không dùng lõi) `legacy-domain/*`, `content/posts/*`, `content/projects/*`, `content/pages/*`, `content/terms/*`, `src/_data/legacyRedirects.js`, `lib/*`, `legacy/*`, `package*.json` | — |
+| legacy | (không dùng lõi) `legacy-domain/*` | — |
 
-Đổi bài viết chỉ build blog (+ legacy). Thêm thư mục gốc mới mà site dùng ⇒ thêm vào include
+Đổi bài viết chỉ build blog. Bảng rule của legacy đã commit: khi blog có alias/redirect mới, chạy
+`npm run build:blog && npm run legacy:rules` rồi commit (`npm run build` / CI báo lệch nếu quên). Thêm thư mục gốc mới mà site dùng ⇒ thêm vào include
 (chi tiết: [deploy-contract §3](specs/003-multi-site-split/contracts/deploy-contract.md)).
 
 ### Việc ngoài repo trước khi merge (ra mắt một lần)
@@ -255,7 +256,8 @@ bài ghim, khối ẩn nếu không có gì.
 | `npm run build:blog` / `build:work` / `build:about` | Chỉ build một site vào `_site/<site>`, không verify |
 | `npm run verify:blog` / `verify:work` / `verify:about` | Kiểm `_site/<site>` đã build |
 | `npm run preview:blog` / `preview:work` / `preview:about` | Chạy `_site/<site>` như Cloudflare Pages (cổng 8788 / 8790 / 8791) |
-| `npm run preview:legacy` | Chạy redirect domain cũ tại http://localhost:8789 |
+| `npm run preview:legacy` | Chạy redirect domain cũ tại http://localhost:8789 (dùng bảng rule đã commit) |
+| `npm run legacy:rules` / `legacy:check` | Sinh lại / kiểm bảng rule `legacy-domain/` từ `_site/blog/_redirects` |
 | `npm test` | Unit test |
 | `npm run check:projects` | Kiểm link `preview` của project, gợi ý `status` (chỉ đọc, không ghi file) |
 | `npm run popular -- --dry-run` | Thử lấy top trang từ GA4 (cần `GA4_SA_KEY`, `GA4_PROPERTY_ID`) |

@@ -23,7 +23,7 @@
     "verify:blog": "node scripts/verify.mjs --site blog",
     "verify:work": "node scripts/verify.mjs --site work",
     "verify:about": "node scripts/verify.mjs --site about",
-    "build": "npm run build:blog && npm run build:work && npm run build:about && npm run verify:blog && npm run verify:work && npm run verify:about",
+    "build": "npm run build:blog && npm run build:work && npm run build:about && npm run verify:blog && npm run verify:work && npm run verify:about && npm run legacy:check",
     "preview:blog": "wrangler pages dev _site/blog --port 8788",
     "preview:work": "wrangler pages dev _site/work --port 8790",
     "preview:about": "wrangler pages dev _site/about --port 8791",
@@ -32,10 +32,12 @@
     "inventory": "node scripts/build-inventory.mjs --src ../src",
     "check:live": "node scripts/check-live.mjs",
     "redirects:netlify": "node scripts/build-netlify-redirects.mjs",
-    "preview:legacy": "cd legacy-domain && node build.mjs && wrangler pages dev public --port 8789 --inspector-port 9230",
+    "preview:legacy": "cd legacy-domain && wrangler pages dev public --port 8789 --inspector-port 9230",
     "popular": "node scripts/fetch-popular.mjs",
     "import:disqus": "node scripts/import-disqus.mjs",
-    "check:projects": "node scripts/check-project-links.mjs"
+    "check:projects": "node scripts/check-project-links.mjs",
+    "legacy:rules": "node legacy-domain/generate-rules.mjs",
+    "legacy:check": "node legacy-domain/generate-rules.mjs --check"
   },
   "devDependencies": {
     "@11ty/eleventy": "^3.1.8",

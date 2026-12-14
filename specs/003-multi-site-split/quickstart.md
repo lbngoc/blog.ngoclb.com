@@ -49,7 +49,8 @@ npx wrangler pages dev _site/about --port 8791
 ## 5. Domain cũ + luongbaongoc.com (US3)
 
 ```sh
-cd legacy-domain && node build.mjs && npx wrangler pages dev public --port 8789 --inspector-port 9230
+npm run build:blog && npm run legacy:check   # bảng rule đã commit khớp bản build blog
+cd legacy-domain && npx wrangler pages dev public --port 8789 --inspector-port 9230
 node ../scripts/check-live.mjs --site legacy --origin http://localhost:8789
 ```
 

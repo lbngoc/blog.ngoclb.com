@@ -1,6 +1,6 @@
 name: build
 
-# Kiểm PR vào main: unit test, build cả 3 site + verify (gồm kiểm chéo giữa các site) và build legacy-domain.
+# Kiểm PR vào main: unit test, build cả 3 site + verify (gồm kiểm chéo giữa các site) và kiểm bảng rule legacy-domain đã commit.
 # Không cần secret: GA4 và indexing tắt.
 on:
   pull_request:
@@ -24,8 +24,5 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
-      - name: Build + verify blog, work, about
+      - name: Build + verify blog, work, about; legacy-domain rules khớp bản build blog
         run: npm run build
-      - name: Build legacy-domain
-        run: node build.mjs
-        working-directory: legacy-domain

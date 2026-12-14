@@ -243,7 +243,7 @@ GitHub Pages, DNS).
 ## Notes
 
 - Không sửa `legacy/url-inventory.json` (bản chụp đóng băng); lớp "đã chuyển" nằm ở `lib/sites/moves.js`.
-- Commit theo nhóm logic sau mỗi task/nhóm task; không commit `_site/`, `legacy-domain/functions/_rules.js`, `legacy-domain/public/`.
+- Commit theo nhóm logic sau mỗi task/nhóm task; không commit `_site/`. `legacy-domain/functions/_rules.js` + `legacy-domain/public/` **được commit** từ T079.
 - Mỗi checkpoint: `npm test` + build/verify site liên quan phải xanh trước khi sang phase sau.
 
 ---
@@ -257,3 +257,8 @@ GitHub Pages, DNS).
 
 - [X] T076 Stop asserting current employment when it is unknown: add optional `current: true` to `experience` entries in `src/_data/profile.js` (data-model §Profile), render "Present" only when `current` is true in `src/_includes/layouts/profile.njk` and `lib/cv/build-cv.js` (`period`); an entry with no `end` and no `current` renders the start year only (e.g. "2016 –") and keeps its `TODO(owner)` comment; leave CarMD without `current` (old CV says "2016-202?"); update `test/cv.test.js` and the about verify/test expectations per FR-011, FR-011a, spec Assumptions "không bịa sự kiện" (contradicts)
 - [X] T077 Remove the unsourced skill "Cordova" from `skills` in `src/_data/profile.js`, and mark the inferred CarMD `summary` ("Ionic / Angular apps for automotive diagnostic tools.") with a `// TODO(owner): xác nhận` comment in the data file (comment only — output must stay free of `TODO(owner)`) so T071 review covers it, per spec Assumptions, research R11 (contradicts)
+
+## Phase 12: Ra mắt — sửa sau khi chạy thử trên Cloudflare (2026-12-14)
+
+- [X] T078 `_redirects` của blog: rule tĩnh trước, rule động cuối (`lib/redirects.js`) — Cloudflare tính mọi rule sau rule động đầu tiên là động (giới hạn 100), làm 28 URL redirect (`/technologies/*`, alias section…) bị bỏ qua trên preview; chặn rule tĩnh khớp pattern rule động đứng trước; `verify` kiểm phần đuôi tính từ rule động đầu tiên < 100; test
+- [X] T079 `legacy-domain` không build lại blog: `generate-rules.mjs` (`npm run legacy:rules` / `legacy:check`) sinh `functions/_rules.js` + `public/index.html` từ `_site/blog/_redirects` và **commit**; project `ngoclb-legacy` build command trống, watch path `legacy-domain/*`; `legacy:check` trong `npm run build` (CI) báo lệch; cập nhật deploy-contract §1–§3, README, `legacy-domain/README.md`, quickstart

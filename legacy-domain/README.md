@@ -34,18 +34,19 @@ Ví dụ: `/project/auto-rater/` → `https://work.ngoclb.com/auto-rater/`; `/co
 |-----|---------|
 | Repo | cùng repo blog |
 | Root directory | `legacy-domain` |
-| Build command | `node build.mjs` |
+| Build command | (để trống — không build) |
 | Build output directory | `public` |
-| Env | `NODE_VERSION=24` |
+| Watch paths (include) | `legacy-domain/*` |
 
-`build.mjs` build blog (nếu chưa có `../_site/blog/_redirects`) rồi sinh `functions/_rules.js` (`legacy`, `aliases` với đích
-tuyệt đối, `appRepos`) từ `src/_data/legacyRedirects.js`, `_site/blog/_redirects` và `app-repos.js` — bảng rule luôn cùng nguồn
-với blog. Hai file sinh ra (`functions/_rules.js`, `public/`) không commit.
+`functions/_rules.js` (`legacy`, `aliases` với đích tuyệt đối, `appRepos`) và `public/index.html` **được commit**, sinh bằng
+`npm run legacy:rules` (gốc repo, sau `npm run build:blog`) từ `src/_data/legacyRedirects.js`, `_site/blog/_redirects` và
+`app-repos.js`. Project không build gì: Cloudflare chỉ upload `public/` + `functions/` (vài giây). `npm run legacy:check`
+(trong `npm run build` ⇒ CI) báo lệch nếu blog có alias/redirect mới mà chưa sinh lại.
 
 ## Thử cục bộ
 
 ```sh
-cd legacy-domain && node build.mjs && npx wrangler pages dev public --port 8789
+cd legacy-domain && npx wrangler pages dev public --port 8789
 node ../scripts/check-live.mjs --site legacy --origin http://localhost:8789
 curl -sI -H "Host: luongbaongoc.com" http://localhost:8789/ionic-pos-app   # 301 → https://apps.ngoclb.com/ionic-pos-app/
 ```
