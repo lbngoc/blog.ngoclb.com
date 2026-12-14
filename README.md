@@ -143,7 +143,7 @@ Thử trên URL `*.pages.dev` của nó trước; **chưa** gắn domain `ngoclb
 
 ### Chuyển hướng `ngoclb.com` khi domain cũ còn host trên Netlify
 
-Trong lúc `ngoclb.com` vẫn chạy trên Netlify (repo Hugo `lbngoc/ngoclb.com`), chỉ cần thay file redirect của site cũ:
+Trong lúc `ngoclb.com` vẫn chạy trên Netlify (repo Hugo `lbngoc/legacy.ngoclb.com`), chỉ cần thay file redirect của site cũ:
 
 ```sh
 npm run build:blog                # cần _site/_redirects mới nhất
@@ -179,7 +179,7 @@ Checklist đầy đủ: [`checklists/release.md`](specs/001-hugo-to-eleventy/che
 
 ## 5. Bình luận (giscus)
 
-Bình luận dùng [giscus](https://giscus.app) trên **Discussions của chính repo site** `lbngoc/blog.ngoclb.com` (repo
+Bình luận dùng [giscus](https://giscus.app) trên **Discussions của chính repo site** `lbngoc/ngoclb.com` (repo
 public, category `Comments` kiểu *Announcement*). Mỗi bài là một discussion có tiêu đề = đường dẫn bài (`mapping: specific`).
 
 - Cấu hình ở `src/_data/site.js` → `comments`. Thiếu `repoId` hoặc `categoryId` ⇒ `site.commentsEnabled` = false: trang bài

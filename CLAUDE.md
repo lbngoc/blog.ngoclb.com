@@ -16,7 +16,7 @@ Cloudflare Pages (Node `>=24`).
 | Thư mục | Vai trò |
 |---------|---------|
 | `blog/` (repo này) | Site 11ty mới |
-| `../src/` | Blog Hugo cũ (repo `lbngoc/ngoclb.com`, live `ngoclb.com/YYYY/MM/slug`) — **chỉ đọc**, nguồn nội dung để migrate |
+| `../src/` | Blog Hugo cũ (repo `lbngoc/legacy.ngoclb.com`, live `ngoclb.com/YYYY/MM/slug`) — **chỉ đọc**, nguồn nội dung để migrate |
 
 Nguyên tắc nền: `.specify/memory/constitution.md`. Thiết kế từng tính năng: `specs/NNN-*/`.
 
