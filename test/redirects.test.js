@@ -148,3 +148,20 @@ test("moves thật từ content: 25 project + 3 alias + technologies, không cha
   assert.equal(to("/project/tilray-ca-landing-page/"), "https://work.ngoclb.com/tilray-ca/");
   assert.equal(to("/project/tittles-for-parents-landing-page/"), "https://work.ngoclb.com/tittles-for-parents/");
 });
+
+test("rule động xuống cuối file (Cloudflare tính rule sau rule động đầu tiên là động)", () => {
+  const b = base();
+  b.legacy = [...legacy, { from: "/namesilo/*", to: "https://www.namesilo.com/:splat", status: 302, external: true, raw: "/namesilo/* https://www.namesilo.com/:splat" }];
+  const { lines } = buildRedirects(b);
+  const firstDyn = lines.findIndex((l) => /^\S*(\*|\/:[a-z])/i.test(l));
+  assert.ok(firstDyn > 0);
+  assert.ok(lines.slice(firstDyn).every((l) => /^\S*(\*|\/:[a-z])/i.test(l)), lines.join("\n"));
+  assert.ok(lines.indexOf("/namesilo/* https://www.namesilo.com/:splat") < lines.indexOf("/:section/index.xml /index.xml 301"));
+});
+
+test("rule tĩnh khớp pattern rule động đứng trước ⇒ throw", () => {
+  const b = base();
+  b.legacy = [...legacy, { from: "/go/*", to: "https://x.test/:splat", status: 302, external: true, raw: "/go/* https://x.test/:splat" }];
+  b.aliases = [...b.aliases, { from: "/go/abc", to: "/2016/11/x/" }];
+  assert.throws(() => buildRedirects(b), /rule động \/go\/\*/);
+});

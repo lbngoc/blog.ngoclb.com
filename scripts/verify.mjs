@@ -133,6 +133,10 @@ for (const file of htmlFiles) {
   }
   if (rules.length - dynamic >= 2000) fail("redirects", `static rule ${rules.length - dynamic} ≥ 2000`);
   if (dynamic >= 100) fail("redirects", `dynamic rule ${dynamic} ≥ 100`);
+  // Cloudflare tính mọi rule từ rule động đầu tiên trở đi là động ⇒ phần đuôi đó cũng phải < 100.
+  const firstDyn = rules.findIndex((r) => r.dynamic);
+  if (firstDyn >= 0 && rules.length - firstDyn >= 100)
+    fail("redirects", `${rules.length - firstDyn} rule tính từ rule động đầu tiên (${rules[firstDyn].from}) ≥ 100 — xếp rule tĩnh lên trước`);
 }
 
 // --- 4. SEO
