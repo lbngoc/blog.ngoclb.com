@@ -6,11 +6,19 @@
     "start": "90daysAgo",
     "end": "today"
   },
-  "fetchedAt": "2026-12-11T03:05:44Z",
+  "fetchedAt": "2026-12-14T17:03:04Z",
   "items": [
     {
       "path": "/",
-      "views": 19
+      "views": 42
+    },
+    {
+      "path": "/2017/12/css-timeline-examples-from-codepen/",
+      "views": 9
+    },
+    {
+      "path": "/2022/06/404-page-templates-with-svg-animations/",
+      "views": 7
     },
     {
       "path": "/2025/10/how-i-solved-my-file-limit-issue-on-cloudflare-pages/",
@@ -21,11 +29,43 @@
       "views": 3
     },
     {
+      "path": "/2024/08/android-hide-the-system-volume-ui-when-adjusting-the-volume/",
+      "views": 3
+    },
+    {
+      "path": "/2024/11/integrate-fish-with-vscode/",
+      "views": 3
+    },
+    {
+      "path": "/2022/11/android-build-failed-installed-build-tools-revision-33.0.1-is-corrupted.../",
+      "views": 2
+    },
+    {
       "path": "/2022/11/the-private-keyword-and-private-fields-in-typescript/",
       "views": 2
     },
     {
-      "path": "/2024/08/android-hide-the-system-volume-ui-when-adjusting-the-volume/",
+      "path": "/2022/12/node-m1-fatal-error-wasm-code-commit-allocation-failed-process-out-of-memory/",
+      "views": 2
+    },
+    {
+      "path": "/2024/11/switch-from-zsh-to-fish/",
+      "views": 2
+    },
+    {
+      "path": "/portfolio/",
+      "views": 2
+    },
+    {
+      "path": "/project/virbac-management-tool/",
+      "views": 2
+    },
+    {
+      "path": "/tags/typescript/",
+      "views": 2
+    },
+    {
+      "path": "/tags/web-worker/",
       "views": 2
     },
     {
@@ -37,11 +77,19 @@
       "views": 1
     },
     {
-      "path": "/2022/06/404-page-templates-with-svg-animations/",
+      "path": "/2020/10/tracking-redirects-with-curl/",
+      "views": 1
+    },
+    {
+      "path": "/2021/03/setup-the-dropdown-terminal-in-maxos-with-iterm2/",
       "views": 1
     },
     {
       "path": "/2022/06/best-hugo-themes/",
+      "views": 1
+    },
+    {
+      "path": "/2022/06/revslider-replace-domain-url/",
       "views": 1
     },
     {
@@ -50,6 +98,10 @@
     },
     {
       "path": "/2025/02/command-failed-node-pre-gyp-install-fallback-to-build/",
+      "views": 1
+    },
+    {
+      "path": "/about/",
       "views": 1
     },
     {
@@ -65,7 +117,15 @@
       "views": 1
     },
     {
+      "path": "/categories/code-snippets/",
+      "views": 1
+    },
+    {
       "path": "/categories/wordpress/",
+      "views": 1
+    },
+    {
+      "path": "/project/bidcarros/",
       "views": 1
     },
     {
@@ -73,7 +133,15 @@
       "views": 1
     },
     {
+      "path": "/project/hb-electronics/",
+      "views": 1
+    },
+    {
       "path": "/project/hulo/",
+      "views": 1
+    },
+    {
+      "path": "/project/junior-explorers/",
       "views": 1
     },
     {
@@ -85,7 +153,7 @@
       "views": 1
     },
     {
-      "path": "/project/virbac-management-tool/",
+      "path": "/project/press2blogger/",
       "views": 1
     },
     {
@@ -121,19 +189,11 @@
       "views": 1
     },
     {
-      "path": "/tags/typescript/",
-      "views": 1
-    },
-    {
       "path": "/tags/volume/",
       "views": 1
     },
     {
       "path": "/tags/vscode/",
-      "views": 1
-    },
-    {
-      "path": "/tags/web-worker/",
       "views": 1
     },
     {
