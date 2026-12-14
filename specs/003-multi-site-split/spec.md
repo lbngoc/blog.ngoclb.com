@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-11
 
-**Status**: Draft
+**Status**: Implemented (đóng 2026-12-14, xem "Đóng spec" cuối file)
 
 **Input**: User description: "Spec 003 multi-site-split — tách blog.ngoclb.com thành 3 site cùng 1 codebase, đổi thương
 hiệu. Subdomain portfolio work.ngoclb.com (`/` timeline + lọc technology, `/<slug>/` chi tiết project, taxonomy
@@ -409,3 +409,45 @@ trang.
 - 3 Pages project và DNS cho `work.ngoclb.com`, `about.ngoclb.com` do chủ site tạo/cấu hình trên Cloudflare theo tài liệu
   spec cung cấp; project blog hiện tại được tái dùng cho site blog.
 - Ảnh OG mặc định có thể dùng chung một ảnh cho cả 3 site nếu chưa có ảnh riêng.
+
+## Đóng spec (2026-12-14)
+
+### Đã giao (merge vào main)
+
+- **PR #14** `feat/003-multi-site-split` — tách 1 repo thành 3 site build bằng `SITE=blog|work|about`: registry site,
+  output `_site/<site>/`, template dùng chung/riêng; **work.ngoclb.com** (project `/<slug>/`, trang công nghệ, giscus);
+  **about.ngoclb.com** (hồ sơ, CV PDF bằng pdfkit + font OFL, JSON-LD `Person`); widget "Recent work" trên blog; brand mới
+  (role/tagline, title `· ngoclb`, footer từ profile); cookie theme dùng chung giữa subdomain; redirect 301 một bước từ
+  blog và `legacy-domain` (đích tuyệt đối, host `luongbaongoc.com` → about/apps); `verify` kiểm chéo giữa các site, nhóm
+  branding/nav; `check-live` theo site; workflow CI `build.yml` cho PR. Constitution 1.1.0 (mô hình 3 site).
+- **Sửa khi chạy thử trên Cloudflare** (T078–T079): `_redirects` xếp rule tĩnh trước rule động (Cloudflare tính mọi rule
+  sau rule động đầu tiên vào giới hạn 100 động — 28 URL bị bỏ qua trên preview); `legacy-domain` dùng bảng rule commit sẵn
+  (`npm run legacy:rules` / `legacy:check`), project `ngoclb-legacy` không build; watch paths chuyển sang include.
+- **Nội dung** (T071): ảnh chân dung, CarMD `current: true` + mô tả mới, khối Uses.
+- **Vận hành** (T072, T073): tạo `ngoclb-work`, `ngoclb-about`, `ngoclb-legacy`; blog đổi build/output; `apps.ngoclb.com` →
+  GitHub Pages (Enforce HTTPS); `ngoclb.com`, `www.ngoclb.com`, `luongbaongoc.com`, `www.luongbaongoc.com` gắn vào
+  `ngoclb-legacy` (rời Netlify và hosting cũ); `SITE_INDEXING=true` cho blog/work/about (không còn noindex, GA4
+  `G-R1CSXJS972` có trên cả 3 site). Repo đổi tên: `lbngoc/ngoclb.com` (site), `lbngoc/legacy.ngoclb.com` (Hugo cũ).
+- **Kiểm**: `npm test` 198/198; CI `build` xanh; `check-live` production ~7 phút sau merge (SC-007a ≤ 30 phút):
+  blog 425 URL, work 27, about 2, `ngoclb.com` 424, `luongbaongoc.com` 6, `www.ngoclb.com` 424, `www.luongbaongoc.com`
+  6 — đều 0 lỗi.
+- **Sự cố trong lúc ra mắt**: `ngoclb.com` và `luongbaongoc.com` trả 522/404 khoảng 2 giờ (gắn domain vào
+  `ngoclb-legacy` trước khi project có bản deploy production; Root directory để trống) — hết khi merge. Lần sau: chỉ gắn
+  domain sau khi project đã deploy production thành công.
+
+### Chưa làm, theo dõi sau release (không chặn đóng spec)
+
+Cột "Khi" là gợi ý.
+
+| Task | Việc | Khi |
+|------|------|-----|
+| T070 | Kiểm thủ công quickstart §1–§6 trên domain thật: mobile + desktop × sáng/tối (trang chủ, project, about, listing có "Recent work"); Lighthouse mobile trang chủ 3 site (SC-006) + axe | sớm |
+| T073 | Search Console: thêm property `work.ngoclb.com`, `about.ngoclb.com`, nộp `sitemap.xml` | sớm |
+| T073 | Xác nhận watch paths (SC-008): commit chỉ sửa `content/posts/*` ⇒ blog build, work/about/legacy "Skipped" | lần đăng bài tới |
+| — | Tắt site Netlify `ngoclb` (không còn domain nào trỏ vào) | khi đã chắc |
+
+### Tiếp theo
+
+- **Spec 004** (hub): trang HTML tĩnh cho `ngoclb.com` thay cho `public/index.html` hiện redirect về blog; dùng chung bảng
+  rule `legacy-domain` cho mọi path còn lại.
+- Trang gốc `apps.ngoclb.com/` (danh sách app) — spec sau.
