@@ -7,8 +7,7 @@ export default {
   brand: "ngoclb",
   role: "Fullstack Developer",
   tagline: "Developer. Mostly vibe-coding at home these days.",
-  // TODO(owner): thêm ảnh chân dung vào content/images/ rồi điền đường dẫn (vd "/images/profile.jpg"); rỗng ⇒ ẩn ảnh.
-  avatar: "",
+  avatar: "/images/profile.jpg",
   location: "Ho Chi Minh City, Vietnam",
   email: site.social.email,
   social: [
@@ -28,19 +27,41 @@ export default {
   experience: [
     {
       start: "2016",
-      // TODO(owner): điền năm kết thúc nếu đã nghỉ (CV cũ ghi "2016-202?"); đang làm thì thêm `current: true`.
       end: "",
+      current: true,
       role: "Mobile Developer",
       org: "CarMD.com Corp.",
-      // TODO(owner): xác nhận — summary suy ra từ dự án, chưa có nguồn.
-      summary: "Ionic / Angular apps for automotive diagnostic tools.",
+      summary: "Maintaining and modernizing legacy codebases, and researching new technologies to prototype product ideas.",
       projects: ["auto-rater"],
     },
     { start: "2014", end: "2016", role: "Web & Mobile Developer", org: "LARION Computing" },
     { start: "2013", end: "2014", role: "Junior Developer", org: "TMA Solutions" },
   ],
   education: [{ start: "2008", end: "2013", school: "University of Da Lat", degree: "Bachelor in Software Engineering" }],
-  // TODO(owner): công cụ / setup đang dùng (editor, terminal, máy…) — rỗng ⇒ ẩn khối "Uses".
-  uses: [],
+  uses: [
+    {
+      group: "Coding",
+      items: [
+        { name: "VSRustium", note: "VS Code fork, main editor" },
+        { name: "Rex", note: "terminal" },
+        { name: "Claude Code", note: "AI coding agent in the terminal" },
+      ],
+    },
+    {
+      group: "Environments",
+      items: [
+        { name: "Docker", note: "local services and containers" },
+        { name: "VMPal", note: "virtual machines on macOS" },
+        { name: "Tailscale", note: "private network across my machines" },
+      ],
+    },
+    {
+      group: "Daily apps",
+      items: [
+        { name: "Zen Browser" },
+        { name: "Amphetamine", note: "keeps the Mac awake during long runs" },
+      ],
+    },
+  ],
   cvFile: "/cv.pdf",
 };

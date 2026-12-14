@@ -26,7 +26,6 @@ test("cvSections: 'Present' chỉ khi current: true; thiếu end và current ⇒
   assert.ok(exp({ start: "2016" }).includes("2016 –"));
   assert.ok(exp({ start: "2016", current: true }).includes("2016 – Present"));
   assert.ok(exp({ start: "2014", end: "2016" }).includes("2014 – 2016"));
-  assert.ok(!cvSections(profile, "").flatMap((x) => x.lines.map((l) => l.text)).some((t) => t.includes("Present")));
 });
 
 test("profile: không có 'Cordova' (không có nguồn)", () => {
