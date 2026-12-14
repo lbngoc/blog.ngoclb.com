@@ -58,7 +58,7 @@ test("themeToggle nhớ lựa chọn khi storage dùng được", () => {
 });
 
 // ---- portfolioFilter (spec 005) ----
-function makeFilter({ href = "https://blog.ngoclb.com/portfolio/", state = null, techActive, slugs = ["php", "mysql", "wordpress"] } = {}) {
+function makeFilter({ href = "https://work.ngoclb.com/", state = null, techActive, slugs = ["php", "mysql", "wordpress"] } = {}) {
   const log = [];
   const history = {
     state,
@@ -105,20 +105,20 @@ test("portfolioFilter.select: lưu cuộn rồi pushState ?tech=", () => {
   assert.equal(root.dataset.techActive, "php");
   assert.equal(log[0][0], "replace");
   assert.equal(log[0][1].scroll, 123);
-  assert.deepEqual(JSON.parse(JSON.stringify(log[1])), ["push", { tech: "php" }, "/portfolio/?tech=php"]);
+  assert.deepEqual(JSON.parse(JSON.stringify(log[1])), ["push", { tech: "php" }, "/?tech=php"]);
   assert.match(live.textContent, /2 projects/);
 });
 
 test("portfolioFilter.select: chọn lại chip đang chọn ⇒ bỏ lọc", () => {
-  const { c, log, root } = makeFilter({ techActive: "php", href: "https://blog.ngoclb.com/portfolio/?tech=php" });
+  const { c, log, root } = makeFilter({ techActive: "php", href: "https://work.ngoclb.com/?tech=php" });
   c.select("php");
   assert.equal(c.active, "");
   assert.equal(root.dataset.techActive, undefined);
-  assert.equal(log.at(-1)[2], "/portfolio/");
+  assert.equal(log.at(-1)[2], "/");
 });
 
 test("portfolioFilter.select: giữ tham số khác, bỏ hash", () => {
-  const { c, log } = makeFilter({ href: "https://blog.ngoclb.com/portfolio/?utm_source=x#y-2016" });
+  const { c, log } = makeFilter({ href: "https://work.ngoclb.com/?utm_source=x#y-2016" });
   c.select("php");
   const url = log.at(-1)[2];
   assert.match(url, /utm_source=x/);
@@ -127,35 +127,35 @@ test("portfolioFilter.select: giữ tham số khác, bỏ hash", () => {
 });
 
 test("portfolioFilter.onPop: state.project ⇒ bỏ qua", () => {
-  const { c, log } = makeFilter({ state: { project: "/project/a/" }, href: "https://blog.ngoclb.com/portfolio/?tech=mysql" });
+  const { c, log } = makeFilter({ state: { project: "/project/a/" }, href: "https://work.ngoclb.com/?tech=mysql" });
   c.onPop();
   assert.equal(c.active, "");
   assert.equal(log.length, 0);
 });
 
 test("portfolioFilter.onPop: đọc ?tech từ location, không pushState", () => {
-  const { c, log } = makeFilter({ href: "https://blog.ngoclb.com/portfolio/?tech=mysql" });
+  const { c, log } = makeFilter({ href: "https://work.ngoclb.com/?tech=mysql" });
   c.onPop();
   assert.equal(c.active, "mysql");
   assert.ok(!log.some((l) => l[0] === "push"));
 });
 
 test("portfolioFilter.onPop: tech không hợp lệ ⇒ không lọc", () => {
-  const { c } = makeFilter({ href: "https://blog.ngoclb.com/portfolio/?tech=khong-co" });
+  const { c } = makeFilter({ href: "https://work.ngoclb.com/?tech=khong-co" });
   c.onPop();
   assert.equal(c.active, "");
 });
 
 test("portfolioFilter.onPop: tech chứa ký tự đặc biệt ⇒ không ném, không lọc", () => {
-  const { c } = makeFilter({ href: "https://blog.ngoclb.com/portfolio/?tech=a%22b" });
+  const { c } = makeFilter({ href: "https://work.ngoclb.com/?tech=a%22b" });
   assert.doesNotThrow(() => c.onPop());
   assert.equal(c.active, "");
 });
 
 test("portfolioFilter.init: ?tech sai ⇒ replaceState bỏ tech, không push", () => {
-  const { c, log } = makeFilter({ href: "https://blog.ngoclb.com/portfolio/?tech=khong-co&utm=1" });
+  const { c, log } = makeFilter({ href: "https://work.ngoclb.com/?tech=khong-co&utm=1" });
   c.init();
-  assert.deepEqual(JSON.parse(JSON.stringify(log)), [["replace", null, "/portfolio/?utm=1"]]);
+  assert.deepEqual(JSON.parse(JSON.stringify(log)), [["replace", null, "/?utm=1"]]);
 });
 
 test("portfolioFilter.count: đếm theo data-techs, không dựa layout", () => {
@@ -169,8 +169,98 @@ test("portfolioFilter.count: đếm theo data-techs, không dựa layout", () =>
 });
 
 test("portfolioFilter.clear: bỏ lọc rồi focus chip vừa bỏ", () => {
-  const { c, chips } = makeFilter({ techActive: "php", href: "https://blog.ngoclb.com/portfolio/?tech=php" });
+  const { c, chips } = makeFilter({ techActive: "php", href: "https://work.ngoclb.com/?tech=php" });
   c.clear();
   assert.equal(c.active, "");
   assert.equal(chips.php.focused, true);
+});
+
+// ---- theme cookie dùng chung subdomain (spec 003, US6) ----
+function fakeDoc(initialCookie = "") {
+  const writes = [];
+  const doc = {
+    documentElement: { dataset: {}, classList: { toggle() {} } },
+    addEventListener() {},
+    querySelectorAll: () => [],
+    get cookie() {
+      return initialCookie;
+    },
+    set cookie(v) {
+      writes.push(v);
+    },
+  };
+  return { doc, writes };
+}
+
+test("themeToggle.init đọc mode từ cookie", () => {
+  const { doc } = fakeDoc("a=1; theme=dark; b=2");
+  const c = loadComponents({ env: { document: doc } }).themeToggle();
+  c.init();
+  assert.equal(c.mode, "dark");
+});
+
+test("themeToggle.cycle ghi cookie Domain=ngoclb.com (https), system ⇒ xoá cookie Max-Age=0", () => {
+  const { doc, writes } = fakeDoc("");
+  const location = { protocol: "https:", hostname: "work.ngoclb.com" };
+  const c = loadComponents({ env: { document: doc, location } }).themeToggle();
+  c.init();
+  c.cycle(); // light
+  assert.match(writes[0], /^theme=light; Path=\/; Max-Age=31536000; SameSite=Lax; Secure; Domain=ngoclb\.com$/);
+  c.cycle(); // dark
+  c.cycle(); // system
+  assert.match(writes.at(-1), /^theme=; Path=\/; Max-Age=0; SameSite=Lax; Secure; Domain=ngoclb\.com$/);
+});
+
+test("themeToggle: localhost ⇒ không Domain, không Secure; cookie bị chặn ⇒ không ném", () => {
+  const { doc, writes } = fakeDoc("");
+  const c = loadComponents({ env: { document: doc, location: { protocol: "http:", hostname: "localhost" } } }).themeToggle();
+  c.cycle();
+  assert.equal(writes[0], "theme=light; Path=/; Max-Age=31536000; SameSite=Lax");
+  const blocked = { documentElement: { dataset: {}, classList: { toggle() {} } }, addEventListener() {}, querySelectorAll: () => [], get cookie() { throw new Error("blocked"); }, set cookie(v) { throw new Error("blocked"); } };
+  const b = loadComponents({ env: { document: blocked } }).themeToggle();
+  assert.doesNotThrow(() => b.init());
+  assert.doesNotThrow(() => b.cycle());
+  assert.equal(b.mode, "light");
+});
+
+// Chạy script inline của theme-script.njk với document/localStorage/location giả.
+function runThemeScript({ cookie = "", ls = {}, host = "blog.ngoclb.com", protocol = "https:", lsThrows = false, prefersDark = false } = {}) {
+  const src = /<script>([\s\S]*?)<\/script>/.exec(readFileSync("src/_includes/partials/theme-script.njk", "utf8"))[1];
+  const writes = [];
+  const classes = new Set();
+  const store = new Map(Object.entries(ls));
+  const boom = () => {
+    throw new Error("SecurityError");
+  };
+  const localStorage = lsThrows ? { getItem: boom, setItem: boom, removeItem: boom } : { getItem: (k) => store.get(k) ?? null, removeItem: (k) => store.delete(k) };
+  const document = {
+    documentElement: { dataset: {}, classList: { add: (c) => classes.add(c) } },
+    get cookie() {
+      return cookie;
+    },
+    set cookie(v) {
+      writes.push(v);
+    },
+  };
+  vm.runInNewContext(src, { document, localStorage, location: { hostname: host, protocol }, matchMedia: () => ({ matches: prefersDark }) });
+  return { writes, classes, store };
+}
+
+test("theme-script: cookie dark ⇒ class dark; cookie light ⇒ không dark dù hệ thống tối", () => {
+  assert.ok(runThemeScript({ cookie: "theme=dark" }).classes.has("dark"));
+  assert.ok(!runThemeScript({ cookie: "theme=light", prefersDark: true }).classes.has("dark"));
+  assert.ok(runThemeScript({ prefersDark: true }).classes.has("dark"));
+});
+
+test("theme-script: chỉ có localStorage.theme ⇒ ghi cookie Domain=ngoclb.com và xoá key cũ", () => {
+  const r = runThemeScript({ ls: { theme: "dark" } });
+  assert.equal(r.writes[0], "theme=dark; Path=/; Max-Age=31536000; SameSite=Lax; Secure; Domain=ngoclb.com");
+  assert.ok(!r.store.has("theme"));
+  assert.ok(r.classes.has("dark"));
+});
+
+test("theme-script: localhost ⇒ cookie không Domain/Secure; localStorage ném lỗi ⇒ không throw", () => {
+  const r = runThemeScript({ ls: { theme: "light" }, host: "localhost", protocol: "http:" });
+  assert.equal(r.writes[0], "theme=light; Path=/; Max-Age=31536000; SameSite=Lax");
+  assert.doesNotThrow(() => runThemeScript({ lsThrows: true }));
 });

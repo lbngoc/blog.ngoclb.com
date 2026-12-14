@@ -4,7 +4,7 @@ import { readFileSync, existsSync } from "node:fs";
 import site from "../src/_data/site.js";
 
 test("pagination.size của index.njk bằng site.postsPerPage (= 12)", () => {
-  const fm = readFileSync("src/pages/index.njk", "utf8");
+  const fm = readFileSync("src/sites/blog/index.njk", "utf8");
   const size = Number(/pagination:[\s\S]*?size:\s*(\d+)/.exec(fm)?.[1]);
   assert.equal(site.postsPerPage, 12);
   assert.equal(size, site.postsPerPage);

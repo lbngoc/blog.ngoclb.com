@@ -1,0 +1,16 @@
+{#- 3 project mới nhất (link sang work.ngoclb.com). Chỉ ở layout listing của blog. biến: widgetClass -#}
+{%- set recent = collections.projects | head(3) %}
+{%- if recent.length %}
+<section aria-labelledby="w-recent-work" data-widget="recent-work" class="{{ widgetClass }}">
+  <h2 id="w-recent-work" class="mb-2 text-sm font-semibold uppercase tracking-wide">Recent work</h2>
+  <ul class="space-y-3 text-sm">
+    {%- for project in recent %}
+    {%- set feat = project | featured %}
+    <li><a href="{{ project.data.workUrl }}" class="flex items-center gap-3 hover:underline focus-visible:underline">
+      {%- if feat %}<img src="{{ feat.src }}" alt="" width="64" height="48" loading="lazy" class="h-12 w-16 shrink-0 rounded bg-neutral-100 object-cover object-top dark:bg-neutral-800">{% endif %}
+      <span class="min-w-0">{{ project.data.title }} · {{ project.date.getFullYear() }}<span aria-hidden="true"> ↗</span><span class="sr-only"> (opens work.ngoclb.com)</span></span></a></li>
+    {%- endfor %}
+  </ul>
+  <p class="mt-3 text-sm"><a href="{{ site.sites.work.origin }}/" class="underline">All work<span aria-hidden="true"> ↗</span><span class="sr-only"> (opens work.ngoclb.com)</span></a></p>
+</section>
+{%- endif %}

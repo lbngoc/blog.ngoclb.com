@@ -5,7 +5,9 @@
   {%- set collapsible = true %}{% set widgetClass = "" %}
   {% include "partials/sidebar/categories.njk" %}
   {% include "partials/sidebar/series.njk" %}
-  {%- set collapsible = false %}{% set widgetClass = "hidden lg:block" %}
+  {%- set collapsible = false %}{% set widgetClass = "" %}
+  {% include "partials/sidebar/recent-work.njk" %}
+  {%- set widgetClass = "hidden lg:block" %}
   {% include "partials/sidebar/popular.njk" %}
   {% include "partials/sidebar/top-tags.njk" %}
 </div>

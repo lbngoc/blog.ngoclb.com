@@ -1,0 +1,31 @@
+---
+layout: layouts/base.njk
+pagination:
+  data: collections.terms
+  size: 1
+  alias: term
+permalink: "{{ term.url }}"
+eleventyExcludeFromCollections: true
+eleventyComputed:
+  title: "{{ term.name }}"
+  description: "{{ term.description or ('Projects by Ngoc Luong built with ' + term.name + '.') }}"
+---
+<main id="main" class="mx-auto max-w-6xl px-4 py-8">
+  <p class="text-sm"><a href="/technologies/" class="underline">Technologies</a></p>
+  <div class="mt-1 mb-4 flex items-center justify-between gap-4">
+    <h1 class="text-3xl font-bold tracking-tight">{{ term.name }}</h1>
+    {%- if term.items.length > 1 %}{% include "partials/view-toggle.njk" %}{% endif %}
+  </div>
+  {%- if term.description %}
+  <p class="mb-6 max-w-prose text-lg text-neutral-700 dark:text-neutral-300">{{ term.description }}</p>
+  {%- endif %}
+  {%- if term.items.length %}
+  <div data-listing class="grid gap-6 md:grid-cols-2 xl:grid-cols-3 list-view:grid-cols-1 list-view:gap-4">
+    {%- for item in term.items %}
+    {%- set project = item %}{% include "partials/project-card.njk" %}
+    {%- endfor %}
+  </div>
+  {%- else %}
+  <p class="text-neutral-600 dark:text-neutral-400">Nothing here yet.</p>
+  {%- endif %}
+</main>

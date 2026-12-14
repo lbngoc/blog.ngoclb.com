@@ -1,5 +1,11 @@
-// Quyết định redirect cho domain cũ ngoclb.com / www.ngoclb.com (url-contract §4): luôn đúng 1 bước.
+// Quyết định redirect cho domain cũ (url-contract §5–§6): luôn đúng 1 bước tới đích cuối.
+//  - ngoclb.com / www: legacy → alias (đích tuyệt đối: blog/work/about) → blog cùng path
+//  - luongbaongoc.com / www: repo app → apps.ngoclb.com, CV cũ → about/cv.pdf, còn lại → about
 export const BLOG_ORIGIN = "https://blog.ngoclb.com";
+export const ABOUT_ORIGIN = "https://about.ngoclb.com";
+export const APPS_ORIGIN = "https://apps.ngoclb.com";
+const LUONGBAONGOC = new Set(["luongbaongoc.com", "www.luongbaongoc.com"]);
+const OLD_CV = "/CV_NgocLB_202104.pdf";
 
 const noSlash = (p) => (p.length > 1 && p.endsWith("/") ? p.slice(0, -1) : p);
 
@@ -23,14 +29,26 @@ function withQuery(target, search) {
   return target + (target.includes("?") ? "&" : "?") + search.slice(1);
 }
 
+function resolveLuongbaongoc(path, search, appRepos) {
+  if (path === OLD_CV) return { status: 301, location: `${ABOUT_ORIGIN}/cv.pdf${search}` };
+  const repo = path.split("/")[1];
+  if (repo && appRepos.includes(repo)) {
+    const target = path === `/${repo}` ? `${path}/` : path;
+    return { status: 301, location: `${APPS_ORIGIN}${target}${search}` };
+  }
+  return { status: 301, location: `${ABOUT_ORIGIN}/${search}` };
+}
+
 /**
  * @param url     đường dẫn (+query) hoặc URL đầy đủ của request
- * @param rules   { legacy: [{from,to,status,external}], aliases: [{from,to}] }
+ * @param rules   { legacy: [{from,to,status,external}], aliases: [{from,to (URL tuyệt đối)}], appRepos: string[] }
+ * @param host    hostname của request (mặc định lấy từ `url`, hoặc ngoclb.com khi `url` chỉ là đường dẫn)
  * @returns       { status, location }
  */
-export function resolve(url, { legacy = [], aliases = [] }) {
+export function resolve(url, { legacy = [], aliases = [], appRepos = [] }, host) {
   const u = new URL(url, "https://ngoclb.com");
   const path = u.pathname;
+  if (LUONGBAONGOC.has((host ?? u.hostname).toLowerCase())) return resolveLuongbaongoc(path, u.search, appRepos);
 
   for (const rule of legacy) {
     const splat = matchLegacy(path, rule);
@@ -45,7 +63,7 @@ export function resolve(url, { legacy = [], aliases = [] }) {
   const alias = aliases.find((a) =>
     a.from.includes(":") ? matchPlaceholder(path, a.from) : noSlash(a.from) === noSlash(path),
   );
-  if (alias) return { status: 301, location: withQuery(BLOG_ORIGIN + alias.to, u.search) };
+  if (alias) return { status: 301, location: withQuery(alias.to, u.search) };
 
   // path không có phần mở rộng và không kết thúc bằng `/` ⇒ thêm `/` luôn, tránh bước 308 của Pages
   const last = path.split("/").pop();

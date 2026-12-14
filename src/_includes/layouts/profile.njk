@@ -1,0 +1,90 @@
+{% extends "layouts/base.njk" %}
+{%- from "partials/icons.njk" import icon -%}
+{% block main %}
+<main id="main" class="mx-auto max-w-3xl space-y-12 px-4 py-8">
+  <section data-section="intro" aria-labelledby="about-title" class="flex flex-col gap-6 sm:flex-row sm:items-start">
+    {%- if profile.avatar %}
+    <img src="{{ profile.avatar }}" alt="Portrait of {{ profile.name }}" width="160" height="160" class="h-32 w-32 shrink-0 rounded-full object-cover sm:h-40 sm:w-40">
+    {%- endif %}
+    <div class="min-w-0">
+      <h1 id="about-title" class="text-3xl font-bold tracking-tight sm:text-4xl">{{ profile.name }}</h1>
+      <p class="mt-1 text-lg text-neutral-700 dark:text-neutral-300">{{ profile.role }}{% if profile.location %} · {{ profile.location }}{% endif %}</p>
+      <p class="mt-1 text-neutral-700 dark:text-neutral-300">{{ profile.tagline }}</p>
+      <div class="prose mt-4 max-w-none dark:prose-invert">{{ content | safe }}</div>
+      <p class="mt-5"><a href="{{ profile.cvFile }}" class="inline-flex min-h-11 items-center rounded-md bg-primary-600 px-4 py-2 font-medium text-white hover:bg-primary-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600">Download CV (PDF)</a></p>
+    </div>
+  </section>
+
+  {%- if profile.now %}
+  <section data-section="now" aria-labelledby="now-title">
+    <h2 id="now-title" class="mb-3 text-xl font-semibold">What I'm doing now</h2>
+    <p class="text-neutral-800 dark:text-neutral-200">{{ profile.now }}</p>
+  </section>
+  {%- endif %}
+
+  {%- if profile.skills.length %}
+  <section data-section="skills" aria-labelledby="skills-title">
+    <h2 id="skills-title" class="mb-3 text-xl font-semibold">Skills</h2>
+    <dl class="space-y-4">
+      {%- for g in profile.skills %}
+      <div>
+        <dt class="text-sm font-semibold text-neutral-700 dark:text-neutral-300">{{ g.group }}</dt>
+        <dd class="mt-1"><ul class="flex flex-wrap gap-2 text-sm">
+          {%- for item in g.items %}<li class="rounded bg-neutral-100 px-2 py-1 dark:bg-neutral-800">{{ item }}</li>{% endfor %}
+        </ul></dd>
+      </div>
+      {%- endfor %}
+    </dl>
+  </section>
+  {%- endif %}
+
+  {%- if profile.experience.length %}
+  <section data-section="experience" aria-labelledby="experience-title">
+    <h2 id="experience-title" class="mb-3 text-xl font-semibold">Experience</h2>
+    <ol class="space-y-6 border-l border-neutral-300 pl-5 dark:border-neutral-700">
+      {%- for e in profile.experience %}
+      <li>
+        <p class="text-sm text-neutral-600 dark:text-neutral-400">{{ e.start }} – {% if e.end %}{{ e.end }}{% elif e.current %}Present{% endif %}</p>
+        <p class="font-semibold">{{ e.role }} · {{ e.org }}</p>
+        {%- if e.summary %}<p class="mt-1 text-neutral-700 dark:text-neutral-300">{{ e.summary }}</p>{% endif %}
+        {%- if e.projects.length %}
+        <ul class="mt-2 flex flex-wrap gap-2 text-sm">
+          {%- for slug in e.projects %}
+          {%- for p in collections.projects %}{% if p.data.workUrl == (site.sites.work.origin + "/" + slug + "/") %}
+          <li><a href="{{ p.data.workUrl }}" class="underline">{{ p.data.title }}<span aria-hidden="true"> ↗</span><span class="sr-only"> (opens work.ngoclb.com)</span></a></li>
+          {%- endif %}{% endfor %}
+          {%- endfor %}
+        </ul>
+        {%- endif %}
+      </li>
+      {%- endfor %}
+    </ol>
+    {%- if profile.education.length %}
+    <h3 class="mt-8 mb-2 font-semibold">Education</h3>
+    <ul class="space-y-1">
+      {%- for ed in profile.education %}<li>{{ ed.start }} – {{ ed.end }} · {{ ed.school }}{% if ed.degree %} — {{ ed.degree }}{% endif %}</li>{% endfor %}
+    </ul>
+    {%- endif %}
+  </section>
+  {%- endif %}
+
+  {%- if profile.uses.length %}
+  <section data-section="uses" aria-labelledby="uses-title">
+    <h2 id="uses-title" class="mb-3 text-xl font-semibold">Uses</h2>
+    {%- for g in profile.uses %}
+    <h3 class="mt-3 text-sm font-semibold text-neutral-700 dark:text-neutral-300">{{ g.group }}</h3>
+    <ul class="mt-1 list-disc pl-5">{% for i in g.items %}<li>{{ i.name }}{% if i.note %} — {{ i.note }}{% endif %}</li>{% endfor %}</ul>
+    {%- endfor %}
+  </section>
+  {%- endif %}
+
+  <section data-section="contact" aria-labelledby="contact-title">
+    <h2 id="contact-title" class="mb-3 text-xl font-semibold">Contact</h2>
+    <ul class="space-y-1">
+      <li><a href="mailto:{{ profile.email }}" class="underline">{{ profile.email }}</a></li>
+      {%- for s in profile.social %}<li><a href="{{ s.url }}" rel="me noopener" class="underline">{{ s.label }}</a></li>{% endfor %}
+    </ul>
+    <p class="mt-4 flex flex-wrap gap-4"><a href="{{ site.sites.blog.origin }}/" class="underline">Read the blog</a> <a href="{{ site.sites.work.origin }}/" class="underline">See my work</a></p>
+  </section>
+</main>
+{% endblock %}

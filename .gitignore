@@ -11,9 +11,6 @@ _site/
 .claude/settings.local.json
 .claude/plans/
 
-# legacy-domain (sinh tự động)
-legacy-domain/functions/_rules.js
-legacy-domain/public/
 
 # Export Disqus và khoá service account GA4 — không bao giờ commit
 *disqus*.xml

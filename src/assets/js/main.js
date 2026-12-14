@@ -3,12 +3,41 @@ document.addEventListener("alpine:init", () => {
   const root = document.documentElement;
   const mq = window.matchMedia("(prefers-color-scheme: dark)");
 
+  // Theme lưu ở cookie `theme=light|dark` phạm vi `.ngoclb.com` để blog/work/about dùng chung (thiếu cookie = theo hệ thống).
+  // Thuộc tính khớp script inline trong partials/theme-script.njk. Cookie bị chặn ⇒ chỉ đổi trong phiên.
+  const themeCookie = {
+    attrs(maxAge) {
+      let s = `; Path=/; Max-Age=${maxAge}; SameSite=Lax`;
+      try {
+        if (location.protocol === "https:") s += "; Secure";
+        if (/(^|\.)ngoclb\.com$/.test(location.hostname)) s += "; Domain=ngoclb.com";
+      } catch {}
+      return s;
+    },
+    read() {
+      try {
+        const m = /(?:^|; )theme=(light|dark)(?:;|$)/.exec(document.cookie || "");
+        return m ? m[1] : null;
+      } catch {
+        return null;
+      }
+    },
+    write(mode) {
+      try {
+        document.cookie = `theme=${mode}${this.attrs(31536000)}`;
+      } catch {}
+    },
+    clear() {
+      try {
+        document.cookie = `theme=${this.attrs(0)}`;
+      } catch {}
+    },
+  };
+
   Alpine.data("themeToggle", () => ({
     mode: "system",
     init() {
-      try {
-        this.mode = localStorage.getItem("theme") || "system";
-      } catch {} // storage bị chặn (Safari "Block all cookies"): theo hệ thống, không nhớ
+      this.mode = themeCookie.read() || "system";
       mq.addEventListener("change", () => this.apply());
     },
     apply() {
@@ -18,10 +47,8 @@ document.addEventListener("alpine:init", () => {
     },
     cycle() {
       this.mode = { system: "light", light: "dark", dark: "system" }[this.mode];
-      try {
-        if (this.mode === "system") localStorage.removeItem("theme");
-        else localStorage.setItem("theme", this.mode);
-      } catch {}
+      if (this.mode === "system") themeCookie.clear();
+      else themeCookie.write(this.mode);
       this.apply();
     },
     get label() {
@@ -102,7 +129,7 @@ document.addEventListener("alpine:init", () => {
     },
   }));
 
-  // Hộp thoại chi tiết project trên /portfolio/: fetch trang riêng, trích [data-project-detail], showModal + pushState.
+  // Hộp thoại chi tiết project trên trang chủ work (`/`): fetch trang riêng, trích [data-project-detail], showModal + pushState.
   Alpine.data("projectDialog", () => {
     const cache = new Map();
     const fetchDetail = (url) => {
@@ -197,7 +224,7 @@ document.addEventListener("alpine:init", () => {
   const countCards = (scope, active) =>
     [...scope.querySelectorAll("[data-card]")].filter((el) => !active || (el.dataset.techs || "").split(" ").includes(active)).length;
 
-  // Bộ lọc công nghệ của /portfolio/ (spec 005). Nguồn trạng thái duy nhất: `active`, phản chiếu lên
+  // Bộ lọc công nghệ của trang chủ work (spec 005). Nguồn trạng thái duy nhất: `active`, phản chiếu lên
   // <html data-tech-active> (CSS build-time ẩn/hiện), ?tech= và lịch sử. Mọi truy vấn DOM qua `document` vì
   // `$root`/`$refs` bị giới hạn theo x-data lồng nhau (projectDialog).
   Alpine.data("portfolioFilter", () => {
@@ -290,7 +317,7 @@ document.addEventListener("alpine:init", () => {
     };
   });
 
-  // Thanh năm của timeline /portfolio/: đánh dấu năm đang xem, cuộn mượt khi bấm. Ẩn/hiện theo bộ lọc do CSS (data-techs).
+  // Thanh năm của timeline trang chủ work: đánh dấu năm đang xem, cuộn mượt khi bấm. Ẩn/hiện theo bộ lọc do CSS (data-techs).
   Alpine.data("yearSpy", () => ({
     jump(year) {
       const sec = document.getElementById(`y-${year}`);

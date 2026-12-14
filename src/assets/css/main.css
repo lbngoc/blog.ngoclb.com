@@ -122,3 +122,9 @@ a.aspect-video > picture { display: contents; }
 
 /* URL/chuỗi dài không ngắt được không được làm tràn ngang (320px) */
 .prose, article h1, .toc { overflow-wrap: anywhere; }
+
+@media print {
+  header, footer, [x-data="backToTop"], [data-section="contact"] p:last-child { display: none !important; }
+  main { max-width: none !important; padding: 0 !important; }
+  a { color: inherit; text-decoration: none; }
+}

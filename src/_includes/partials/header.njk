@@ -1,12 +1,11 @@
 <header class="sticky top-0 z-40 border-b border-neutral-200 bg-white/90 backdrop-blur dark:border-neutral-800 dark:bg-neutral-950/90" x-data="{ open: false }" x-on:keydown.escape="open = false">
   <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-2">
-    <a href="/" class="text-xl font-bold tracking-tight text-neutral-900 dark:text-neutral-50">⌈ {{ site.title }} ⌋</a>
+    <a href="{{ site.url }}/" class="text-xl font-bold tracking-tight text-neutral-900 dark:text-neutral-50">⌈ {{ site.title }} ⌋</a>
     <div class="flex items-center gap-1">
       <nav aria-label="Main" class="hidden sm:block">
         <ul class="flex items-center gap-1">
-          {%- set cur = page.url | string %}
           {%- for item in site.menu %}
-          <li><a href="{{ item.url }}" class="rounded-md px-3 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-800"{% if cur == item.url or (item.url != "/" and cur.indexOf(item.url) == 0) %} aria-current="page"{% endif %}>{{ item.name }}</a></li>
+          <li><a href="{{ item.url }}" class="rounded-md px-3 py-2 text-sm font-medium hover:bg-neutral-100 dark:hover:bg-neutral-800 {{ 'bg-neutral-100 font-bold text-neutral-900 dark:bg-neutral-800 dark:text-white' if item.current else 'text-neutral-700 dark:text-neutral-200' }}"{% if item.current %} aria-current="{{ 'page' if page.url == '/' else 'true' }}"{% endif %}>{{ item.name }}</a></li>
           {%- endfor %}
         </ul>
       </nav>
@@ -19,7 +18,7 @@
   <nav id="mobile-menu" aria-label="Mobile" x-show="open" x-cloak class="border-t border-neutral-200 px-4 py-2 sm:hidden dark:border-neutral-800">
     <ul>
       {%- for item in site.menu %}
-      <li><a href="{{ item.url }}" class="block rounded-md px-3 py-3 font-medium hover:bg-neutral-100 dark:hover:bg-neutral-800">{{ item.name }}</a></li>
+      <li><a href="{{ item.url }}" class="block rounded-md px-3 py-3 font-medium hover:bg-neutral-100 dark:hover:bg-neutral-800{% if item.current %} bg-neutral-100 font-bold dark:bg-neutral-800{% endif %}"{% if item.current %} aria-current="{{ 'page' if page.url == '/' else 'true' }}"{% endif %}>{{ item.name }}</a></li>
       {%- endfor %}
     </ul>
   </nav>

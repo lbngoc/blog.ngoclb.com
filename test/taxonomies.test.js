@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { buildTaxonomies, TAXONOMIES } from "../lib/collections/taxonomies.js";
 
 const post = (title, date, data = {}) => ({ url: `/p/${title}/`, date: new Date(date), data: { title, ...data } });
-const project = (title, date, technologies) => ({ url: `/project/${title}/`, date: new Date(date), data: { title, technologies } });
+const project = (title, date, technologies) => ({ url: `/${title}/`, date: new Date(date), data: { title, technologies } });
 
 test("gom term từ bài và technologies của project, slug = hugoUrlize(name)", () => {
   const posts = [
@@ -52,4 +52,16 @@ test("term trong termData (alias/mô tả) được gộp, kể cả khi chưa c
   assert.equal(dev.description, "d");
   assert.deepEqual(dev.aliases, ["/tags/developer-tools/"]);
   assert.ok(taxonomies.tags.find((t) => t.slug === "index"));
+});
+
+test("taxonomy theo site: work chỉ technologies (từ project), blog không có technologies", () => {
+  const posts = [post("a", "2020-01-01", { tags: ["css"], technologies: ["Nope"] })];
+  const projects = [project("p1", "2019-01-01", ["PHP"])];
+  const work = buildTaxonomies([], projects, {}, [], ["technologies"]);
+  assert.deepEqual(Object.keys(work.taxonomies), ["technologies"]);
+  assert.deepEqual(work.flatTerms.map((t) => t.url), ["/technologies/php/"]);
+  const blog = buildTaxonomies(posts, projects, {}, [], ["categories", "tags", "series", "authors"]);
+  assert.deepEqual(Object.keys(blog.taxonomies).sort(), ["authors", "categories", "series", "tags"]);
+  assert.ok(!blog.flatTerms.some((t) => t.taxonomy === "technologies"));
+  assert.deepEqual(buildTaxonomies(posts, projects, {}, [], []).flatTerms, []);
 });

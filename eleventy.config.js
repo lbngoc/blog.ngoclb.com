@@ -26,13 +26,17 @@ import { createMarkdown } from "./lib/markdown/index.js";
 import { sidebarCategories, seriesList, topTags, popularPosts, relatedPosts, seriesProgress, buildAliasMap } from "./lib/collections/sidebar.js";
 import { normalizePath } from "./lib/url/normalize-path.js";
 import { readFileSync } from "node:fs";
+import profile from "./src/_data/profile.js";
+import SITES, { currentSite } from "./src/_data/sites.js";
 
 export default function (eleventyConfig) {
+  const SITE = currentSite(); // thiếu / sai biến SITE ⇒ ném lỗi, build dừng
   eleventyConfig.ignores.add("specs/**");
   eleventyConfig.ignores.add("scripts/**");
   eleventyConfig.ignores.add("lib/**");
   eleventyConfig.ignores.add("test/**");
   eleventyConfig.ignores.add("legacy/**");
+  eleventyConfig.ignores.add("assets/**");
   eleventyConfig.ignores.add("legacy-domain/**");
   eleventyConfig.ignores.add("content/images/**");
   eleventyConfig.ignores.add("content/static/**");
@@ -44,6 +48,14 @@ export default function (eleventyConfig) {
   eleventyConfig.ignores.add(".claude/**");
   eleventyConfig.ignores.add(".memsearch/**");
 
+  // Template của site khác và content không thuộc site này. content/projects luôn được đọc (blog: "Recent work",
+  // about: link kinh nghiệm → work) nên không ignore; permalink của project do projects.11tydata.js quyết định.
+  for (const other of Object.values(SITES)) {
+    if (other.key === SITE.key) continue;
+    eleventyConfig.ignores.add(`${other.templates}**`);
+    for (const dir of other.content) if (dir !== "content/projects") eleventyConfig.ignores.add(`${dir}/**`);
+  }
+
   eleventyConfig.addWatchTarget("src/assets/");
   eleventyConfig.addPassthroughCopy({ "src/assets/js": "assets/js" });
   eleventyConfig.addPassthroughCopy({
@@ -51,7 +63,9 @@ export default function (eleventyConfig) {
   });
 
   eleventyConfig.addPassthroughCopy({ "content/static": "/" });
-  eleventyConfig.addPassthroughCopy({ "content/images": "/images" });
+  // Ảnh bài/project: blog (bài + thumbnail "Recent work") và work. About chỉ có ảnh chân dung (thêm ở profile).
+  if (SITE.key !== "about") eleventyConfig.addPassthroughCopy({ "content/images": "/images" });
+  else if (profile.avatar) eleventyConfig.addPassthroughCopy({ [`content${profile.avatar}`]: profile.avatar });
 
   eleventyConfig.addFilter("groupByYear", groupByYear);
   eleventyConfig.addFilter("techFilterTerms", techFilterTerms);
@@ -59,7 +73,7 @@ export default function (eleventyConfig) {
   eleventyConfig.addCollection("projects", projectsCollection);
 
   const taxonomyTitles = { categories: "Categories", tags: "Tags", series: "Series", technologies: "Technologies", authors: "Authors" };
-  const built = (api) => buildTaxonomies(postsCollection(api), projectsCollection(api), termData(), parseLegacy());
+  const built = (api) => buildTaxonomies(postsCollection(api), projectsCollection(api), termData(), parseLegacy(), SITE.taxonomies);
   eleventyConfig.addCollection("taxonomies", (api) =>
     Object.entries(built(api).taxonomies).map(([key, terms]) => ({ key, title: taxonomyTitles[key], url: `/${key}/`, terms })),
   );
@@ -94,7 +108,7 @@ export default function (eleventyConfig) {
     formats: ["avif", "webp", "auto"],
     widths: [480, 800, 1200, "auto"],
     urlPath: "/img/",
-    outputDir: "_site/img/",
+    outputDir: `${SITE.outDir}/img/`,
     svgShortCircuit: true,
     failOnError: false,
     sharpOptions: { animated: true, limitInputPixels: false },
@@ -141,7 +155,7 @@ export default function (eleventyConfig) {
     htmlTemplateEngine: "njk",
     dir: {
       input: ".",
-      output: "_site",
+      output: SITE.outDir,
       includes: "src/_includes",
       data: "src/_data",
     },

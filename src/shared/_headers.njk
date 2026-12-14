@@ -15,3 +15,8 @@ eleventyExcludeFromCollections: true
 
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+{%- if site.key == "about" %}
+
+/cv.pdf
+  Content-Disposition: inline; filename="NgocLuong-CV.pdf"
+{%- endif %}

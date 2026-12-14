@@ -1,11 +1,15 @@
 #!/usr/bin/env node
-// Gắn `?v=<hash>` vào tham chiếu `/assets/*` trong mọi trang HTML của _site. Chạy sau tailwind (build:blog), vì
+// Gắn `?v=<hash>` vào tham chiếu `/assets/*` trong mọi trang HTML của _site. Chạy sau tailwind (build:<site>), vì
 // main.css chỉ có sau bước đó. Xem lib/fingerprint.js.
 import { readFileSync, writeFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { assetHasher, fingerprintHtml } from "../lib/fingerprint.js";
 
-const SITE = process.argv[2] ?? "_site";
+const SITE = process.argv[2];
+if (!SITE) {
+  console.error("fingerprint: cần đối số thư mục output (vd _site/blog)");
+  process.exit(1);
+}
 if (!existsSync(SITE)) {
   console.error(`fingerprint: thiếu thư mục ${SITE}`);
   process.exit(1);

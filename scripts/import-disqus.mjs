@@ -314,7 +314,7 @@ async function main() {
   };
   if (!opts.export) die(2, "Dùng: node scripts/import-disqus.mjs --export <disqus-export.xml> [--dry-run] [--limit N] [--allow-unmapped]");
   if (!existsSync(opts.export)) die(2, `Không thấy file export: ${opts.export}`);
-  if (!existsSync("_site")) die(2, "Chưa có _site — chạy `npm run build:blog` trước");
+  if (!existsSync("_site/blog")) die(2, "Chưa có _site — chạy `npm run build:blog` trước");
   const site = (await import("../src/_data/site.js")).default;
   const c = site.comments;
   if (!c?.repo) die(2, "site.comments.repo thiếu trong src/_data/site.js");
@@ -324,8 +324,8 @@ async function main() {
     if (!token) die(2, "Thiếu biến môi trường GITHUB_TOKEN_BOT");
   }
 
-  const redirects = readRedirects("_site/_redirects");
-  const exists = (p) => existsSync(join("_site", decodeURI(p), "index.html"));
+  const redirects = readRedirects("_site/blog/_redirects");
+  const exists = (p) => existsSync(join("_site/blog", decodeURI(p), "index.html"));
   const plan = planImport(parseExport(readFileSync(opts.export, "utf8")), (p) => resolvePost(p, redirects, exists));
   const unmappedBlocks = plan.unmapped.length > 0 && !opts.allowUnmapped;
 

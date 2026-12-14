@@ -1,8 +1,8 @@
 ---
 layout: layouts/base.njk
-permalink: /portfolio/
-title: Portfolio
-description: Projects completed by ngoclb — web, WordPress and mobile apps. Filter by technology.
+permalink: /
+title: Work
+description: Selected projects by Ngoc Luong — web, WordPress and mobile apps. Filter by technology.
 ---
 {%- from "partials/icons.njk" import icon -%}
 {%- set chips = collections.taxonomies | termsOf("technologies") | techFilterTerms %}
@@ -11,7 +11,7 @@ description: Projects completed by ngoclb — web, WordPress and mobile apps. Fi
 <main id="main" class="mx-auto max-w-6xl px-4 py-8" x-data="portfolioFilter" x-on:popstate.window="onPop()">
   <script>(function(){try{var s=(new URLSearchParams(location.search).get("tech")||"").toLowerCase();if(s&&{{ slugs | dump | safe }}.indexOf(s)>-1)document.documentElement.dataset.techActive=s}catch(e){}})()</script>
   <style>{% for t in chips %}[data-tech-active="{{ t.slug }}"] [data-techs]:not([data-techs~="{{ t.slug }}"]){display:none}{% endfor %}@media (min-width:64rem){ {% for t in chips %}{% if t.rank >= 8 %}[data-tech-active="{{ t.slug }}"] [data-chip-li="{{ t.slug }}"]{display:list-item}{% endif %}{% endfor %} }[data-filter-status]{display:none}[data-tech-active] [data-filter-status]{display:flex}</style>
-  <h1 class="mb-2 text-3xl font-bold tracking-tight">Portfolio</h1>
+  <h1 class="mb-2 text-3xl font-bold tracking-tight">Work</h1>
   <p class="mb-6 text-neutral-700 dark:text-neutral-300">Completed projects, newest first. Pick a technology to filter.</p>
   <p role="status" data-live class="sr-only"></p>
   <div class="lg:grid lg:grid-cols-[12rem_minmax(0,42rem)] lg:justify-center lg:gap-8">

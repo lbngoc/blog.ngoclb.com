@@ -1,3 +1,6 @@
+import SITES, { currentSite } from "./sites.js";
+
+const current = currentSite();
 const ga = process.env.GA4_ID;
 let ga4Id = null;
 if (ga) {
@@ -6,17 +9,18 @@ if (ga) {
 }
 
 export default {
-  url: "https://blog.ngoclb.com",
+  key: current.key,
+  name: current.name,
+  url: current.origin,
+  feed: current.feed,
+  sites: SITES,
   title: "ngoclb",
-  description: "Fullstack Developer and Freelancer",
+  description: current.description,
   author: "ngoclb",
   lang: "en",
   dateFormat: "January 2, 2006",
-  menu: [
-    { name: "Home", url: "/" },
-    { name: "Portfolio", url: "/portfolio/" },
-    { name: "About", url: "/about/" },
-  ],
+  // Menu chung 3 site: URL tuyệt đối từ registry, đánh dấu site hiện tại.
+  menu: Object.values(SITES).map((s) => ({ name: s.name, url: `${s.origin}/`, key: s.key, current: s.key === current.key })),
   social: {
     email: "hi@ngoclb.com",
     linkedin: "https://www.linkedin.com/in/ngoclb/",
@@ -24,7 +28,7 @@ export default {
     github: "https://github.com/lbngoc",
     rss: "/index.xml",
   },
-  copyright: `Copyright © 2008–${new Date().getFullYear()}, <strong>⌈ ngoclb ⌋</strong> by <a href="https://luongbaongoc.com">Ngoc Luong</a>. All rights reserved.`,
+  copyright: `Copyright © 2008–${new Date().getFullYear()}, <strong>⌈ ngoclb ⌋</strong> by <a href="https://about.ngoclb.com/">Ngoc Luong</a>. All rights reserved.`,
   homepageImage: "/images/homepage-image.jpg",
   // giscus (Discussions của repo site, category "Comments"). ID không phải secret. Thiếu repoId/categoryId ⇒
   // commentsEnabled = false, ẩn khu bình luận.
@@ -51,6 +55,6 @@ export default {
   postsPerPage: 12,
   get commentsEnabled() {
     const c = this.comments;
-    return !!(c.provider && c.repoId && c.categoryId);
+    return !!(current.comments && c.provider && c.repoId && c.categoryId);
   },
 };

@@ -4,15 +4,23 @@ import { resolve } from "../legacy-domain/lib/resolve.js";
 import { parseLegacy } from "../src/_data/legacyRedirects.js";
 
 const legacy = parseLegacy();
-const aliases = [
-  { from: "/contact", to: "/about/" },
-  { from: "/post", to: "/" },
-  { from: "/page/1", to: "/" },
-  { from: "/:section/index.xml", to: "/index.xml" },
-  { from: "/:tax/:term/index.xml", to: "/index.xml" },
-];
-const r = (u) => resolve(u, { legacy, aliases });
 const BLOG = "https://blog.ngoclb.com";
+const WORK = "https://work.ngoclb.com";
+const ABOUT = "https://about.ngoclb.com";
+// Đích tuyệt đối như legacy-domain/generate-rules.mjs sinh từ _site/blog/_redirects.
+const aliases = [
+  { from: "/contact", to: `${ABOUT}/` },
+  { from: "/about", to: `${ABOUT}/` },
+  { from: "/portfolio", to: `${WORK}/` },
+  { from: "/project/auto-rater", to: `${WORK}/auto-rater/` },
+  { from: "/technologies/wordpress", to: `${WORK}/technologies/wordpress/` },
+  { from: "/post", to: `${BLOG}/` },
+  { from: "/page/1", to: `${BLOG}/` },
+  { from: "/:section/index.xml", to: `${BLOG}/index.xml` },
+  { from: "/:tax/:term/index.xml", to: `${BLOG}/index.xml` },
+];
+const appRepos = ["ionic-pos-app", "releases-catalog", "simple-layout-app-release-packages", "website-templates"];
+const r = (u, host) => resolve(u, { legacy, aliases, appRepos }, host);
 
 test("affiliate → 302 thẳng đối tác", () => {
   assert.deepEqual(r("/vultr-vps"), { status: 302, location: "https://www.vultr.com/?ref=6922713-3B" });
@@ -40,9 +48,33 @@ test("trang chủ → 301 blog", () => {
   assert.deepEqual(r("/"), { status: 301, location: `${BLOG}/` });
 });
 
-test("alias đi thẳng URL chuẩn (1 bước)", () => {
-  assert.deepEqual(r("/contact/"), { status: 301, location: `${BLOG}/about/` });
-  assert.deepEqual(r("/contact"), { status: 301, location: `${BLOG}/about/` });
+test("alias đi thẳng đích cuối trên work/about (1 bước)", () => {
+  assert.deepEqual(r("/contact/"), { status: 301, location: `${ABOUT}/` });
+  assert.deepEqual(r("/contact"), { status: 301, location: `${ABOUT}/` });
+  assert.deepEqual(r("/project/auto-rater/"), { status: 301, location: `${WORK}/auto-rater/` });
+  assert.deepEqual(r("/technologies/wordpress/"), { status: 301, location: `${WORK}/technologies/wordpress/` });
+  assert.deepEqual(r("/portfolio/?tech=php"), { status: 301, location: `${WORK}/?tech=php` });
+});
+
+test("host luongbaongoc.com: về about, CV cũ, repo app → apps.ngoclb.com", () => {
+  for (const host of ["luongbaongoc.com", "www.luongbaongoc.com"]) {
+    assert.deepEqual(r("/", host), { status: 301, location: `${ABOUT}/` });
+    assert.deepEqual(r("/bat-ky/gi?x=1", host), { status: 301, location: `${ABOUT}/?x=1` });
+    assert.deepEqual(r("/CV_NgocLB_202104.pdf", host), { status: 301, location: `${ABOUT}/cv.pdf` });
+    assert.deepEqual(r("/ionic-pos-app/docs/?a=1", host), { status: 301, location: "https://apps.ngoclb.com/ionic-pos-app/docs/?a=1" });
+    assert.deepEqual(r("/ionic-pos-app", host), { status: 301, location: "https://apps.ngoclb.com/ionic-pos-app/" });
+    assert.deepEqual(r("/website-templates/x.html", host), { status: 301, location: "https://apps.ngoclb.com/website-templates/x.html" });
+    assert.deepEqual(r("/ionic-pos-app-khac/", host), { status: 301, location: `${ABOUT}/` }); // chỉ khớp nguyên tên repo
+  }
+  assert.deepEqual(r("https://luongbaongoc.com/releases-catalog/"), { status: 301, location: "https://apps.ngoclb.com/releases-catalog/" });
+});
+
+test("không đích nào là URL blog đã chuyển (/project/, /about/, /portfolio/, /technologies/)", () => {
+  const moved = /^https:\/\/blog\.ngoclb\.com\/(project|projects|about|contact|portfolio|technologies)(\/|$)/;
+  for (const path of ["/contact", "/about", "/portfolio", "/project/auto-rater", "/technologies/wordpress"]) {
+    assert.doesNotMatch(r(path).location, moved);
+  }
+  for (const host of ["luongbaongoc.com", "www.luongbaongoc.com"]) for (const path of ["/", "/x", "/ionic-pos-app"]) assert.doesNotMatch(r(path, host).location, moved);
 });
 
 test("rule legacy nội bộ → 301 blog", () => {
