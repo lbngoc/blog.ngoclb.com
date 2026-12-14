@@ -30,7 +30,7 @@ export default {
   // commentsEnabled = false, ẩn khu bình luận.
   comments: {
     provider: "giscus",
-    repo: "lbngoc/blog.ngoclb.com",
+    repo: "lbngoc/ngoclb.com",
     repoId: "R_kgDOWLeCnA",
     category: "Comments",
     categoryId: "DIC_kwDOWLeCnM4DNL5L",
