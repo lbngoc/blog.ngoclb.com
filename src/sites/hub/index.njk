@@ -1,0 +1,43 @@
+---
+layout: layouts/hub.njk
+permalink: /
+eleventyExcludeFromCollections: true
+---
+{%- from "partials/icons.njk" import icon %}
+{%- from "partials/logo.njk" import logo %}
+<div class="decor" aria-hidden="true">
+  <svg class="decor-shape d1 text-primary-400" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="currentColor"/></svg>
+  <svg class="decor-shape d2 text-accent-500" viewBox="0 0 100 100"><rect x="6" y="6" width="88" height="88" rx="20" fill="none" stroke="currentColor" stroke-width="5"/></svg>
+  <svg class="decor-shape d3 text-primary-500" viewBox="0 0 100 100"><path d="M50 6 94 92H6Z" fill="currentColor"/></svg>
+  <svg class="decor-shape d4 text-neutral-400" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" stroke-width="5"/></svg>
+  <svg class="decor-shape d5 text-primary-400" viewBox="0 0 100 100"><rect x="14" y="14" width="72" height="72" rx="16" fill="currentColor"/></svg>
+</div>
+<canvas class="decor-canvas" aria-hidden="true"></canvas>
+<button class="theme-toggle" type="button" hidden aria-label="Theme: system">
+  <svg data-i="system" aria-hidden="true" focusable="false" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+  <svg data-i="light" aria-hidden="true" focusable="false" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+  <svg data-i="dark" aria-hidden="true" focusable="false" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+</button>
+<main id="main" class="relative z-10 mx-auto flex min-h-screen w-full max-w-4xl flex-col justify-center gap-10 px-5 py-12 sm:px-8">
+  <header>
+    <div class="mb-6 text-neutral-900 dark:text-neutral-50">{{ logo("h-7 w-auto", 104, 28, "hub", true) }}</div>
+    <h1 class="text-4xl font-bold tracking-tight sm:text-6xl">{{ profile.name }}</h1>
+    <p class="mt-3 text-xl font-medium text-primary-700 dark:text-primary-400">{{ profile.role }}</p>
+    <p class="mt-2 text-lg text-neutral-700 dark:text-neutral-300">{{ profile.tagline }}</p>
+  </header>
+  <nav aria-label="Sites">
+    <ul class="grid gap-3 md:grid-cols-3">
+      {%- for k in ["blog", "work", "about"] %}
+      <li><a href="{{ site.sites[k].origin }}/" class="block min-h-14 rounded-xl border border-neutral-200 bg-white/80 p-4 transition-colors hover:border-primary-600 hover:bg-primary-50 dark:border-neutral-700 dark:bg-neutral-900/80 dark:hover:border-primary-400 dark:hover:bg-neutral-800"><span class="block text-xl font-semibold">{{ site.sites[k].name }}</span><span class="mt-1 block text-sm text-neutral-700 dark:text-neutral-300">{{ site.sites[k].blurb }}</span></a></li>
+      {%- endfor %}
+    </ul>
+  </nav>
+  <nav aria-label="Elsewhere">
+    <ul class="flex flex-wrap gap-x-2 gap-y-1">
+      {%- for s in profile.social %}
+      <li><a href="{{ s.url }}" class="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 py-2 text-neutral-800 hover:bg-neutral-100 hover:text-primary-700 dark:text-neutral-200 dark:hover:bg-neutral-800 dark:hover:text-primary-400">{{ icon(s.key, "h-5 w-5") }}<span>{{ s.label }}</span></a></li>
+      {%- endfor %}
+      <li><a href="mailto:{{ profile.email }}" class="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 py-2 text-neutral-800 hover:bg-neutral-100 hover:text-primary-700 dark:text-neutral-200 dark:hover:bg-neutral-800 dark:hover:text-primary-400">{{ icon("mail", "h-5 w-5") }}<span>Email {{ profile.email }}</span></a></li>
+    </ul>
+  </nav>
+</main>

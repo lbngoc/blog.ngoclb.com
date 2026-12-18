@@ -1,0 +1,43 @@
+@import "tailwindcss" source(none);
+@import "./tokens.css" theme(static);
+@import "./brand.css"; /* phát mọi biến token để hub.js đọc được màu (chỉ trong hub.css) */
+
+@source "../../sites/hub";
+@source "../../_includes/layouts/hub.njk";
+@source "../../_includes/partials/icons.njk";
+
+@layer base {
+  html { font-size: 100%; }
+  :focus-visible { outline: 2px solid var(--color-primary-600); outline-offset: 2px; }
+  .dark :focus-visible { outline-color: var(--color-primary-400); }
+}
+
+/* ---- Lớp trang trí (ui-contract §3): luôn có, tĩnh; canvas phủ lên khi JS chạy ---- */
+.decor, .decor-canvas { position: fixed; inset: 0; pointer-events: none; }
+.decor { overflow: hidden; }
+.decor-shape { position: absolute; opacity: 0.2; }
+.decor .d1 { width: 9rem; height: 9rem; top: 6%; right: -2rem; }
+.decor .d2 { width: 6rem; height: 6rem; top: 52%; left: -1.5rem; transform: rotate(14deg); }
+.decor .d3 { width: 5rem; height: 5rem; bottom: 6%; right: 12%; transform: rotate(-12deg); opacity: 0.25; }
+.decor .d4 { width: 7rem; height: 7rem; bottom: -2rem; left: 18%; opacity: 0.3; }
+.decor .d5 { width: 3.5rem; height: 3.5rem; top: 24%; left: 8%; transform: rotate(18deg); opacity: 0.18; }
+@media (min-width: 768px) {
+  .decor .d1 { width: 16rem; height: 16rem; right: 4%; }
+  .decor .d2 { width: 10rem; height: 10rem; left: 3%; }
+  .decor .d3 { width: 8rem; height: 8rem; }
+  .decor .d4 { width: 12rem; height: 12rem; }
+  .decor .d5 { width: 5rem; height: 5rem; }
+}
+.decor-canvas { width: 100%; height: 100%; opacity: 0; transition: opacity 600ms; }
+.decor-canvas.on { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .decor-canvas { transition: none; } }
+@media (forced-colors: active) { .decor, .decor-canvas { display: none; } }
+
+/* ---- Nút đổi theme (ui-contract §5) ---- */
+.theme-toggle { position: fixed; top: 0.75rem; right: 0.75rem; z-index: 20; display: inline-flex; width: 2.75rem; height: 2.75rem; align-items: center; justify-content: center; border-radius: 0.75rem; border: 1px solid var(--color-neutral-200); background: color-mix(in srgb, var(--color-neutral-50) 85%, transparent); color: var(--color-neutral-800); cursor: pointer; }
+.theme-toggle[hidden] { display: none; }
+.dark .theme-toggle { border-color: var(--color-neutral-700); background: color-mix(in srgb, var(--color-neutral-900) 85%, transparent); color: var(--color-neutral-100); }
+.theme-toggle:hover { border-color: var(--color-primary-600); }
+.dark .theme-toggle:hover { border-color: var(--color-primary-400); }
+.theme-toggle [data-i] { display: none; }
+.theme-toggle[data-mode="system"] [data-i="system"], .theme-toggle[data-mode="light"] [data-i="light"], .theme-toggle[data-mode="dark"] [data-i="dark"] { display: block; }

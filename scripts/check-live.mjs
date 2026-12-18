@@ -74,7 +74,31 @@ if (site === "blog") {
   tasks.push(task("/", () => expect("/", {})), task("/cv.pdf", () => expect("/cv.pdf", { type: "application/pdf" })));
 } else if (site === "legacy") {
   const hosts = Object.values(SITES).map((s) => new URL(s.origin).host);
+  // `/` của inventory là ngoại lệ hub (spec 004, routing-contract §5): 200 trang hub, không redirect.
+  const hubHome = async () => {
+    const res = await get(origin + "/");
+    if (res.status !== 200) return errors.push(`/: hub phải 200, nhận ${res.status}`);
+    if (res.headers.get("location")) errors.push("/: hub không được có Location");
+    if (!(res.headers.get("content-type") ?? "").includes("text/html")) errors.push(`/: content-type ${res.headers.get("content-type")}, mong text/html`);
+    const body = await res.text();
+    for (const k of ["blog", "work", "about"]) {
+      if (!body.includes(`href="${SITES[k].origin}/"`)) errors.push(`/: hub thiếu link tới ${SITES[k].origin}/`);
+    }
+  };
+  const textAsset = (path, needle) => async () => {
+    const res = await get(origin + path);
+    if (res.status !== 200) return errors.push(`${path}: mong 200, nhận ${res.status}`);
+    if (!(await res.text()).includes(needle)) errors.push(`${path}: thiếu "${needle}"`);
+  };
+  tasks.push(
+    task("/robots.txt", textAsset("/robots.txt", "Sitemap: https://ngoclb.com/sitemap.xml")),
+    task("/sitemap.xml", textAsset("/sitemap.xml", "<loc>https://ngoclb.com/</loc>")),
+  );
   for (const item of inventory()) {
+    if (item.path === "/") {
+      tasks.push(task("/", hubHome));
+      continue;
+    }
     tasks.push(
       task(item.path, async () => {
         const res = await get(origin + item.path);
@@ -98,6 +122,7 @@ if (site === "blog") {
   const cases = [
     ["/", `${about}/`],
     ["/bat-ky-duong-dan", `${about}/`],
+    ["/robots.txt", `${about}/`],
     ["/CV_NgocLB_202104.pdf", `${about}/cv.pdf`],
     ["/ionic-pos-app", "https://apps.ngoclb.com/ionic-pos-app/"],
     ["/ionic-pos-app/docs/", "https://apps.ngoclb.com/ionic-pos-app/docs/"],

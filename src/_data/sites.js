@@ -1,4 +1,4 @@
-// Registry 3 site (blog / work / about) — nguồn duy nhất cho origin, tên, feed, bình luận, taxonomy, thư mục.
+// Registry site: 3 site nội dung (blog / work / about) + hub (ngoclb.com, riêng — không vào menu / verify của 3 site) — nguồn duy nhất cho origin, tên, feed, bình luận, taxonomy, thư mục.
 // export default = registry (Eleventy nạp thành biến global `sites`); named export dùng cho config / scripts / lib.
 export const SITES = {
   blog: {
@@ -6,6 +6,7 @@ export const SITES = {
     origin: "https://blog.ngoclb.com",
     name: "Blog",
     description: "Notes on web development, tooling and side projects by Ngoc Luong, Fullstack Developer.",
+    blurb: "Notes on web dev, tooling and side projects",
     feed: true,
     comments: true,
     outDir: "_site/blog",
@@ -18,6 +19,7 @@ export const SITES = {
     origin: "https://work.ngoclb.com",
     name: "Work",
     description: "Selected projects by Ngoc Luong — web, WordPress and mobile apps.",
+    blurb: "Selected projects, web to mobile",
     feed: false,
     comments: true,
     outDir: "_site/work",
@@ -30,6 +32,7 @@ export const SITES = {
     origin: "https://about.ngoclb.com",
     name: "About",
     description: "Ngoc Luong — Fullstack Developer. Developer. Mostly vibe-coding at home these days.",
+    blurb: "Profile, experience and contact",
     feed: false,
     comments: false,
     outDir: "_site/about",
@@ -39,11 +42,31 @@ export const SITES = {
   },
 };
 
+// Hub tại ngoclb.com — build `SITE=hub`, output commit vào legacy-domain/public/ (spec 004).
+export const HUB = {
+  key: "hub",
+  origin: "https://ngoclb.com",
+  name: "ngoclb",
+  description:
+    "Ngoc Luong, Fullstack Developer. Building web and mobile products; find my blog, work and profile here.",
+  feed: false,
+  comments: false,
+  indexing: true,
+  outDir: "_site/hub",
+  templates: "src/sites/hub/",
+  content: [],
+  taxonomies: [],
+  assetPrefix: "/hub-assets/",
+  deployDir: "legacy-domain/public",
+};
+
+export const ALL_SITES = { ...SITES, hub: HUB };
+
 export function resolveSite(value) {
-  if (typeof value !== "string" || !Object.hasOwn(SITES, value)) {
-    throw new Error("SITE phải là một trong blog|work|about");
+  if (typeof value !== "string" || !Object.hasOwn(ALL_SITES, value)) {
+    throw new Error("SITE phải là một trong blog|work|about|hub");
   }
-  return SITES[value];
+  return ALL_SITES[value];
 }
 
 export function currentSite() {

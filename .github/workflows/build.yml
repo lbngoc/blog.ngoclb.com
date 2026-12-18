@@ -1,6 +1,6 @@
 name: build
 
-# Kiểm PR vào main: unit test, build cả 3 site + verify (gồm kiểm chéo giữa các site) và kiểm bảng rule legacy-domain đã commit.
+# Kiểm PR vào main: unit test, build cả 4 site (blog, work, about, hub) + verify (gồm kiểm chéo giữa các site) và kiểm bảng rule legacy-domain đã commit.
 # Không cần secret: GA4 và indexing tắt.
 on:
   pull_request:

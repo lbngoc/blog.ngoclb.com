@@ -37,3 +37,12 @@ test("assetHasher băm theo nội dung file trong thư mục site", () => {
   assert.match(h("/assets/js/main.js"), /^[0-9a-f]{10}$/);
   assert.equal(h("/assets/nope.js"), null);
 });
+
+test("tiền tố tuỳ chọn /hub-assets/ gắn ?v=, không đụng /assets/", () => {
+  const hh = (p) => (p === "/hub-assets/hub.css" ? "cccc333333" : null);
+  const html = '<link rel="stylesheet" href="/hub-assets/hub.css"><script src="/assets/js/main.js"></script>';
+  assert.equal(
+    fingerprintHtml(html, hh, "/hub-assets/"),
+    '<link rel="stylesheet" href="/hub-assets/hub.css?v=cccc333333"><script src="/assets/js/main.js"></script>',
+  );
+});

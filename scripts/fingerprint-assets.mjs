@@ -6,6 +6,12 @@ import { join } from "node:path";
 import { assetHasher, fingerprintHtml } from "../lib/fingerprint.js";
 
 const SITE = process.argv[2];
+const prefixAt = process.argv.indexOf("--prefix");
+const PREFIX = prefixAt > 0 ? process.argv[prefixAt + 1] : "/assets/";
+if (!PREFIX || !PREFIX.startsWith("/") || !PREFIX.endsWith("/")) {
+  console.error('fingerprint: --prefix phải dạng "/xxx/"');
+  process.exit(1);
+}
 if (!SITE) {
   console.error("fingerprint: cần đối số thư mục output (vd _site/blog)");
   process.exit(1);
@@ -25,10 +31,10 @@ let changed = 0;
 const files = walk(SITE).filter((f) => f.endsWith(".html"));
 for (const f of files) {
   const html = readFileSync(f, "utf8");
-  const out = fingerprintHtml(html, hashOf);
+  const out = fingerprintHtml(html, hashOf, PREFIX);
   if (out !== html) {
     writeFileSync(f, out);
     changed++;
   }
 }
-console.log(`fingerprint: ${changed}/${files.length} trang có tham chiếu /assets/ được gắn ?v=`);
+console.log(`fingerprint: ${changed}/${files.length} trang có tham chiếu ${PREFIX} được gắn ?v=`);

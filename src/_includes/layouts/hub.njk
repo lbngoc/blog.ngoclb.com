@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{% include "partials/theme-script.njk" %}
+{%- if page.url == "/" %}
+{% include "partials/hub-seo.njk" %}
+{%- else %}
+<title>{{ title }} · ngoclb</title>
+<meta name="robots" content="noindex">
+{%- endif %}
+<link rel="icon" href="/hub-assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/hub-assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/hub-assets/hub.css">
+<script defer src="/hub-assets/hub.js"></script>
+</head>
+<body class="bg-white text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100">
+{{ content | safe }}
+</body>
+</html>

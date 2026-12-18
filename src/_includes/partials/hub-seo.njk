@@ -1,0 +1,19 @@
+{#- SEO của hub (ui-contract §4): canonical cố định ngoclb.com, index ngay (không meta robots). -#}
+{%- set hubTitle = profile.name + ", " + profile.role %}
+<title>{{ hubTitle }} · ngoclb</title>
+<meta name="description" content="{{ site.description }}">
+<link rel="canonical" href="https://ngoclb.com/">
+<meta property="og:title" content="{{ hubTitle }}">
+<meta property="og:description" content="{{ site.description }}">
+<meta property="og:url" content="https://ngoclb.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ngoclb">
+<meta property="og:locale" content="en_US">
+{%- if hubOgImage %}
+<meta property="og:image" content="{{ hubOgImage.url }}">
+<meta property="og:image:width" content="{{ hubOgImage.width }}">
+<meta property="og:image:height" content="{{ hubOgImage.height }}">
+<meta property="og:image:alt" content="{{ hubOgImage.alt }}">
+{%- endif %}
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{{ "" | hubJsonLd | safe }}</script>

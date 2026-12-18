@@ -10,6 +10,7 @@ export default {
       const ext = data.page?.outputFileExtension;
       input = { images: data.images, title: data.title, page: data.page };
       if (ext !== "html" || data.page?.url === false) return undefined;
+      if (site.key === "hub") return undefined; // hub tự khai og:image (about) trong head, không sinh ảnh vào output
     } catch {
       return undefined;
     }
