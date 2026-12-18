@@ -31,7 +31,7 @@ export const SITES = {
     key: "about",
     origin: "https://about.ngoclb.com",
     name: "About",
-    description: "Ngoc Luong — Fullstack Developer. Developer. Mostly vibe-coding at home these days.",
+    description: "Ngoc Luong — Fullstack Developer. Mostly vibe-coding at home these days.",
     blurb: "Profile, experience and contact",
     feed: false,
     comments: false,
@@ -48,7 +48,7 @@ export const HUB = {
   origin: "https://ngoclb.com",
   name: "ngoclb",
   description:
-    "Ngoc Luong, Fullstack Developer. Building web and mobile products; find my blog, work and profile here.",
+    "Ngoc Luong, Fullstack Developer. Mostly vibe-coding at home these days. Find my blog, work and profile here.",
   feed: false,
   comments: false,
   indexing: true,

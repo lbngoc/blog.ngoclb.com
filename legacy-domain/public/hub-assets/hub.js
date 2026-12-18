@@ -21,7 +21,7 @@
     }
     function readColors() {
       var cs = getComputedStyle(root), out = [];
-      ["--color-primary-400", "--color-primary-500", "--color-accent-500", "--color-neutral-400"].forEach(function (n) {
+      ["--decor-1", "--decor-2", "--decor-3", "--decor-4"].forEach(function (n) {
         var v = cs.getPropertyValue(n).trim();
         if (v) out.push(v);
       });

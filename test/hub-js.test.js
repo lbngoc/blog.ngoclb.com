@@ -6,8 +6,8 @@ import vm from "node:vm";
 const SRC = readFileSync("src/sites/hub/hub.js", "utf8");
 
 // DOM giả tối thiểu; trả { ctx, spies, run }.
-function load({ reduced = false, canvasCtx = {}, orientation, cookieThrows = false, loaded = true } = {}) {
-  const spies = { raf: 0, listeners: [], requestPermission: 0, cookie: [] };
+function load({ colorOf = () => "#5aa2ff", reduced = false, canvasCtx = {}, orientation, cookieThrows = false, loaded = true } = {}) {
+  const spies = { raf: 0, listeners: [], handlers: {}, requestPermission: 0, cookie: [] };
   const classes = new Set();
   const canvas = { width: 0, height: 0, classList: { add: (c) => classes.add(c), remove: (c) => classes.delete(c) }, getContext: () => canvasCtx };
   const btn = {
@@ -32,12 +32,12 @@ function load({ reduced = false, canvasCtx = {}, orientation, cookieThrows = fal
   const ctx = {
     document: doc,
     matchMedia: (q) => ({ matches: /reduced-motion/.test(q) ? reduced : false, addEventListener() {} }),
-    getComputedStyle: () => ({ getPropertyValue: () => "#5aa2ff" }),
+    getComputedStyle: () => ({ getPropertyValue: (n) => colorOf(n) }),
     requestAnimationFrame: () => { spies.raf++; return 1; },
     cancelAnimationFrame() {},
     requestIdleCallback: (f) => f(),
     setTimeout: (f) => f(),
-    addEventListener: (ev) => spies.listeners.push(ev),
+    addEventListener: (ev, cb) => { spies.listeners.push(ev); (spies.handlers[ev] ||= []).push(cb); },
     dispatchEvent() {},
     CustomEvent: class { constructor(t, o) { this.type = t; this.detail = o?.detail; } },
     innerWidth: 1000,
@@ -101,4 +101,17 @@ test("cookie bị chặn ⇒ bấm nút vẫn đổi class dark, không ném l�
   assert.doesNotThrow(() => btn.handlers.click()); // → light
   assert.doesNotThrow(() => btn.handlers.click()); // → dark
   assert.ok(rootClasses.has("dark"));
+});
+
+test("themechange ⇒ màu canvas đọc lại từ --decor-1..4 (FR-007a)", () => {
+  let theme = "light";
+  const read = [];
+  const colorOf = (n) => { read.push(n); return `${theme}${n}`; };
+  const { spies } = load({ colorOf });
+  assert.deepEqual([...new Set(read)], ["--decor-1", "--decor-2", "--decor-3", "--decor-4"]);
+  theme = "dark";
+  spies.handlers.themechange.forEach((f) => f());
+  const after = read.length;
+  assert.ok(after > 4);
+  assert.ok(read.slice(4).every((n) => /^--decor-[1-4]$/.test(n)));
 });

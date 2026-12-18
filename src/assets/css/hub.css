@@ -15,6 +15,13 @@
 /* ---- Lớp trang trí (ui-contract §3): luôn có, tĩnh; canvas phủ lên khi JS chạy ---- */
 .decor, .decor-canvas { position: fixed; inset: 0; pointer-events: none; }
 .decor { overflow: hidden; }
+/* Màu hình khối trang trí đổi theo theme (FR-007a); hub.js đọc cùng 4 biến cho canvas. */
+:root { --decor-1: var(--color-primary-500); --decor-2: var(--color-accent-600); --decor-3: var(--color-primary-600); --decor-4: var(--color-neutral-400); }
+.dark { --decor-1: var(--color-primary-400); --decor-2: var(--color-accent-500); --decor-3: var(--color-primary-500); --decor-4: var(--color-neutral-600); }
+.decor .d1, .decor .d5 { color: var(--decor-1); }
+.decor .d2 { color: var(--decor-2); }
+.decor .d3 { color: var(--decor-3); }
+.decor .d4 { color: var(--decor-4); }
 .decor-shape { position: absolute; opacity: 0.2; }
 .decor .d1 { width: 9rem; height: 9rem; top: 6%; right: -2rem; }
 .decor .d2 { width: 6rem; height: 6rem; top: 52%; left: -1.5rem; transform: rotate(14deg); }

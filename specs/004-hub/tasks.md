@@ -255,3 +255,8 @@ Một người + Claude: implement tuần tự trong tab `impl-004`; chủ site 
 - Không commit `_site/`; **có** commit `legacy-domain/public/**` (sinh) + `_routes.json`/`_headers` (viết tay) + `functions/_rules.js` + favicon/manifest sinh trong `content/static/`.
 - Mỗi lần đổi nguồn hub hoặc dữ liệu dùng chung: `npm run legacy:build` trước khi commit.
 - Mỗi checkpoint: `npm test` + build/verify liên quan xanh trước khi sang phase sau.
+
+## Phase 9: Convergence
+
+- [X] T059 Cho màu hình khối trang trí đổi theo theme: trong `src/assets/css/hub.css` định nghĩa 4 biến trang trí (vd `--decor-1..4`) cho light và ghi đè trong `.dark` (vẫn từ token, vd light primary-500/600 + accent-600 + neutral-400, dark primary-400 + accent-500 + neutral-600 — chọn sao cho hình khối không giảm tương phản chữ dưới AA); `.decor` dùng các biến này thay cho class `text-*` cố định; `readColors()` trong `src/sites/hub/hub.js` đọc `--decor-1..4` (giữ fallback); thêm ca vào `test/hub-js.test.js` (phát `themechange` ⇒ màu đọc lại khác khi giá trị biến đổi); `npm run legacy:build` + `verify:hub` (ngân sách JS vẫn đạt), commit nguồn + `legacy-domain/public/**` per FR-007a (partial)
+- [X] T060 Đưa tagline `profile.tagline` vào `HUB.description` trong `src/_data/sites.js` (≤ 160 ký tự, vẫn có "Fullstack Developer", không "freelancer"; chủ site duyệt câu chữ cùng T055); `npm run legacy:build`, `npm test` (test registry nếu kiểm độ dài/nội dung), commit nguồn + `legacy-domain/public/**` per T003 (partial)
