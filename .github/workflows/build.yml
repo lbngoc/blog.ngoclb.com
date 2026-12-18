@@ -2,8 +2,11 @@ name: build
 
 # Kiểm PR vào main: unit test, build cả 4 site (blog, work, about, hub) + verify (gồm kiểm chéo giữa các site) và kiểm bảng rule legacy-domain đã commit.
 # Không cần secret: GA4 và indexing tắt.
+# Chạy cả khi push lên main để lưu cache ảnh (.cache/img) ở scope main — PR chỉ đọc được cache của chính nó hoặc của main.
 on:
   pull_request:
+    branches: [main]
+  push:
     branches: [main]
 
 permissions:
