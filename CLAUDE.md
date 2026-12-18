@@ -15,7 +15,7 @@ Cloudflare Pages (Node `>=24`).
 
 | Thư mục | Vai trò |
 |---------|---------|
-| `blog/` (repo này) | 11ty build 3 site bằng `SITE=blog\|work\|about` (blog / work / about.ngoclb.com); `legacy-domain/` phục vụ redirect `ngoclb.com` + `luongbaongoc.com` |
+| `blog/` (repo này) | 11ty build 4 site bằng `SITE=blog\|work\|about\|hub` (blog / work / about.ngoclb.com / hub `ngoclb.com/`); `legacy-domain/` phục vụ hub ở `ngoclb.com/` + redirect còn lại của `ngoclb.com` + `luongbaongoc.com` |
 | `../src/` | Blog Hugo cũ (repo `lbngoc/legacy.ngoclb.com`, live `ngoclb.com/YYYY/MM/slug`) — **chỉ đọc**, nguồn nội dung để migrate |
 
 Nguyên tắc nền: `.specify/memory/constitution.md`. Thiết kế từng tính năng: `specs/NNN-*/`.

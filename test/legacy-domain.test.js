@@ -44,8 +44,8 @@ test("URL bài giữ path + query → 301 blog", () => {
   assert.deepEqual(r("/2022/07/fish-shell-abbr/?a=1"), { status: 301, location: `${BLOG}/2022/07/fish-shell-abbr/?a=1` });
 });
 
-test("trang chủ → 301 blog", () => {
-  assert.deepEqual(r("/"), { status: 301, location: `${BLOG}/` });
+test("trang chủ ngoclb.com: phục vụ hub (ngoại lệ nguyên tắc I, spec 004), không còn 301 blog", () => {
+  assert.deepEqual(r("/"), { serve: "/" });
 });
 
 test("alias đi thẳng đích cuối trên work/about (1 bước)", () => {
@@ -97,4 +97,42 @@ test("feed placeholder ⇒ 301 thẳng /index.xml", () => {
 
 test("/page/1 ⇒ /", () => {
   assert.deepEqual(r("/page/1"), { status: 301, location: `${BLOG}/` });
+});
+
+// ---- Hub (spec 004): ngoclb.com/ + robots + sitemap phục vụ file hub, mọi thứ khác giữ nguyên ----
+const HUB_FILES = [
+  ["/", "/"],
+  ["/?utm_source=x", "/"],
+  ["/index.html", "/"],
+  ["/robots.txt", "/robots.txt"],
+  ["/sitemap.xml", "/sitemap.xml"],
+];
+
+test("hub: host ngoclb / www / pages.dev / localhost ⇒ { serve }", () => {
+  for (const host of ["ngoclb.com", "www.ngoclb.com", "ngoclb-legacy.pages.dev", "localhost"]) {
+    for (const [url, serve] of HUB_FILES) assert.deepEqual(r(url, host), { serve }, `${host}${url}`);
+  }
+});
+
+test("hub: luongbaongoc.com không đổi — 301 về about cho cả 4 path hub", () => {
+  for (const host of ["luongbaongoc.com", "www.luongbaongoc.com"]) {
+    for (const [url] of HUB_FILES) {
+      const res = r(url, host);
+      assert.equal(res.status, 301, `${host}${url}`);
+      assert.equal(res.location, `${ABOUT}/${url.includes("?") ? "?utm_source=x" : ""}`.replace("//?", "/?"), `${host}${url}`);
+      assert.equal(res.serve, undefined);
+    }
+  }
+});
+
+test("hub: path khác của ngoclb.com giữ kết quả cũ", () => {
+  assert.deepEqual(r("/favicon.ico", "ngoclb.com"), { status: 301, location: `${BLOG}/favicon.ico` });
+  assert.deepEqual(r("/index.xml", "ngoclb.com"), { status: 301, location: `${BLOG}/index.xml` });
+  assert.deepEqual(r("/sitemap_index.xml", "ngoclb.com"), r("/sitemap_index.xml"));
+  assert.deepEqual(r("/404.html", "ngoclb.com"), { status: 301, location: `${BLOG}/404.html` });
+  assert.deepEqual(r("/2020/10/tracking-redirects-with-curl", "ngoclb.com"), {
+    status: 301,
+    location: `${BLOG}/2020/10/tracking-redirects-with-curl/`,
+  });
+  assert.deepEqual(r("/vultr-vps", "ngoclb.com"), { status: 302, location: "https://www.vultr.com/?ref=6922713-3B" });
 });

@@ -1,0 +1,87 @@
+/* Thành phần "arcade" dùng chung (spec 004 ui-contract §8; spec 006 (`feat/006-arcade-theme-sites`) áp cho blog/work/about).
+   Chỉ import từ site nào cần (hub.css). KHÔNG import vào main.css cho tới spec 006.
+   @font-face KHÔNG đặt ở đây: mỗi site tự khai đường dẫn font của mình (hub: /hub-assets/jbm-700.woff2 trong hub.css;
+   3 site: /assets/fonts/…). Font: JetBrains Mono 700, nguồn + lệnh subset ở src/assets/fonts/README.txt. */
+
+:root {
+  --arc-mono: "JetBrains Mono", var(--font-mono, ui-monospace), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --arc-ink: var(--color-neutral-900);
+  --arc-card: #fff;
+  --arc-muted: var(--color-neutral-700);
+}
+.dark {
+  --arc-ink: var(--color-neutral-200);
+  --arc-card: var(--color-neutral-900);
+  --arc-muted: #c4c4cc;
+}
+
+/* Màu nhấn của từng lối vào: --c */
+.arc-blog { --c: var(--color-primary-600); }
+.arc-work { --c: var(--color-accent-600); }
+.arc-about { --c: var(--color-neutral-700); }
+.dark .arc-blog { --c: var(--color-primary-400); }
+.dark .arc-work { --c: var(--color-accent-400); }
+.dark .arc-about { --c: var(--color-neutral-400); }
+
+.arc-card {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.1rem 1.15rem 1rem;
+  text-decoration: none;
+  color: inherit;
+  background: var(--arc-card);
+  border: 3px solid var(--arc-ink);
+  border-radius: 14px;
+  box-shadow: 6px 6px 0 var(--c);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.arc-card:hover,
+.arc-card:focus-visible { transform: translate(-2px, -2px); box-shadow: 9px 9px 0 var(--c); }
+.arc-card:active { transform: translate(6px, 6px); box-shadow: 0 0 0 var(--c); }
+
+.arc-tag {
+  align-self: flex-start;
+  padding: 0.35rem 0.5rem;
+  font: 700 0.8rem/1 var(--arc-mono);
+  letter-spacing: 0.14em;
+  color: #fff;
+  background: var(--c);
+  border-radius: 6px;
+}
+.dark .arc-tag { color: var(--color-neutral-950); }
+
+.arc-go { font: 700 0.8rem/1 var(--arc-mono); letter-spacing: 0.08em; color: var(--arc-muted); }
+.arc-go::after { content: " ▶"; display: inline-block; color: var(--c); transition: transform 0.15s; }
+.arc-card:hover .arc-go::after,
+.arc-card:focus-visible .arc-go::after { transform: translateX(4px); }
+
+.arc-btn {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.8rem;
+  text-decoration: none;
+  font: 700 0.9rem/1 var(--arc-mono);
+  color: inherit;
+  background: var(--arc-card);
+  border: 2px solid var(--arc-ink);
+  border-radius: 10px;
+  box-shadow: 3px 3px 0 var(--arc-ink);
+  cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+.arc-btn:active { transform: translate(3px, 3px); box-shadow: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .arc-card, .arc-btn, .arc-go::after { transition: none; }
+  .arc-card:hover, .arc-card:focus-visible, .arc-card:active, .arc-btn:active { transform: none; }
+  .arc-card:hover .arc-go::after, .arc-card:focus-visible .arc-go::after { transform: none; }
+}
+@media (forced-colors: active) {
+  .arc-card, .arc-btn { box-shadow: none; }
+}
+
+.arc-muted { color: var(--arc-muted); }

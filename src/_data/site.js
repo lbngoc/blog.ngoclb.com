@@ -28,7 +28,7 @@ export default {
     github: "https://github.com/lbngoc",
     rss: "/index.xml",
   },
-  copyright: `Copyright © 2008–${new Date().getFullYear()}, <strong>⌈ ngoclb ⌋</strong> by <a href="https://about.ngoclb.com/">Ngoc Luong</a>. All rights reserved.`,
+  copyright: `Copyright © 2008–${new Date().getFullYear()}, <strong>ngoclb</strong> by <a href="https://about.ngoclb.com/">Ngoc Luong</a>. All rights reserved.`,
   homepageImage: "/images/homepage-image.jpg",
   // giscus (Discussions của repo site, category "Comments"). ID không phải secret. Thiếu repoId/categoryId ⇒
   // commentsEnabled = false, ẩn khu bình luận.
@@ -50,7 +50,7 @@ export default {
     { id: "linkedin", label: "LinkedIn", url: "https://www.linkedin.com/sharing/share-offsite/?url={url}" },
   ],
   ga4Id,
-  indexing: process.env.SITE_INDEXING === "true",
+  indexing: current.indexing ?? process.env.SITE_INDEXING === "true",
   drafts: process.env.DRAFTS === "true",
   postsPerPage: 12,
   get commentsEnabled() {

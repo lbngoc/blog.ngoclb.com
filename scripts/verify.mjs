@@ -8,7 +8,7 @@ import { resolveSite, SITES } from "../src/_data/sites.js";
 import { buildMoves, movesInput } from "../lib/sites/moves.js";
 import { loadProjectItems } from "../lib/sites/project-items.js";
 
-// Dùng: node scripts/verify.mjs --site blog|work|about  (đọc _site/<site>, origin lấy từ registry)
+// Dùng: node scripts/verify.mjs --site blog|work|about|hub  (đọc _site/<site>, origin lấy từ registry)
 const siteArg = process.argv.indexOf("--site");
 let site;
 try {
@@ -20,6 +20,42 @@ try {
 const SITE = site.outDir;
 const SITE_URL = site.origin;
 const IS_BLOG = site.key === "blog";
+
+// Hub (spec 004): bộ kiểm riêng, không chạy các nhóm của blog/work/about.
+if (site.key === "hub") {
+  if (!existsSync(SITE)) {
+    console.error(`verify: thiếu thư mục ${SITE} — chạy "npm run build:hub" trước`);
+    process.exit(1);
+  }
+  process.env.SITE = "hub"; // profile.js → site.js đọc currentSite()
+  const { verifyHub } = await import("../lib/verify-hub.js");
+  const { default: profile } = await import("../src/_data/profile.js");
+  const reserved = new Set(JSON.parse(readFileSync("legacy/url-inventory.json", "utf8")).map((i) => i.path));
+  const rulesMod = await import("../legacy-domain/functions/_rules.js");
+  for (const r of [...rulesMod.legacy, ...rulesMod.aliases]) reserved.add(r.from);
+  const { errors: hubErrors, info } = verifyHub({
+    dir: SITE,
+    hub: site,
+    sites: SITES,
+    profile,
+    reserved,
+    siteDirExists: (k) => existsSync(join(SITES[k].outDir, "index.html")),
+    pageExists: (k, path) => existsSync(join(SITES[k].outDir, path, "index.html")),
+  });
+  const { verifyBrand } = await import("../lib/verify-brand.js");
+  const brand = verifyBrand({ dir: SITE, site });
+  if (brand.errors.length) hubErrors.brand = brand.errors;
+  info.push(...brand.info);
+  for (const line of info) console.log(line);
+  let n = 0;
+  for (const [g, list] of Object.entries(hubErrors)) {
+    n += list.length;
+    console.error(`\n[${g}] ${list.length} lỗi`);
+    for (const e of list.slice(0, 30)) console.error("  - " + e);
+  }
+  console.log(`[hub] ${n ? "✗ " + n + " lỗi" : "✓ đạt contract"}`);
+  process.exit(n ? 1 : 0);
+}
 
 // Project trong content (nguồn sự thật cho work + moves).
 const projectItems = loadProjectItems();
@@ -443,11 +479,19 @@ function checkArticle(html, pageUrl) {
   }
 }
 
+// --- 7. thương hiệu logo + favicon (spec 004 US5, build-contract §4)
+{
+  const { verifyBrand } = await import("../lib/verify-brand.js");
+  const { errors: brandErrors, info } = verifyBrand({ dir: SITE, site });
+  for (const e of brandErrors) fail("brand", e);
+  for (const line of info) console.log(line);
+}
+
 // --- tóm tắt
 const mark = (g) => (errors[g]?.length ? `✗ ${errors[g].length}` : "✓");
 const missing = errors.inventory?.length ?? 0;
 console.log(
-  `[${site.key}] inventory ${mark("inventory")} (${invChecked} mục, ${missing} lỗi) · links ${mark("links")} (${linkCount} link, ${htmlFiles.length} trang) · redirects ${mark("redirects")} (${rules.length} rule) · seo ${mark("seo")} (${seoPages} trang) · content ${mark("content")} · budget ${mark("budget")} · site ${["work", "about"].some((g) => errors[g]?.length) ? `✗ ${(errors.work?.length ?? 0) + (errors.about?.length ?? 0)}` : "✓"} · nav ${mark("nav")} · branding ${mark("branding")} · cross-site ${mark("cross-site")} · feed ${mark("feed")} · cache ${mark("cache")} · ui ${["disqus", "post-page", "empty-widget", "class-token"].some((g) => errors[g]?.length) ? "✗" : "✓"}`,
+  `[${site.key}] inventory ${mark("inventory")} (${invChecked} mục, ${missing} lỗi) · links ${mark("links")} (${linkCount} link, ${htmlFiles.length} trang) · redirects ${mark("redirects")} (${rules.length} rule) · seo ${mark("seo")} (${seoPages} trang) · content ${mark("content")} · budget ${mark("budget")} · site ${["work", "about"].some((g) => errors[g]?.length) ? `✗ ${(errors.work?.length ?? 0) + (errors.about?.length ?? 0)}` : "✓"} · nav ${mark("nav")} · branding ${mark("branding")} · cross-site ${mark("cross-site")} · feed ${mark("feed")} · cache ${mark("cache")} · brand ${mark("brand")} · ui ${["disqus", "post-page", "empty-widget", "class-token"].some((g) => errors[g]?.length) ? "✗" : "✓"}`,
 );
 if (warnings.length) {
   console.warn(`\ncảnh báo: ${warnings.length} <img> thiếu alt`);

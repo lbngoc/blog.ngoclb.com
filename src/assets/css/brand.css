@@ -1,0 +1,5 @@
+/* Logo `>ngoclb_`: con trỏ nháy 4 nhịp × 1 s rồi đứng yên (WCAG 2.2.2 — ≤ 5 s); tắt khi reduced-motion; không cần JS. */
+@keyframes logo-blink { 50% { opacity: 0; } }
+.logo-cursor { animation: logo-blink 1s steps(1, end) 4; }
+.dark .logo-cursor { fill: var(--color-primary-400); }
+@media (prefers-reduced-motion: reduce) { .logo-cursor { animation: none; } }

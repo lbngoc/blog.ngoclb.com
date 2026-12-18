@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { jsonLd } from "../lib/filters/json-ld.js";
+import { jsonLd, hubJsonLd, PERSON_ID } from "../lib/filters/json-ld.js";
 import { metaDescription, pickDescription } from "../lib/filters/meta.js";
 import { excerpt } from "../lib/filters/excerpt.js";
 
@@ -93,4 +93,19 @@ test("about: ProfilePage với mainEntity Person (@id about); trang chủ blog/w
   assert.deepEqual(home[0].author, { "@id": "https://about.ngoclb.com/#person" });
   assert.equal(home[1]["@id"], "https://about.ngoclb.com/#person");
   assert.ok(!JSON.stringify(home).includes("luongbaongoc"));
+});
+
+test("hubJsonLd: WebSite + Person chung @id, sameAs gồm social + 3 subdomain", () => {
+  const out = JSON.parse(hubJsonLd());
+  const [web, person] = out["@graph"];
+  assert.equal(web["@type"], "WebSite");
+  assert.equal(web["@id"], "https://ngoclb.com/#website");
+  assert.equal(web.url, "https://ngoclb.com/");
+  assert.deepEqual(web.publisher, { "@id": PERSON_ID });
+  assert.equal(person["@type"], "Person");
+  assert.equal(person["@id"], PERSON_ID);
+  for (const u of ["https://blog.ngoclb.com/", "https://work.ngoclb.com/", "https://about.ngoclb.com/", "https://github.com/lbngoc"]) {
+    assert.ok(person.sameAs.includes(u), u);
+  }
+  assert.ok(!hubJsonLd().includes("</"));
 });

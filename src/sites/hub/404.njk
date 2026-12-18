@@ -1,0 +1,15 @@
+---
+layout: layouts/hub.njk
+permalink: /404.html
+title: Not found
+eleventyExcludeFromCollections: true
+---
+<main id="main" class="mx-auto flex min-h-screen max-w-3xl flex-col justify-center gap-6 px-5 py-12">
+  <h1 class="text-4xl font-bold tracking-tight">Not found</h1>
+  <p class="text-lg text-neutral-700 dark:text-neutral-300">That page does not exist or has moved. <a href="/" class="underline">Go to the home page</a> or pick a site:</p>
+  <ul class="list-disc space-y-1 pl-5">
+    {%- for k in ["blog", "work", "about"] %}
+    <li><a href="{{ site.sites[k].origin }}/" class="underline">{{ site.sites[k].name }}</a> — {{ site.sites[k].blurb }}</li>
+    {%- endfor %}
+  </ul>
+</main>

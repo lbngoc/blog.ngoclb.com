@@ -20,14 +20,14 @@ import { resolveFeatured, resolveImages } from "./lib/images/featured.js";
 import { imageSourceFor } from "./lib/images/paths.js";
 import { hugoUrlize } from "./lib/url/hugo-urlize.js";
 import site from "./src/_data/site.js";
-import { jsonLd } from "./lib/filters/json-ld.js";
+import { jsonLd, hubJsonLd } from "./lib/filters/json-ld.js";
 import { metaDescription, pickDescription } from "./lib/filters/meta.js";
 import { createMarkdown } from "./lib/markdown/index.js";
 import { sidebarCategories, seriesList, topTags, popularPosts, relatedPosts, seriesProgress, buildAliasMap } from "./lib/collections/sidebar.js";
 import { normalizePath } from "./lib/url/normalize-path.js";
 import { readFileSync } from "node:fs";
 import profile from "./src/_data/profile.js";
-import SITES, { currentSite } from "./src/_data/sites.js";
+import SITES, { ALL_SITES, currentSite } from "./src/_data/sites.js";
 
 export default function (eleventyConfig) {
   const SITE = currentSite(); // thiếu / sai biến SITE ⇒ ném lỗi, build dừng
@@ -50,22 +50,36 @@ export default function (eleventyConfig) {
 
   // Template của site khác và content không thuộc site này. content/projects luôn được đọc (blog: "Recent work",
   // about: link kinh nghiệm → work) nên không ignore; permalink của project do projects.11tydata.js quyết định.
-  for (const other of Object.values(SITES)) {
+  for (const other of Object.values(ALL_SITES)) {
     if (other.key === SITE.key) continue;
     eleventyConfig.ignores.add(`${other.templates}**`);
     for (const dir of other.content) if (dir !== "content/projects") eleventyConfig.ignores.add(`${dir}/**`);
   }
 
   eleventyConfig.addWatchTarget("src/assets/");
-  eleventyConfig.addPassthroughCopy({ "src/assets/js": "assets/js" });
-  eleventyConfig.addPassthroughCopy({
-    "node_modules/alpinejs/dist/cdn.min.js": "assets/js/alpine.min.js",
-  });
+  if (SITE.key === "hub") {
+    // Hub: không nội dung, không Alpine/KaTeX/static; chỉ JS + icon của chính nó (output vào /hub-assets/).
+    for (const g of ["content/**", "src/shared/_redirects.njk", "src/shared/_headers.njk", "src/shared/404.njk"]) {
+      eleventyConfig.ignores.add(g);
+    }
+    eleventyConfig.addPassthroughCopy({ "src/sites/hub/hub.js": "hub-assets/hub.js" });
+    eleventyConfig.addPassthroughCopy({ "src/assets/fonts/jetbrains-mono-700.woff2": "hub-assets/jbm-700.woff2" });
+    // Icon thương hiệu: một nguồn (src/assets/brand/icon.svg) cho cả 4 site; apple-touch-icon sinh bởi `npm run brand`.
+    eleventyConfig.addPassthroughCopy({ "src/assets/brand/icon.svg": "hub-assets/icon.svg" });
+    eleventyConfig.addPassthroughCopy({ "content/static/apple-touch-icon.png": "hub-assets/apple-touch-icon.png" });
+  } else {
+    eleventyConfig.addPassthroughCopy({ "src/assets/js": "assets/js" });
+    eleventyConfig.addPassthroughCopy({
+      "node_modules/alpinejs/dist/cdn.min.js": "assets/js/alpine.min.js",
+    });
 
-  eleventyConfig.addPassthroughCopy({ "content/static": "/" });
-  // Ảnh bài/project: blog (bài + thumbnail "Recent work") và work. About chỉ có ảnh chân dung (thêm ở profile).
-  if (SITE.key !== "about") eleventyConfig.addPassthroughCopy({ "content/images": "/images" });
-  else if (profile.avatar) eleventyConfig.addPassthroughCopy({ [`content${profile.avatar}`]: profile.avatar });
+    eleventyConfig.addPassthroughCopy({ "content/static": "/" });
+    eleventyConfig.addPassthroughCopy({ "src/assets/brand/icon.svg": "favicon.svg" });
+    // Ảnh bài/project: blog (bài + thumbnail "Recent work") và work. About chỉ có ảnh chân dung (thêm ở profile).
+    if (SITE.key !== "about") eleventyConfig.addPassthroughCopy({ "content/images": "/images" });
+    else if (profile.avatar) eleventyConfig.addPassthroughCopy({ [`content${profile.avatar}`]: profile.avatar });
+    eleventyConfig.addPassthroughCopy({ "node_modules/katex/dist": "assets/katex" });
+  }
 
   eleventyConfig.addFilter("groupByYear", groupByYear);
   eleventyConfig.addFilter("techFilterTerms", techFilterTerms);
@@ -123,6 +137,7 @@ export default function (eleventyConfig) {
     const ctx = this.ctx ?? this.context?.ctx ?? {};
     return jsonLd(ctx.page, { ...ctx, metaDescription: pickDescription(ctx, ctx.content) }, site);
   });
+  eleventyConfig.addFilter("hubJsonLd", hubJsonLd);
   eleventyConfig.addFilter("toc", (html, opts) => toc(html, opts));
   eleventyConfig.addFilter("readingTime", readingTime);
   eleventyConfig.addFilter("hoistedCss", hoistedCss);
@@ -140,7 +155,6 @@ export default function (eleventyConfig) {
   eleventyConfig.addFilter("relatedPosts", relatedPosts);
   eleventyConfig.addFilter("seriesProgress", seriesProgress);
   eleventyConfig.addFilter("imgSrc", (url) => imageSourceFor(url) ?? url);
-  eleventyConfig.addPassthroughCopy({ "node_modules/katex/dist": "assets/katex" });
   eleventyConfig.addFilter("excerpt", excerpt);
   eleventyConfig.addFilter("xmlEscape", xmlEscape);
   eleventyConfig.addFilter("head", (arr, n) => (Array.isArray(arr) ? arr.slice(0, n) : arr));
