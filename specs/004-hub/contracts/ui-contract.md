@@ -20,7 +20,8 @@
   <canvas class="decor-canvas" aria-hidden="true"></canvas>
   <button class="theme-toggle" type="button" hidden aria-label="Theme: system">…icon…</button>   ← góc trên phải
   <main id="main">
-    <header>  <h1>Ngoc Luong</h1>  <p>Fullstack Developer</p>  <p>Developer. Mostly vibe-coding at home these days.</p>
+    <header>  <h1>Ngoc Luong</h1>  <p class="cmd"><span aria-hidden>&gt; </span><span class="typed">vibe-coder --fullstack</span><span class="caret" aria-hidden></span></p>
+              <p>Mostly remote, coding from the farm these days.</p>          ← từ profile.hub (§8)
     <nav aria-label="Sites">  <ul>  3 × <li><a href="https://{blog|work|about}.ngoclb.com/"> <span>Blog</span> <span>blurb</span></a>
     <nav aria-label="Elsewhere"> <ul> GitHub, Stack Overflow, LinkedIn (icon + nhãn chữ), Email (mailto:, nhãn "Email hi@…")
   </main>
@@ -36,7 +37,7 @@
 | Mục | Yêu cầu |
 |-----|---------|
 | Mobile-first | 1 cột ≥ 320 px; 3 lối vào xếp dọc trên mobile, hàng ngang (3 cột) từ `md` |
-| Lối vào | khối lớn (≥ 56 px cao trên mobile), nhãn chữ lớn + blurb; hover/focus đổi nền/viền; toàn khối là 1 `<a>` |
+| Lối vào | khối lớn (≥ 56 px cao trên mobile), nhãn chữ lớn + blurb; toàn khối là 1 `<a>`; **3 card cao bằng nhau** trên cùng hàng (§8) |
 | Social | hàng icon 44×44 px tối thiểu, mỗi link có nhãn chữ (hiện hoặc `sr-only`) |
 | Focus | `:focus-visible` viền 2 px token primary (như 3 site), thấy rõ trên cả lớp trang trí |
 | Tương phản | chữ ≥ 4.5:1, chữ lớn/viền thành phần ≥ 3:1, cả light và dark (đo trên nền + hình khối phía sau) |
@@ -94,7 +95,8 @@
 | Tài nguyên | Ngân sách |
 |------------|-----------|
 | `hub.js` | ≤ 5 KB |
-| `index.html` + `hub.css` + `hub.js` + `icon.svg` | ≤ 50 KB |
+| font tự host (woff2, tính nguyên kích thước) | ≤ 16 KB |
+| `index.html` + `hub.css` + `hub.js` + `icon.svg` + font | ≤ 50 KB |
 | Yêu cầu tới host ngoài | 0 |
 
 ## 7. Logo + favicon (FR-024–FR-026, research R14a)
@@ -109,3 +111,22 @@
 | Head hub | `link rel=icon /hub-assets/icon.svg`, `apple-touch-icon /hub-assets/apple-touch-icon.png` |
 | Footer 3 site | `ngoclb` chữ đậm (bỏ `⌈ ⌋`) |
 | Ngân sách | logo SVG inline ≤ 1.5 KB, CSS nháy ≤ 0.3 KB (gzip, mỗi trang) |
+
+## 8. Chủ đề terminal + arcade (FR-010a, research R15)
+
+Mẫu tham chiếu: `assets/hub-proposals/v1-terminal-arcade.html` (prototype — bản thật theo bảng dưới khi khác).
+
+| Mục | Yêu cầu |
+|-----|---------|
+| Dòng lệnh | `> ` (accent, `aria-hidden`) + `profile.hub.command` trong `.typed` (đủ chữ trong HTML) + con trỏ khối `aria-hidden`; gõ bằng CSS `steps(n)` ~1.1 s sau 0.5 s; con trỏ nháy 4 nhịp rồi đứng yên; font mono |
+| Dòng 2 | `profile.hub.line`, màu muted, fade-in nhẹ sau dòng lệnh (không ẩn khi không có animation) |
+| Tên (h1) | font hệ thống, glitch 1 lần ≤ 0.8 s bằng `text-shadow` + `clip-path`; không pseudo-element nhân đôi chữ |
+| Card lối vào | `li` flex, `a` flex cột `flex: 1`; viền 3 px `--ink`, bo 14 px, `box-shadow: 6px 6px 0 var(--c)`; hover/focus nổi 2 px + bóng 9 px; `:active` lún 6 px + bóng 0; nhãn `[ 01 ]`/`[ 02 ]`/`[ 03 ]` (mono, nền `--c`) và lời gọi `READ ▶` / `BROWSE ▶` / `WHOAMI ▶` đều `aria-hidden`; tên truy cập của link = tên site + blurb |
+| Màu `--c` | blog `primary-600` / dark `primary-400`; work `accent-600` / dark `accent-400` (`#f2804f`, token mới); about `neutral-700` / dark `neutral-400` |
+| Tương phản | chữ nhãn trên `--c` ≥ 4.5:1 cả hai theme (trắng ở light, `neutral-950` ở dark); lời gọi: chữ muted ≥ 4.5:1, chỉ `▶` mang `--c`; viền/bóng ≥ 3:1 |
+| Social, nút theme | mono, viền 2–3 px, bóng cứng 3 px, `:active` lún; vùng bấm ≥ 44×44 px |
+| Nền | lưới 32 px + scanline alpha ≤ 0.03 + khung HUD 4 góc (nhãn `NGOCLB.COM` / `READY_` ẩn < 640 px); tất cả `aria-hidden` / CSS, `pointer-events: none`, không che chữ; canvas + hình khối CSS (§3) giữ, opacity giảm |
+| Font | `@font-face` JetBrains Mono 700 từ `/hub-assets/` (`font-display: optional`, preload); h1 không dùng |
+| Reduced motion | không gõ chữ (hiện đủ), không nháy, không glitch, không transition nổi/lún |
+| Forced colors | ẩn nền lưới/scanline/HUD; card và nút bỏ bóng, dùng viền hệ thống |
+| CSS dùng chung | card/nút/nhãn/bóng/lún trong `src/assets/css/arcade.css` (tiền tố `arc-`), import vào `hub.css`; **không** vào `main.css` ở spec này |

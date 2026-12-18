@@ -72,6 +72,22 @@ Phụ thuộc spec 003." — bổ sung 2026-12-14: "trang này duy trì ở mứ
 - Q: Con trỏ `_` cuối logo có nhấp nháy không? → A: Có, chỉ bằng CSS, nháy tối đa ~4 s sau khi tải rồi đứng yên (≤ 5 s
   theo WCAG 2.2.2), không nháy khi bật giảm chuyển động; favicon không động.
 
+### Session 2026-12-18 (sau converge — làm lại giao diện hub)
+
+- Q: Dòng "Fullstack Developer" + tagline dưới tên đọc lặp ("Developer" hai lần) — đổi thế nào, ở đâu? → A: **Chỉ trên hub**,
+  phương án C "prompt style": dòng 1 `> vibe-coder --fullstack` (dạng lệnh terminal, khớp logo), dòng 2 "Mostly remote,
+  coding from the farm these days." Lưu thành trường riêng của hub trong hồ sơ tác giả; `role`/`tagline` dùng chung (about,
+  footer, CV, JSON-LD `jobTitle`) giữ nguyên. Title/description/JSON-LD của hub vẫn nêu "Fullstack Developer" (SEO).
+- Q: Chủ đề hình ảnh của hub? → A: **Terminal + arcade** (bản 1 trong `assets/hub-proposals/`): card lối vào viền dày + bóng
+  đổ cứng lệch màu theo site, nổi khi hover / lún khi bấm, nhãn `[ 01 ]` + lời gọi `READ ▶`; dòng lệnh gõ chữ + con trỏ;
+  tên glitch một lần khi tải; nền lưới, scanline rất nhẹ, khung HUD 4 góc. Bản pixel/retro (bản 4) bị loại.
+- Q: Font? → A: Tự host **một** font mono (JetBrains Mono, OFL, subset Latin, woff2) trong tiền tố asset của hub cho dòng
+  lệnh, nhãn, nút; tên (h1, LCP) giữ font hệ thống. Không font từ CDN.
+- Q: Block Blog cao lệch so với Work/About (blurb 2 dòng)? → A: 3 lối vào luôn cao bằng nhau trên cùng một hàng.
+- Q: Áp phong cách này cho blog/work/about? → A: Không trong spec này (FR-016); làm ở **spec 005**, mức "vỏ" (header,
+  footer, card, nút, chip, phân trang), phần đọc bài giữ sạch. Spec 004 viết phần CSS component thành file dùng chung để
+  005 dùng lại.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Người xem vào ngoclb.com thấy hub và đi tiếp trong 1 cú click (Priority: P1)
@@ -89,8 +105,9 @@ khi có hub.
 
 **Acceptance Scenarios**:
 
-1. **Given** hub đã deploy, **When** mở `https://ngoclb.com/`, **Then** trang trả 200 (không redirect), hiển thị tên, role
-   "Fullstack Developer", tagline "Developer. Mostly vibe-coding at home these days." và không có chữ "freelancer".
+1. **Given** hub đã deploy, **When** mở `https://ngoclb.com/`, **Then** trang trả 200 (không redirect), hiển thị tên, dòng
+   lệnh `> vibe-coder --fullstack` và dòng "Mostly remote, coding from the farm these days." (đọc được đầy đủ cả khi không
+   chạy hiệu ứng), title nêu "Fullstack Developer", và không có chữ "freelancer".
 2. **Given** đang ở hub, **When** bấm Blog / Work / About, **Then** tới thẳng `https://blog.ngoclb.com/`,
    `https://work.ngoclb.com/`, `https://about.ngoclb.com/` (200, không qua redirect trung gian).
 3. **Given** đang ở hub, **When** bấm GitHub / Stack Overflow / LinkedIn / email, **Then** mở đúng hồ sơ tương ứng hoặc trình
@@ -231,6 +248,8 @@ thương hiệu; không ảnh hưởng nội dung hay link.
 - Trình duyệt chỉ cho đọc độ nghiêng sau khi xin quyền (vd Safari iOS), máy cảm ứng không chuột ⇒ không parallax, hình
   khối vẫn trôi chậm; không xin quyền.
 - Chế độ tương phản cao / forced colors ⇒ link và focus vẫn thấy rõ; lớp trang trí không che chữ.
+- Font tự host chưa tải xong hoặc lỗi ⇒ dùng font mono hệ thống (không chữ vô hình, không xê dịch đáng kể); hiệu ứng gõ chữ
+  vẫn đúng độ rộng vì tính theo ký tự.
 - Logo nhấp nháy vô hạn sẽ vi phạm WCAG 2.2.2 ⇒ con trỏ chỉ nháy ≤ 5 s rồi đứng yên; tab nền/quay lại không nháy lại
   (animation chỉ chạy một lần mỗi lần tải trang).
 - Trình duyệt cache favicon cũ lâu ⇒ chấp nhận (giữ nguyên path để URL cũ không gãy); file SVG favicon mới đặt path mới.
@@ -250,8 +269,9 @@ thương hiệu; không ảnh hưởng nội dung hay link.
 
 - **FR-001**: `https://ngoclb.com/` và `https://www.ngoclb.com/` trả trang hub 200, không redirect, với bất kỳ query nào. Nội
   dung trả về là nguyên văn file hub đã build (không render động).
-- **FR-002**: Hub hiển thị tên tác giả, role "Fullstack Developer", tagline "Developer. Mostly vibe-coding at home these
-  days." — lấy từ hồ sơ tác giả dùng chung; chữ "freelancer" không xuất hiện trong output hub. Trang không có ảnh
+- **FR-002**: Hub hiển thị tên tác giả, dòng lệnh `> vibe-coder --fullstack` và dòng "Mostly remote, coding from the farm
+  these days." — lấy từ trường riêng của hub trong hồ sơ tác giả dùng chung (không sửa `role`/`tagline` của 3 site); title,
+  meta description và JSON-LD `jobTitle` vẫn dùng role "Fullstack Developer"; chữ "freelancer" không xuất hiện trong output hub. Trang không có ảnh
   (không chân dung, không ảnh nội dung): phần tử lớn nhất là chữ; mọi hình ảnh trang trí do style/canvas vẽ.
 - **FR-003**: Hub có 3 lối vào nổi bật Blog, Work, About trỏ URL tuyệt đối tới trang chủ `blog.ngoclb.com`, `work.ngoclb.com`,
   `about.ngoclb.com` (đích trả 200 trực tiếp), mỗi lối vào có nhãn và một dòng mô tả ngắn; nhãn/URL/mô tả lấy từ registry site
@@ -278,6 +298,14 @@ thương hiệu; không ảnh hưởng nội dung hay link.
 - **FR-010**: Hub giữ nhỏ gọn nhất có thể: script viết bằng vanilla JS, không Alpine.js, không thư viện, không bắt buộc cho chức
   năng; không tải tài nguyên runtime từ domain ngoài (script, style, font, ảnh từ CDN, kể cả GA4/analytics); style chỉ
   gồm phần hub thực dùng (không nạp nguyên stylesheet của các site khác). Ngân sách: script ≤ 5 KB nén (gồm cả phần đổi theme).
+  Font tự host được phép (một font mono, file trong tiền tố asset của hub), tính vào ngân sách tổng của SC-006.
+- **FR-010a**: Giao diện hub theo chủ đề **terminal + arcade**: 3 lối vào là card viền dày, bóng đổ cứng lệch màu theo site
+  (blog primary, work accent, about neutral), **cao bằng nhau** trên cùng hàng, nổi khi hover/focus, lún khi bấm, có nhãn
+  trang trí (`[ 01 ]`, `READ ▶`) ẩn với công nghệ hỗ trợ; link social và nút theme cùng ngôn ngữ (viền + bóng cứng); dòng lệnh
+  hiện dần kiểu gõ chữ bằng CSS (chữ đầy đủ có sẵn trong HTML), con trỏ nháy tối đa 4 nhịp rồi đứng yên; tên glitch một lần
+  (≤ 1 s) khi tải, không nhân đôi chữ cho trình đọc màn hình; nền lưới + scanline nhẹ + khung HUD 4 góc (trang trí, `aria-hidden`,
+  không chặn bấm). Mọi hiệu ứng tắt khi giảm chuyển động; forced colors bỏ bóng/nền trang trí; tương phản chữ (kể cả nhãn)
+  đạt AA ở cả hai theme. Phần CSS card/nút/nhãn nằm trong một file component dùng chung để site khác dùng lại sau (spec 005).
 
 **Theme**
 
@@ -367,8 +395,8 @@ thương hiệu; không ảnh hưởng nội dung hay link.
   SEO, Best Practices ≥ 95 trên công cụ đo chuẩn, ở cả light và dark.
 - **SC-004**: 0 lỗi truy cập mức nghiêm trọng/serious khi kiểm tra tự động; 100% link thao tác được chỉ bằng bàn phím.
 - **SC-005**: Với giảm chuyển động bật, script tắt hoặc canvas lỗi: 100% link vẫn hiện và dùng được, 0 chuyển động liên tục.
-- **SC-006**: Tổng dung lượng tải lần đầu của hub ≤ 50 KB nén (không tính ảnh OG), script ≤ 5 KB nén; 0 yêu cầu tới domain
-  ngoài.
+- **SC-006**: Tổng dung lượng tải lần đầu của hub ≤ 50 KB nén (gồm font tự host, không tính ảnh OG), script ≤ 5 KB nén; 0 yêu
+  cầu tới domain ngoài.
 - **SC-007**: Dữ liệu có cấu trúc của hub 0 lỗi trên trình kiểm tra; canonical và `og:url` = `https://ngoclb.com/`.
 - **SC-008**: Tác giả build + chạy thử cục bộ hub cùng redirect bằng tối đa 2 lệnh; kiểm tra live sau deploy đạt SC-001 và SC-002
   trong vòng 30 phút kể từ lúc merge.

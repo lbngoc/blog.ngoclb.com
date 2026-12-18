@@ -30,10 +30,10 @@ Quy trình đổi hub: sửa nguồn → `npm run legacy:build` (hoặc `build:h
 5. Có chữ "freelanc" (không phân biệt hoa thường) trong bất kỳ file output nào.
 6. Tham chiếu tài nguyên tới host ngoài (`<script src>`, `<link href>` stylesheet/icon/preload, CSS `url()`, `@import`),
    hoặc có chuỗi `alpine`.
-7. Nội dung chính (h1, 3 lối vào, 4 social) không nằm trong HTML tĩnh.
+7. Nội dung chính (h1, dòng lệnh `profile.hub.command`, dòng `profile.hub.line`, 3 lối vào, 4 social) không nằm trong HTML tĩnh.
 8. Tham chiếu `/hub-assets/…` không có file; file trong output nằm ngoài tập sở hữu (data-model §4).
 9. Một path output (trừ `/`) trùng URL trong `legacy/url-inventory.json` hoặc `from` của `functions/_rules.js`.
-10. Vượt ngân sách gzip (ui-contract §6).
+10. Vượt ngân sách gzip (ui-contract §6) — tổng gồm font tự host; font tham chiếu trong `hub.css` phải có file.
 11. Đích lối vào không tồn tại khi site đó đã build (`_site/<k>/index.html`) — dùng lại kiểm chéo hiện có.
 
 ## 3. Deploy

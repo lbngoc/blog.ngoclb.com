@@ -33,6 +33,10 @@ và giữ nguyên mọi redirect còn lại (kể cả `luongbaongoc.com/`). Chi
    (`partials/logo.njk`) thay `⌈ ngoclb ⌋` ở header 3 site + trên hub; con trỏ nháy CSS 4 s rồi dừng (WCAG 2.2.2,
    reduced-motion tắt); `npm run brand` sinh bộ favicon PNG/ICO + `manifest.json` từ `src/assets/brand/icon.svg` vào
    `content/static/` (cùng path cũ, commit, `brand:check` trong CI). FR-016 nới cho riêng phần brand.
+10. **Làm lại giao diện hub — terminal + arcade** (R15, bổ sung 2026-12-18 sau converge, FR-010a): `profile.hub`
+    (`command`, `line`) thay role/tagline trên trang hub (title/JSON-LD giữ role); dòng lệnh gõ chữ CSS + glitch tên 1 lần;
+    card lối vào cao bằng nhau, viền dày + bóng cứng màu theo site, nổi/lún; nền lưới + scanline + HUD; JetBrains Mono 700
+    tự host (`font-display: optional` + preload); CSS card/nút trong `arcade.css` dùng chung (spec 005 áp cho 3 site).
 
 ## Technical Context
 
@@ -51,7 +55,7 @@ IntersectionObserver, matchMedia `change`); trình duyệt cũ/không JS nhận 
 
 **Project Type**: static site generator nhiều site (web) + Pages Function định tuyến
 
-**Performance Goals**: CWV xanh mobile (LCP < 2.5 s, CLS < 0.1, INP < 200 ms); Lighthouse ≥ 95 cả 4 nhóm; canvas ≤ 1 vòng
+**Performance Goals** (R15: font ≤ 16 KB tính vào tổng ≤ 50 KB): CWV xanh mobile (LCP < 2.5 s, CLS < 0.1, INP < 200 ms); Lighthouse ≥ 95 cả 4 nhóm; canvas ≤ 1 vòng
 rAF, dừng khi ẩn
 
 **Constraints**: JS ≤ 5 KB gzip, tổng trang ≤ 50 KB gzip; 0 request host ngoài; output tất định (kiểm lệch byte); không đổi
@@ -66,7 +70,7 @@ output blog/work/about; không đổi kết quả của 424 URL inventory ngoài
 | Nguyên tắc | Đánh giá (trước / sau thiết kế) |
 |------------|---------------------------------|
 | I. Không mất nội dung, không gãy link | ✅ 1.2.0 ghi đủ 4 ngoại lệ trên host `ngoclb.com`/`www`: `/`, `/index.html`, `/robots.txt`, `/sitemap.xml` (sửa sau /speckit-analyze C1 — bản đầu chỉ ghi gốc `/`). Ba path sau không có trong inventory 424 URL; robots/sitemap cũ của Hugo được thay bằng bản của hub có chủ đích. Favicon/`/css`/`/images` vẫn 301. `luongbaongoc.com` không đổi. Verify + unit test + check-live chặn trùng path. |
-| II. Mobile-first & hiệu năng | ✅ Hub vanilla JS, 0 dependency runtime (1.2.0); ngân sách gzip kiểm tự động; LCP là chữ, canvas fixed + fade (không CLS); reduced-motion. Không có ảnh nội dung ⇒ quy tắc `eleventy-img` không áp dụng (ảnh OG là URL ảnh đã tối ưu ở about). Favicon/icon thương hiệu (US5) là file tĩnh sinh bằng `sharp` qua `npm run brand`, không phải ảnh nội dung ⇒ không thuộc quy tắc `eleventy-img` (bộ icon cũ của theme cũng là file tĩnh). |
+| II. Mobile-first & hiệu năng | ✅ Hub vanilla JS, 0 dependency runtime (1.2.0); font mono tự host trong `/hub-assets/` (R15 — không phải "font ngoài"/CDN), `font-display: optional` ⇒ không CLS, không dùng cho h1 (LCP); hiệu ứng chữ chỉ CSS, tắt khi reduced-motion; ngân sách gzip kiểm tự động; LCP là chữ, canvas fixed + fade (không CLS); reduced-motion. Không có ảnh nội dung ⇒ quy tắc `eleventy-img` không áp dụng (ảnh OG là URL ảnh đã tối ưu ở about). Favicon/icon thương hiệu (US5) là file tĩnh sinh bằng `sharp` qua `npm run brand`, không phải ảnh nội dung ⇒ không thuộc quy tắc `eleventy-img` (bộ icon cũ của theme cũng là file tĩnh). |
 | III. Một nguồn duy nhất (DRY) | ✅ Logo một partial, icon một SVG nguồn cho mọi favicon của 4 site; token tách `tokens.css` dùng chung; dữ liệu từ `profile.js` + registry; `personNode()` dùng chung; robots/sitemap shared. ⚠️ Logic cookie theme có bản thứ 3 (`hub.js`) — xem Complexity Tracking. |
 | IV. SEO-first | ✅ title/description/canonical `ngoclb.com`, OG, JSON-LD `WebSite`/`Person`, sitemap riêng; không chuỗi redirect (hub 200 trực tiếp, `/index.html` 200). Không RSS (đúng: chỉ blog). |
 | V. Đơn giản & dễ viết bài | ✅ Không chạm luồng viết bài. Dùng Eleventy có sẵn, không plugin mới. |
@@ -112,9 +116,11 @@ src/
 │   ├── hub.js                           # vanilla: theme toggle + canvas (passthrough → /hub-assets/hub.js)
 │   └── icon.svg                         # → /hub-assets/icon.svg
 ├── assets/brand/icon.svg                # MỚI — icon >_ nguồn của mọi favicon
+├── assets/fonts/                        # MỚI (R15) — jetbrains-mono-700.woff2 (subset Latin) + OFL.txt → /hub-assets/jbm-700.woff2
 └── assets/css/
     ├── brand.css                        # MỚI — nháy con trỏ (import vào main.css + hub.css)
-    ├── tokens.css                       # MỚI — @theme + custom-variant dark (tách từ main.css)
+    ├── arcade.css                       # MỚI (R15) — card/nút/nhãn arcade dùng chung; spec 004 chỉ import vào hub.css
+    ├── tokens.css                       # MỚI — @theme + custom-variant dark (tách từ main.css); + accent-400 (R15)
     ├── main.css                         # @import "./tokens.css" (output 3 site không đổi)
     └── hub.css                          # MỚI — tailwind source(none) + tokens + lớp trang trí
 lib/

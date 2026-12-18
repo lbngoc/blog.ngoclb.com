@@ -238,3 +238,41 @@ Khảo sát `main` @ `2a579f0`. Mỗi mục: quyết định → lý do → phư
   (icon/manifest mới). Kiểm "không đổi gì khác": diff output với `main` sau khi loại các thay đổi brand đã liệt kê (T013/T048).
 - **Đã loại**: logo `<img src>` (không theo `currentColor`, animation vẫn chạy nhưng không đổi màu theo theme); favicon SVG
   động (chỉ Firefox hỗ trợ, gây xao nhãng); thêm package `png-to-ico` (2 dependency mới cho việc 30 dòng code làm được).
+
+## R15. Làm lại giao diện hub: terminal + arcade (bổ sung 2026-12-18, sau converge)
+
+Nguồn: prototype `assets/hub-proposals/v1-terminal-arcade.html` (đã chọn) và `v4-pixel-retro.html` (loại); so sánh ở
+`assets/hub-proposals/review.html`.
+
+- **Câu chữ** — trường mới `profile.hub = { command: "vibe-coder --fullstack", line: "Mostly remote, coding from the farm these
+  days." }` trong `src/_data/profile.js` (một nguồn; đổi ⇒ CI báo hub lệch như SC-009). `role`/`tagline` không đổi ⇒ about,
+  footer, CV, JSON-LD của 3 site giữ nguyên (FR-016). `HUB.description` viết lại quanh role + `profile.hub.line`.
+  - Đã loại: sửa `profile.role` cho cả 4 site — đổi CV/JSON-LD `jobTitle`, ngoài phạm vi.
+- **Dòng lệnh gõ chữ** — chỉ CSS: `<span class="typed">` chứa đủ chữ trong HTML, animation `width: 0 → Nch` với
+  `steps(N)` (N = số ký tự, render vào `style="--n: 22"` từ template). Font mono ⇒ `ch` đúng cả với font dự phòng. Con trỏ
+  `aria-hidden`, nháy `steps(1) 4` lần rồi đứng yên (cùng quy tắc logo, WCAG 2.2.2). Reduced-motion ⇒ hiện đủ ngay.
+  - Đã loại: gõ bằng JS (tốn ngân sách, chữ không có khi tắt JS).
+- **Glitch tên** — animation `text-shadow` lệch 2 màu (accent/primary) + `clip-path` theo bậc, chạy **1 lần** ≤ 0.8 s.
+  - Đã loại: `::before/::after { content: attr(data-text) }` (prototype) — một số trình đọc màn hình đọc lặp tên.
+- **Card lối vào** — `li { display: flex }`, `a { flex: 1; display: flex; flex-direction: column }`, blurb `flex: 1` ⇒ 3 card
+  cao bằng nhau (sửa lệch chiều cao Blog). Viền 3 px `--ink`, `box-shadow: 6px 6px 0 var(--c)`; hover/focus
+  `translate(-2px,-2px)` + bóng 9 px; `:active` `translate(6px,6px)` + bóng 0. Màu `--c`: blog primary-600 / dark primary-400,
+  work accent-600 / dark **accent-400 (token mới `#f2804f`)**, about neutral-700 / dark neutral-400.
+  - Tương phản: nhãn `[ 0n ]` chữ trắng trên `--c` (light ≥ 5:1), chữ neutral-950 trên `--c` (dark ≥ 6:1); accent-500 trên
+    neutral-900 chỉ 3.8:1 ⇒ không dùng cho chữ trong dark, nên thêm accent-400. Lời gọi `READ ▶`: chữ màu muted (AA), chỉ
+    mũi tên mang `--c`. Token mới chỉ phát ra CSS khi được dùng ⇒ `main.css` 3 site không đổi.
+- **Nền trang trí** — lưới 32 px (`linear-gradient`) + scanline (`repeating-linear-gradient`, alpha ≤ 0.03) trên `body`,
+  khung HUD 4 góc + nhãn `NGOCLB.COM` / `READY_` (`aria-hidden`, ẩn nhãn < 640 px). Canvas hình khối + parallax (R10) và lớp
+  hình khối CSS giữ nguyên, giảm opacity cho khỏi rối. Forced colors: ẩn nền/HUD, bỏ bóng card.
+- **Font** — JetBrains Mono (OFL 1.1) **một** weight (700), subset Latin cơ bản + `▶ ▸ ◐ ·`, woff2 ≤ 16 KB, commit ở
+  `src/assets/fonts/jetbrains-mono-700.woff2` + `OFL.txt` (nguồn: bản phát hành chính thức JetBrains, subset bằng `fontkit` /
+  `pyftsubset` lúc chuẩn bị, không thêm dependency runtime). Passthrough → `/hub-assets/jbm-700.woff2`; `@font-face` với
+  `font-display: optional` + `<link rel="preload" as="font" type="font/woff2" crossorigin>` ⇒ không CLS (font chưa sẵn thì
+  lần đầu dùng font hệ thống). Chỉ dùng cho dòng lệnh, nhãn, nút; h1 (LCP) giữ `--font-sans`.
+  - Constitution 1.2.0 II cấm "font ngoài" (CDN) — font tự host trong `/hub-assets/` không vi phạm.
+  - Đã loại: font pixel (khó đọc ở cỡ nhỏ); chỉ font hệ thống (mỗi máy một kiểu, mất cá tính).
+- **CSS dùng chung cho spec 005** — card / nút / nhãn / bóng / nhấn-lún đặt trong `src/assets/css/arcade.css` (class tiền tố
+  `arc-`, chỉ dùng biến token + vài biến cục bộ `--c`, `--ink`). Spec 004 chỉ import vào `hub.css`; `main.css` **không**
+  import (FR-016) — spec 005 sẽ làm.
+- **Ngân sách** — `verify:hub` (10) tính thêm font: `index.html` + `hub.css` + `hub.js` + `icon.svg` gzip + font (woff2 không
+  nén lại) ≤ 50 KB; dự kiến ~10 KB + ~16 KB.

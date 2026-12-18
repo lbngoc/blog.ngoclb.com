@@ -38,6 +38,15 @@ Kiểm: đủ 3, URL tuyệt đối, trùng khớp origin registry; đích tồn
 
 ## 3. Hồ sơ tác giả (đã có, `src/_data/profile.js`) — hub chỉ đọc
 
+**Bổ sung R15**: trường mới `hub` (chỉ hub đọc; 3 site không dùng):
+
+| Trường | Kiểu | Giá trị | Ràng buộc |
+|--------|------|---------|-----------|
+| `hub.command` | string | `vibe-coder --fullstack` | ≤ 32 ký tự ASCII (độ rộng gõ chữ tính theo ký tự); hiển thị sau `> ` |
+| `hub.line` | string | `Mostly remote, coding from the farm these days.` | ≤ 80 ký tự; không "freelanc" |
+
+`role`, `tagline` giữ nguyên (about, footer, CV, JSON-LD `jobTitle` của 3 site và title/JSON-LD hub).
+
 `name`, `brand`, `role`, `tagline`, `email`, `social[] { key, label, url }` (GitHub, LinkedIn, Stack Overflow), `avatar`
 (chỉ dùng làm `og:image` qua URL about). Link social trên hub = `social[]` + `mailto:` + `email` (4 link).
 

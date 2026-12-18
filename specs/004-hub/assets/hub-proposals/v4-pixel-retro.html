@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Proposal 4 · Pixel / retro game — ngoclb hub</title>
+<script>try{var t=new URLSearchParams(location.search).get("theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}</script>
+<style>
+/* Prototype 4 — Pixel / retro game. Tự chứa, 0 request ngoài. Font: bản thật tự host JetBrains Mono (subset Latin, woff2). */
+:root {
+  --p4:#5aa2ff; --p5:#2f7df0; --p6:#1d63d1; --a5:#e0561f; --a6:#c2410c;
+  --n100:#f4f4f5; --n200:#e4e4e7; --n400:#a1a1aa; --n700:#3f3f46; --n800:#27272a; --n900:#18181b; --n950:#0b0b0d;
+  --bg:#f6f3ea; --fg:var(--n900); --muted:var(--n700); --ink:var(--n900); --panel:#fffdf7; --sel:var(--p6); --hi:var(--a6);
+  --dot:rgba(24,24,27,.08);
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --px: 4px;
+}
+.dark { --bg:#0e1020; --fg:#eef1ff; --muted:#c3c7dd; --ink:#eef1ff; --panel:#171a33; --sel:var(--p4); --hi:var(--a5); --dot:rgba(238,241,255,.07); }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { min-height: 100vh; background: var(--bg); color: var(--fg); font: 16px/1.55 var(--mono);
+  background-image: radial-gradient(var(--dot) 1.5px, transparent 1.6px); background-size: 16px 16px; }
+a { color: inherit; }
+:focus-visible { outline: var(--px) dashed var(--sel); outline-offset: 6px; }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; image-rendering: pixelated; }
+
+/* Khung pixel: viền 4px không bo, góc khuyết (kỹ thuật box-shadow) + bóng đổ cứng */
+.px { position: relative; background: var(--panel);
+  box-shadow: 0 calc(-1*var(--px)) 0 0 var(--ink), 0 var(--px) 0 0 var(--ink), calc(-1*var(--px)) 0 0 0 var(--ink), var(--px) 0 0 0 var(--ink),
+    calc(2*var(--px)) calc(3*var(--px)) 0 0 var(--shadow, var(--ink)); }
+
+.toggle { position: fixed; top: 20px; right: 20px; z-index: 5; width: 44px; height: 44px; border: 0; cursor: pointer; color: var(--fg);
+  font: 700 16px var(--mono); }
+.toggle:active { transform: translate(4px,4px); }
+
+main { position: relative; z-index: 1; max-width: 58rem; margin: 0 auto; min-height: 100vh; padding: 4.5rem 1.5rem 3.5rem;
+  display: flex; flex-direction: column; justify-content: center; gap: 2.75rem; }
+
+.p1 { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-bottom: 1rem; font: 700 .8rem/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; }
+.p1 .badge { padding: .45rem .6rem; color: #fff; background: var(--hi); }
+.dark .p1 .badge { color: var(--n950); }
+.p1 .xp { display: inline-flex; align-items: center; gap: .5rem; color: var(--muted); }
+.p1 .bar { display: inline-flex; gap: 3px; }
+.p1 .bar i { width: 10px; height: 12px; background: var(--sel); }
+.p1 .bar i:nth-child(n+9) { background: transparent; box-shadow: inset 0 0 0 2px var(--sel); }
+h1 { margin: 0; font: 800 clamp(2.4rem, 8vw, 4.4rem)/1.05 var(--mono); letter-spacing: -.02em; text-transform: uppercase;
+  text-shadow: var(--px) var(--px) 0 var(--sel); }
+.cmd { margin: 1.1rem 0 0; font: 700 clamp(1.05rem, 2.6vw, 1.3rem)/1.4 var(--mono); color: var(--sel); }
+.cmd .p { color: var(--hi); }
+.cmd .typed { display: inline-block; vertical-align: bottom; overflow: hidden; white-space: nowrap; width: 22ch; animation: type 1.1s steps(22,end) .4s both; }
+.cmd .caret { display: inline-block; width: .6em; height: 1.05em; margin-left: 2px; vertical-align: -.15em; background: var(--sel); animation: blink 1s steps(1,end) 1.5s 4; }
+@keyframes type { from { width: 0 } to { width: 22ch } }
+@keyframes blink { 50% { opacity: 0 } }
+.sub { margin: .5rem 0 0; color: var(--muted); }
+
+/* Menu game: mỗi lối vào là một ô, mũi tên chọn ▶ hiện khi hover/focus */
+.sites ul, .social ul { list-style: none; margin: 0; padding: 0; }
+.sites ul { display: grid; grid-template-columns: minmax(0,1fr); gap: 2rem 1.75rem; }
+@media (min-width: 768px) { .sites ul { grid-template-columns: repeat(3, minmax(0,1fr)); } }
+.sites li { display: flex; min-width: 0; }
+.slot { --shadow: var(--sel); flex: 1; display: grid; grid-template-columns: auto 1fr; gap: .35rem .75rem; align-content: start;
+  padding: 1.1rem 1.1rem 1.2rem .9rem; text-decoration: none; transition: transform .08s steps(2); }
+.slot.work { --shadow: var(--hi); } .slot.about { --shadow: var(--n400); }
+.slot .arrow { grid-row: span 2; width: 1ch; color: var(--sel); font-weight: 800; visibility: hidden; }
+.slot:hover .arrow, .slot:focus-visible .arrow { visibility: visible; animation: nudge .5s steps(2) 3; }
+@keyframes nudge { 50% { transform: translateX(3px) } }
+.slot .name { font: 800 1.45rem/1.1 var(--mono); text-transform: uppercase; letter-spacing: .04em; }
+.slot .blurb { color: var(--muted); font-size: .9rem; }
+.slot .meta { grid-column: 2; margin-top: .6rem; font: 700 .72rem/1 var(--mono); letter-spacing: .14em; color: var(--muted); }
+.slot:hover, .slot:focus-visible { transform: translate(-4px,-4px); }
+.slot:active { transform: translate(8px,12px); --shadow: transparent; }
+
+.social ul { display: flex; flex-wrap: wrap; gap: 1.25rem 1.5rem; }
+.social a { --shadow: var(--ink); display: inline-flex; align-items: center; gap: .55rem; min-height: 44px; padding: .5rem .85rem;
+  text-decoration: none; font: 700 .85rem/1 var(--mono); text-transform: uppercase; letter-spacing: .06em; }
+.social a:hover, .social a:focus-visible { color: var(--sel); }
+.social a:active { transform: translate(8px,12px); --shadow: transparent; }
+.social svg { width: 18px; height: 18px; }
+.press { text-align: center; font: 700 .8rem/1 var(--mono); letter-spacing: .2em; color: var(--muted); animation: blink 1s steps(1,end) 2.5s 4; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  canvas { display: none; }
+}
+@media (forced-colors: active) { canvas { display: none; } .px { box-shadow: none; border: 4px solid CanvasText; } }
+</style>
+</head>
+<body>
+<canvas aria-hidden="true"></canvas>
+<button class="toggle px" type="button" aria-label="Theme: toggle">◐</button>
+<main id="main">
+  <header>
+    <div class="p1" aria-hidden="true"><span class="badge">Player 1</span><span class="xp">XP <span class="bar"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span> since 2013</span></div>
+    <h1>Ngoc Luong</h1>
+    <p class="cmd"><span class="p" aria-hidden="true">&gt; </span><span class="typed">vibe-coder --fullstack</span><span class="caret" aria-hidden="true"></span></p>
+    <p class="sub">Mostly remote, coding from the farm these days.</p>
+  </header>
+  <nav class="sites" aria-label="Sites">
+    <ul>
+      <li><a class="slot px blog" href="https://blog.ngoclb.com/"><span class="arrow" aria-hidden="true">▶</span><span class="name">Blog</span><span class="blurb">Notes on web dev, tooling and side projects</span><span class="meta" aria-hidden="true">STAGE 1 · READ</span></a></li>
+      <li><a class="slot px work" href="https://work.ngoclb.com/"><span class="arrow" aria-hidden="true">▶</span><span class="name">Work</span><span class="blurb">Selected projects, web to mobile</span><span class="meta" aria-hidden="true">STAGE 2 · LOOT</span></a></li>
+      <li><a class="slot px about" href="https://about.ngoclb.com/"><span class="arrow" aria-hidden="true">▶</span><span class="name">About</span><span class="blurb">Profile, experience and contact</span><span class="meta" aria-hidden="true">STAGE 3 · STATS</span></a></li>
+    </ul>
+  </nav>
+  <nav class="social" aria-label="Elsewhere">
+    <ul>
+      <li><a class="px" href="https://github.com/lbngoc"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 0-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3"/></svg>GitHub</a></li>
+      <li><a class="px" href="https://www.linkedin.com/in/ngoclb/"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M20.4 20.5h-3.5v-5.6c0-1.3 0-3-1.9-3-1.8 0-2.1 1.4-2.1 2.9v5.7H9.4V9h3.4v1.6c.5-.9 1.6-1.9 3.4-1.9 3.6 0 4.3 2.4 4.3 5.5v6.3zM5.3 7.4a2 2 0 1 1 0-4.1 2 2 0 0 1 0 4.1zm1.8 13.1H3.6V9h3.5v11.5zM22.2 0H1.8C.8 0 0 .8 0 1.7v20.6c0 .9.8 1.7 1.8 1.7h20.4c1 0 1.8-.8 1.8-1.7V1.7C24 .8 23.2 0 22.2 0z"/></svg>LinkedIn</a></li>
+      <li><a class="px" href="https://stackoverflow.com/users/4715089/ng%E1%BB%8Dc-l%C6%B0%C6%A1ng"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M15.7 0 14 1.3l6.4 8.6 1.7-1.3L15.7 0zm-3.9 3.4-1.4 1.7 8.2 6.8 1.4-1.6-8.2-6.9zM8.6 7.9l-.9 1.9 9.7 4.5.9-1.9-9.7-4.5zm-1.8 4.8-.5 2.1 10.5 2.2.4-2.1-10.4-2.2zM1.9 15.5V24h19.2v-8.5H19v6.4H4v-6.4H1.9zm4.3 2.1v2.1h10.6v-2.1H6.2z"/></svg>Stack Overflow</a></li>
+      <li><a class="px" href="mailto:hi@ngoclb.com"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Email hi@ngoclb.com</a></li>
+    </ul>
+  </nav>
+  <p class="press" aria-hidden="true">PRESS TAB TO START</p>
+</main>
+<script>
+document.querySelector(".toggle").addEventListener("click",function(){document.documentElement.classList.toggle("dark")});
+// Sprite pixel 8×8 trôi chậm (prototype; bản thật gộp vào hub.js, dừng khi ẩn / reduced-motion như hiện tại)
+(function(){try{
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  var c=document.querySelector("canvas"),x=c.getContext("2d");if(!x)return;
+  var S=["00111100,01111110,11111111,11111111,11111111,11111111,01111110,00111100","00011000,00111100,01111110,11111111,11111111,01111110,00111100,00011000","01100110,11111111,11111111,11111111,01111110,00111100,00011000,00000000","00011000,00011000,00111100,11111111,00111100,00011000,00011000,00000000","11111111,10000001,10111101,10100101,10100101,10111101,10000001,11111111"].map(function(s){return s.split(",")});
+  var W,H,P=[],n=12;
+  function size(){W=c.width=Math.ceil(innerWidth/4);H=c.height=Math.ceil(innerHeight/4)}
+  size();addEventListener("resize",size);
+  for(var i=0;i<n;i++)P.push({s:S[i%S.length],x:Math.random()*W,y:Math.random()*H,v:1+Math.random()*2.5,k:i%3});
+  var last=0;
+  function f(t){var dt=Math.min((t-(last||t))/1000,.1);last=t;
+    var cs=getComputedStyle(document.documentElement),col=[cs.getPropertyValue("--sel"),cs.getPropertyValue("--hi"),"#a1a1aa"];
+    x.clearRect(0,0,W,H);x.globalAlpha=.22;
+    P.forEach(function(p){p.y-=p.v*dt;if(p.y<-10){p.y=H+10;p.x=Math.random()*W}
+      x.fillStyle=col[p.k];var px=Math.round(p.x),py=Math.round(p.y);
+      for(var r=0;r<8;r++)for(var q=0;q<8;q++)if(p.s[r][q]==="1")x.fillRect(px+q,py+r,1,1)});
+    if(!document.hidden)requestAnimationFrame(f);else last=0}
+  requestAnimationFrame(f);document.addEventListener("visibilitychange",function(){if(!document.hidden)requestAnimationFrame(f)});
+}catch(e){}})();
+</script>
+</body>
+</html>

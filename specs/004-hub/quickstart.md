@@ -65,6 +65,18 @@ node scripts/check-live.mjs --site legacy --origin http://localhost:8789   # 424
 | Screen reader | VoiceOver rotor | 2 landmark nav có nhãn, không đọc canvas/hình khối, link email đọc rõ |
 | axe | extension axe DevTools, light + dark | 0 lỗi serious/critical |
 
+## 4b. Giao diện terminal + arcade (FR-010a, ui-contract §8)
+
+1. Desktop ≥ 768 px: 3 card một hàng, **cao bằng nhau** (Blog blurb 2 dòng không làm lệch); hover nổi, bấm lún; bóng màu
+   blog xanh / work cam / about xám ở cả light + dark.
+2. Tải lại: tên glitch 1 lần; dòng `> vibe-coder --fullstack` gõ dần, con trỏ nháy rồi đứng yên trong ≤ 5 s; dòng 2 hiện.
+3. Reduced motion bật: dòng lệnh hiện đủ ngay, không nháy, không glitch, không nổi/lún.
+4. Network: `jbm-700.woff2` từ `/hub-assets/` (≤ 16 KB), 0 host ngoài; chặn font (DevTools block request) ⇒ chữ mono hệ
+   thống, không chữ vô hình, CLS ≈ 0.
+5. VoiceOver: đọc "Ngoc Luong", dòng lệnh đọc một lần (không lặp tên, không đọc `[ 01 ]`/`READ ▶`); link card đọc tên site +
+   blurb. Forced colors: không nền lưới/HUD, card có viền.
+6. 320 px + zoom 200 %: không tràn ngang, nhãn HUD ẩn, HUD không che chữ.
+
 ## 5. Theme
 
 1. Mở `https://blog.ngoclb.com`, chọn dark → mở hub (production hoặc preview trên domain `*.ngoclb.com`) → dark ngay,
