@@ -23,6 +23,13 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      # Ảnh eleventy-img đã encode (.cache/img/<site>/, tên file = hash nguồn + tuỳ chọn): có cache ⇒ build vài giây thay vì vài phút.
+      # Key theo ảnh nguồn + config; restore-keys lấy bản gần nhất khi ảnh đổi (ảnh cũ vẫn tái dùng, chỉ encode ảnh mới).
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/img
+          key: img-${{ hashFiles('content/**/*.png', 'content/**/*.jpg', 'content/**/*.jpeg', 'content/**/*.gif', 'content/**/*.webp', 'eleventy.config.js', 'lib/images/**') }}
+          restore-keys: img-
       - run: npm test
       - name: Build + verify blog, work, about; legacy-domain rules khớp bản build blog
         run: npm run build
