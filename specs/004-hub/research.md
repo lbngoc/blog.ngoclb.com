@@ -145,7 +145,7 @@ Khảo sát `main` @ `2a579f0`. Mỗi mục: quyết định → lý do → phư
 ## R11. SEO & dữ liệu có cấu trúc
 
 - **Quyết định**:
-  - Title: `Ngoc Luong, Fullstack Developer · ngoclb` (đúng quy ước `<Tên trang> · ngoclb`); description từ tagline + 1 câu
+  - Title: `Ngoc Luong — vibe-coder --fullstack · ngoclb` (sửa 2026-12-18, R15 phương án C; bản đầu `Ngoc Luong, Fullstack Developer · ngoclb`) (đúng quy ước `<Tên trang> · ngoclb`); description từ tagline + 1 câu
     giới thiệu 3 site (≤ 160 ký tự); canonical/`og:url` `https://ngoclb.com/` (cố định, kể cả mở qua `www`).
   - OG: `og:type=website`, `og:site_name=ngoclb`, `og:image` = `https://about.ngoclb.com` + `profile.avatar` (URL tuyệt đối
     sẵn có trên about), `og:image:width/height` đọc từ file `content/images/profile.jpg` lúc build (sharp — đã có qua

@@ -77,7 +77,10 @@ Phụ thuộc spec 003." — bổ sung 2026-12-14: "trang này duy trì ở mứ
 - Q: Dòng "Fullstack Developer" + tagline dưới tên đọc lặp ("Developer" hai lần) — đổi thế nào, ở đâu? → A: **Chỉ trên hub**,
   phương án C "prompt style": dòng 1 `> vibe-coder --fullstack` (dạng lệnh terminal, khớp logo), dòng 2 "Mostly remote,
   coding from the farm these days." Lưu thành trường riêng của hub trong hồ sơ tác giả; `role`/`tagline` dùng chung (about,
-  footer, CV, JSON-LD `jobTitle`) giữ nguyên. Title/description/JSON-LD của hub vẫn nêu "Fullstack Developer" (SEO).
+  footer, CV, JSON-LD `jobTitle`) giữ nguyên. Meta description/JSON-LD của hub vẫn nêu "Fullstack Developer" (SEO).
+- Q: Title của hub có đổi theo dòng lệnh không? → A: Có — phương án C: `Ngoc Luong — vibe-coder --fullstack · ngoclb`
+  (OG title bỏ `· ngoclb`); ghép từ `profile.name` + `profile.hub.command`. JSON-LD `jobTitle` và meta description giữ
+  "Fullstack Developer".
 - Q: Chủ đề hình ảnh của hub? → A: **Terminal + arcade** (bản 1 trong `assets/hub-proposals/`): card lối vào viền dày + bóng
   đổ cứng lệch màu theo site, nổi khi hover / lún khi bấm, nhãn `[ 01 ]` + lời gọi `READ ▶`; dòng lệnh gõ chữ + con trỏ;
   tên glitch một lần khi tải; nền lưới, scanline rất nhẹ, khung HUD 4 góc. Bản pixel/retro (bản 4) bị loại.
@@ -107,7 +110,8 @@ khi có hub.
 
 1. **Given** hub đã deploy, **When** mở `https://ngoclb.com/`, **Then** trang trả 200 (không redirect), hiển thị tên, dòng
    lệnh `> vibe-coder --fullstack` và dòng "Mostly remote, coding from the farm these days." (đọc được đầy đủ cả khi không
-   chạy hiệu ứng), title nêu "Fullstack Developer", và không có chữ "freelancer".
+   chạy hiệu ứng), title là `Ngoc Luong — vibe-coder --fullstack · ngoclb`, meta description nêu "Fullstack Developer", và
+   không có chữ "freelancer".
 2. **Given** đang ở hub, **When** bấm Blog / Work / About, **Then** tới thẳng `https://blog.ngoclb.com/`,
    `https://work.ngoclb.com/`, `https://about.ngoclb.com/` (200, không qua redirect trung gian).
 3. **Given** đang ở hub, **When** bấm GitHub / Stack Overflow / LinkedIn / email, **Then** mở đúng hồ sơ tương ứng hoặc trình
@@ -270,8 +274,9 @@ thương hiệu; không ảnh hưởng nội dung hay link.
 - **FR-001**: `https://ngoclb.com/` và `https://www.ngoclb.com/` trả trang hub 200, không redirect, với bất kỳ query nào. Nội
   dung trả về là nguyên văn file hub đã build (không render động).
 - **FR-002**: Hub hiển thị tên tác giả, dòng lệnh `> vibe-coder --fullstack` và dòng "Mostly remote, coding from the farm
-  these days." — lấy từ trường riêng của hub trong hồ sơ tác giả dùng chung (không sửa `role`/`tagline` của 3 site); title,
-  meta description và JSON-LD `jobTitle` vẫn dùng role "Fullstack Developer"; chữ "freelancer" không xuất hiện trong output hub. Trang không có ảnh
+  these days." — lấy từ trường riêng của hub trong hồ sơ tác giả dùng chung (không sửa `role`/`tagline` của 3 site); title
+  = `<tên> — <dòng lệnh> · ngoclb` (OG title bỏ `· ngoclb`); meta description và JSON-LD `jobTitle` vẫn dùng role
+  "Fullstack Developer"; chữ "freelancer" không xuất hiện trong output hub. Trang không có ảnh
   (không chân dung, không ảnh nội dung): phần tử lớn nhất là chữ; mọi hình ảnh trang trí do style/canvas vẽ.
 - **FR-003**: Hub có 3 lối vào nổi bật Blog, Work, About trỏ URL tuyệt đối tới trang chủ `blog.ngoclb.com`, `work.ngoclb.com`,
   `about.ngoclb.com` (đích trả 200 trực tiếp), mỗi lối vào có nhãn và một dòng mô tả ngắn; nhãn/URL/mô tả lấy từ registry site

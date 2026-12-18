@@ -9,7 +9,7 @@
 <head>
   meta charset, viewport, color-scheme
   theme-script.njk (inline, dùng lại)
-  <title>Ngoc Luong, Fullstack Developer · ngoclb</title>
+  <title>Ngoc Luong — vibe-coder --fullstack · ngoclb</title>
   meta description, canonical https://ngoclb.com/, OG/Twitter (§4)
   <link rel="icon" href="/hub-assets/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/hub-assets/hub.css?v=<hash>">
@@ -67,7 +67,7 @@
 
 | Thẻ | Giá trị |
 |-----|---------|
-| `title` | `Ngoc Luong, Fullstack Developer · ngoclb` |
+| `title` | `Ngoc Luong — vibe-coder --fullstack · ngoclb` (`profile.name` + ` — ` + `profile.hub.command`; sửa 2026-12-18, phương án C) |
 | `meta description` | `HUB.description` (≤ 160 ký tự) |
 | `link canonical`, `og:url` | `https://ngoclb.com/` |
 | `og:type` / `og:site_name` / `og:locale` | `website` / `ngoclb` / `en_US` |
