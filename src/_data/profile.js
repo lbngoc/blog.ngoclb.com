@@ -7,6 +7,8 @@ export default {
   brand: "ngoclb",
   role: "Fullstack Developer",
   tagline: "Developer. Mostly vibe-coding at home these days.",
+  // Dòng "lệnh" + câu phụ trên hub ngoclb.com (spec 004, FR-002); không thay role/tagline ở 3 site.
+  hub: { command: "vibe-coder --fullstack", line: "Mostly remote, coding from the farm these days." },
   avatar: "/images/profile.jpg",
   location: "Ho Chi Minh City, Vietnam",
   email: site.social.email,

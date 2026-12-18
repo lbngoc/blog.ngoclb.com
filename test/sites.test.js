@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { SITES, HUB, ALL_SITES, resolveSite } from "../src/_data/sites.js";
+import profile from "../src/_data/profile.js";
 
 test("resolveSite hợp lệ cho 3 key", () => {
   for (const key of ["blog", "work", "about"]) assert.equal(resolveSite(key).key, key);
@@ -53,4 +54,13 @@ test("menu của site.js (SITE=blog) không có hub", async () => {
   const { default: site } = await import("../src/_data/site.js");
   assert.ok(!site.menu.some((m) => m.url === "https://ngoclb.com/"));
   assert.equal(site.menu.length, 3);
+});
+
+test("hub: dòng lệnh + câu phụ hợp lệ, HUB.description chứa role + câu phụ (≤ 160, không freelancer)", () => {
+  assert.match(profile.hub.command, /^[\x20-\x7e]{1,32}$/);
+  assert.ok(profile.hub.line.length > 0 && profile.hub.line.length <= 80);
+  assert.doesNotMatch(JSON.stringify([profile.hub, HUB.description]), /freelanc/i);
+  assert.ok(HUB.description.length <= 160);
+  assert.ok(HUB.description.includes(profile.role));
+  assert.ok(HUB.description.includes(profile.hub.line));
 });

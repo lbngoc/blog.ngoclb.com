@@ -48,7 +48,7 @@ export const HUB = {
   origin: "https://ngoclb.com",
   name: "ngoclb",
   description:
-    "Ngoc Luong, Fullstack Developer. Mostly vibe-coding at home these days. Find my blog, work and profile here.",
+    "Ngoc Luong, Fullstack Developer. Mostly remote, coding from the farm these days. Find my blog, work and profile here.",
   feed: false,
   comments: false,
   indexing: true,

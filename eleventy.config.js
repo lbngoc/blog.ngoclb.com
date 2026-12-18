@@ -63,6 +63,7 @@ export default function (eleventyConfig) {
       eleventyConfig.ignores.add(g);
     }
     eleventyConfig.addPassthroughCopy({ "src/sites/hub/hub.js": "hub-assets/hub.js" });
+    eleventyConfig.addPassthroughCopy({ "src/assets/fonts/jetbrains-mono-700.woff2": "hub-assets/jbm-700.woff2" });
     // Icon thương hiệu: một nguồn (src/assets/brand/icon.svg) cho cả 4 site; apple-touch-icon sinh bởi `npm run brand`.
     eleventyConfig.addPassthroughCopy({ "src/assets/brand/icon.svg": "hub-assets/icon.svg" });
     eleventyConfig.addPassthroughCopy({ "content/static/apple-touch-icon.png": "hub-assets/apple-touch-icon.png" });
