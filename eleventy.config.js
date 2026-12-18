@@ -18,6 +18,7 @@ import { hoistedCss, withoutHoisted, hasKatex } from "./lib/filters/hoist.js";
 import { seriesPosts, prevNext, popularTerms, termsOf } from "./lib/collections/series.js";
 import { resolveFeatured, resolveImages } from "./lib/images/featured.js";
 import { imageSourceFor } from "./lib/images/paths.js";
+import { imageCacheDir, copyCachedImages } from "./lib/images/cache.js";
 import { hugoUrlize } from "./lib/url/hugo-urlize.js";
 import site from "./src/_data/site.js";
 import { jsonLd, hubJsonLd } from "./lib/filters/json-ld.js";
@@ -122,7 +123,7 @@ export default function (eleventyConfig) {
     formats: ["avif", "webp", "auto"],
     widths: [480, 800, 1200, "auto"],
     urlPath: "/img/",
-    outputDir: `${SITE.outDir}/img/`,
+    outputDir: imageCacheDir(SITE.key), // cache bền, copy sang _site/<site>/img ở eleventy.after
     svgShortCircuit: true,
     failOnError: false,
     sharpOptions: { animated: true, limitInputPixels: false },
@@ -159,7 +160,10 @@ export default function (eleventyConfig) {
   eleventyConfig.addFilter("xmlEscape", xmlEscape);
   eleventyConfig.addFilter("head", (arr, n) => (Array.isArray(arr) ? arr.slice(0, n) : arr));
 
-  eleventyConfig.on("eleventy.after", ({ results }) => copyBundleAssets(results));
+  eleventyConfig.on("eleventy.after", ({ results }) => {
+    copyBundleAssets(results);
+    copyCachedImages(results, { cacheDir: imageCacheDir(SITE.key), outDir: SITE.outDir });
+  });
 
   eleventyConfig.setLibrary("md", createMarkdown());
 
