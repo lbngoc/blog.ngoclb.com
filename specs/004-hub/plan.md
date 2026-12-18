@@ -36,7 +36,7 @@ và giữ nguyên mọi redirect còn lại (kể cả `luongbaongoc.com/`). Chi
 10. **Làm lại giao diện hub — terminal + arcade** (R15, bổ sung 2026-12-18 sau converge, FR-010a): `profile.hub`
     (`command`, `line`) thay role/tagline trên trang hub (title/JSON-LD giữ role); dòng lệnh gõ chữ CSS + glitch tên 1 lần;
     card lối vào cao bằng nhau, viền dày + bóng cứng màu theo site, nổi/lún; nền lưới + scanline + HUD; JetBrains Mono 700
-    tự host (`font-display: optional` + preload); CSS card/nút trong `arcade.css` dùng chung (spec 005 áp cho 3 site).
+    tự host (`font-display: optional` + preload); CSS card/nút trong `arcade.css` dùng chung (spec 006 (`feat/006-arcade-theme-sites`) áp cho 3 site).
 
 ## Technical Context
 

@@ -271,8 +271,8 @@ Nguồn: prototype `assets/hub-proposals/v1-terminal-arcade.html` (đã chọn) 
   lần đầu dùng font hệ thống). Chỉ dùng cho dòng lệnh, nhãn, nút; h1 (LCP) giữ `--font-sans`.
   - Constitution 1.2.0 II cấm "font ngoài" (CDN) — font tự host trong `/hub-assets/` không vi phạm.
   - Đã loại: font pixel (khó đọc ở cỡ nhỏ); chỉ font hệ thống (mỗi máy một kiểu, mất cá tính).
-- **CSS dùng chung cho spec 005** — card / nút / nhãn / bóng / nhấn-lún đặt trong `src/assets/css/arcade.css` (class tiền tố
+- **CSS dùng chung cho spec 006 (`feat/006-arcade-theme-sites`)** — card / nút / nhãn / bóng / nhấn-lún đặt trong `src/assets/css/arcade.css` (class tiền tố
   `arc-`, chỉ dùng biến token + vài biến cục bộ `--c`, `--ink`). Spec 004 chỉ import vào `hub.css`; `main.css` **không**
-  import (FR-016) — spec 005 sẽ làm.
+  import (FR-016) — spec 006 (`feat/006-arcade-theme-sites`) sẽ làm.
 - **Ngân sách** — `verify:hub` (10) tính thêm font: `index.html` + `hub.css` + `hub.js` + `icon.svg` gzip + font (woff2 không
   nén lại) ≤ 50 KB; dự kiến ~10 KB + ~16 KB.

@@ -1,5 +1,5 @@
-/* Thành phần "arcade" dùng chung (spec 004 ui-contract §8; spec 005 áp cho blog/work/about).
-   Chỉ import từ site nào cần (hub.css). KHÔNG import vào main.css cho tới spec 005.
+/* Thành phần "arcade" dùng chung (spec 004 ui-contract §8; spec 006 (`feat/006-arcade-theme-sites`) áp cho blog/work/about).
+   Chỉ import từ site nào cần (hub.css). KHÔNG import vào main.css cho tới spec 006.
    @font-face KHÔNG đặt ở đây: mỗi site tự khai đường dẫn font của mình (hub: /hub-assets/jbm-700.woff2 trong hub.css;
    3 site: /assets/fonts/…). Font: JetBrains Mono 700, nguồn + lệnh subset ở src/assets/fonts/README.txt. */
 
@@ -83,3 +83,5 @@
 @media (forced-colors: active) {
   .arc-card, .arc-btn { box-shadow: none; }
 }
+
+.arc-muted { color: var(--arc-muted); }

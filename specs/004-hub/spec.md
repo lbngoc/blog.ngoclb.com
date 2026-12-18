@@ -84,9 +84,9 @@ Phụ thuộc spec 003." — bổ sung 2026-12-14: "trang này duy trì ở mứ
 - Q: Font? → A: Tự host **một** font mono (JetBrains Mono, OFL, subset Latin, woff2) trong tiền tố asset của hub cho dòng
   lệnh, nhãn, nút; tên (h1, LCP) giữ font hệ thống. Không font từ CDN.
 - Q: Block Blog cao lệch so với Work/About (blurb 2 dòng)? → A: 3 lối vào luôn cao bằng nhau trên cùng một hàng.
-- Q: Áp phong cách này cho blog/work/about? → A: Không trong spec này (FR-016); làm ở **spec 005**, mức "vỏ" (header,
+- Q: Áp phong cách này cho blog/work/about? → A: Không trong spec này (FR-016); làm ở **spec 006 (`feat/006-arcade-theme-sites`)**, mức "vỏ" (header,
   footer, card, nút, chip, phân trang), phần đọc bài giữ sạch. Spec 004 viết phần CSS component thành file dùng chung để
-  005 dùng lại.
+  006 dùng lại.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -305,7 +305,7 @@ thương hiệu; không ảnh hưởng nội dung hay link.
   hiện dần kiểu gõ chữ bằng CSS (chữ đầy đủ có sẵn trong HTML), con trỏ nháy tối đa 4 nhịp rồi đứng yên; tên glitch một lần
   (≤ 1 s) khi tải, không nhân đôi chữ cho trình đọc màn hình; nền lưới + scanline nhẹ + khung HUD 4 góc (trang trí, `aria-hidden`,
   không chặn bấm). Mọi hiệu ứng tắt khi giảm chuyển động; forced colors bỏ bóng/nền trang trí; tương phản chữ (kể cả nhãn)
-  đạt AA ở cả hai theme. Phần CSS card/nút/nhãn nằm trong một file component dùng chung để site khác dùng lại sau (spec 005).
+  đạt AA ở cả hai theme. Phần CSS card/nút/nhãn nằm trong một file component dùng chung để site khác dùng lại sau (spec 006 (`feat/006-arcade-theme-sites`)).
 
 **Theme**
 

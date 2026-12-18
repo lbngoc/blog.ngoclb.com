@@ -24,13 +24,13 @@ eleventyExcludeFromCollections: true
     <div class="mb-6 text-neutral-900 dark:text-neutral-50">{{ logo("h-7 w-auto", 104, 28, "hub", true) }}</div>
     <h1 class="glitch text-4xl font-extrabold tracking-tight sm:text-6xl">{{ profile.name }}</h1>
     <p class="cmd"><span aria-hidden="true">&gt; </span><span class="typed" style="--n: {{ profile.hub.command | length }}">{{ profile.hub.command }}</span><span class="caret" aria-hidden="true"></span></p>
-    <p class="mt-2 text-lg text-neutral-700 dark:text-[#c4c4cc]">{{ profile.hub.line }}</p>
+    <p class="mt-2 text-lg arc-muted">{{ profile.hub.line }}</p>
   </header>
   <nav aria-label="Sites">
     <ul class="grid gap-5 md:grid-cols-3">
       {%- set go = { blog: "READ", work: "BROWSE", about: "WHOAMI" } %}
       {%- for k in ["blog", "work", "about"] %}
-      <li class="flex"><a href="{{ site.sites[k].origin }}/" class="arc-card arc-{{ k }}"><span class="arc-tag" aria-hidden="true">[ 0{{ loop.index }} ]</span><span class="arc-name text-2xl font-extrabold leading-tight">{{ site.sites[k].name }}</span><span class="flex-1 text-[0.95rem] text-neutral-700 dark:text-[#c4c4cc]">{{ site.sites[k].blurb }}</span><span class="arc-go" aria-hidden="true">{{ go[k] }}</span></a></li>
+      <li class="flex"><a href="{{ site.sites[k].origin }}/" class="arc-card arc-{{ k }}"><span class="arc-tag" aria-hidden="true">[ 0{{ loop.index }} ]</span><span class="arc-name text-2xl font-extrabold leading-tight">{{ site.sites[k].name }}</span><span class="flex-1 text-[0.95rem] arc-muted">{{ site.sites[k].blurb }}</span><span class="arc-go" aria-hidden="true">{{ go[k] }}</span></a></li>
       {%- endfor %}
     </ul>
   </nav>
