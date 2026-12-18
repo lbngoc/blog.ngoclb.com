@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-11 (cập nhật 2026-12-14 sau khi rebase lên `main` có spec 003)
 
-**Status**: Draft
+**Status**: Implemented (đóng 2026-12-18, xem "Đóng spec" ở cuối)
 
 **Input**: User description: "Spec 004 hub — trang hub tối giản tại ngoclb.com. `/` của ngoclb.com (và www) trả trang hub
 tĩnh (không qua Function redirect), mọi path khác giữ nguyên redirect 1 bước hiện tại. Hub là target build thứ 4 của cùng
@@ -430,3 +430,37 @@ thương hiệu; không ảnh hưởng nội dung hay link.
   thư mục deploy có thêm file hub; không tạo project hay domain mới.
 - Hiệu ứng canvas là trang trí trừu tượng (hình khối hình học trôi chậm + parallax nhẹ), không chứa thông tin; bố cục, số
   lượng hình, biên độ chốt ở plan.
+
+## Đóng spec (2026-12-18)
+
+### Đã giao (merge vào main)
+
+- **PR #17** `feat/004-hub` — hub tĩnh ở `ngoclb.com/` + `www.ngoclb.com/` (`SITE=hub`, target build thứ 4): giao diện
+  terminal + arcade (FR-010a, R15) — dòng lệnh `> vibe-coder --fullstack`, 3 card Blog / Work / About, nút social, canvas
+  hình khối + parallax; mọi hiệu ứng tắt khi giảm chuyển động, tắt JS vẫn đủ link. Title
+  `Ngoc Luong — vibe-coder --fullstack · ngoclb` (phương án C, T073); câu chữ ở `profile.hub`. Font JetBrains Mono 700 tự
+  host (subset 4.6 KB); JS 2.79 KB gzip, tổng 15.5 KB, 0 host ngoài. Định tuyến theo host trong `legacy-domain/`
+  (`_routes.json`, `functions/_rules.js` sinh từ `generate-rules.mjs`); redirect legacy còn lại giữ nguyên. Logo `>ngoclb_` +
+  favicon/manifest chung 4 site (US5, R14a). Constitution 1.2.0 (ngoại lệ nguyên tắc I cho `/`, `/index.html`,
+  `/robots.txt`, `/sitemap.xml` trên host `ngoclb.com`).
+- **Sửa sau review/converge** (Phase 9–13): làm lại giao diện hub theo terminal + arcade, title theo dòng lệnh; output
+  blog/work/about khớp `main` ngoài phần brand (FR-016, T057).
+- **Kiểm**: `npm test` 244 pass; `npm run build` (brand:check + 4 site + `legacy:check`) xanh. Sau merge (T058, phần tự
+  động, ~2026-12-18 08:27Z): `check-live` `ngoclb.com` 426 URL, `www.ngoclb.com` 426, `luongbaongoc.com` 7,
+  `www.luongbaongoc.com` 7 — đều 0 lỗi; `ngoclb.com/` và `www.ngoclb.com/` trả 200 trang hub, không `X-Robots-Tag`;
+  `ngoclb-legacy.pages.dev/` có `X-Robots-Tag: noindex`.
+
+### Chưa làm, theo dõi sau release (không chặn đóng spec)
+
+Cột "Khi" là gợi ý.
+
+| Task | Việc | Khi |
+|------|------|-----|
+| T055 | Chủ site duyệt câu chữ hub (`profile.hub.*`, title, `HUB.description`, blurb 3 site, nhãn social, 404); sửa ⇒ sinh lại output | sớm |
+| T056 | Kiểm thủ công trên production: mobile + desktop × sáng/tối, giảm chuyển động, tắt JS, forced colors; Lighthouse mobile ≥ 95 (SC-003), axe 0 serious/critical (SC-004), Network ≤ 50 KB gzip (SC-006), Schema/Rich Results 0 lỗi (SC-007) | sớm |
+| T058 | Kiểm theme chéo subdomain (quickstart §5 bước 1–2, SC-010); Search Console: nộp `https://ngoclb.com/sitemap.xml` | sớm |
+
+### Tiếp theo
+
+- **Spec 006** (`feat/006-arcade-theme-sites`): áp vỏ terminal + arcade (`src/assets/css/arcade.css`) cho blog / work / about.
+- Trang gốc `apps.ngoclb.com/` (danh sách app) — spec sau.
