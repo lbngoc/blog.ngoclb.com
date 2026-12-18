@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { verifyHub } from "../lib/verify-hub.js";
@@ -21,7 +21,7 @@ function build(over = {}) {
   const links = Object.values(sites).map((s) => `<a href="${s.origin}/">x</a>`).join("");
   const html =
     over.html ??
-    `<!doctype html><title>T</title><meta name="description" content="d"><link rel="canonical" href="https://ngoclb.com/"><meta property="og:url" content="https://ngoclb.com/"><meta property="og:image" content="https://about.ngoclb.com/a.jpg"><script type="application/ld+json">${ld}</script><link rel="stylesheet" href="/hub-assets/hub.css"><main><h1>N</h1><p><span aria-hidden="true">&gt; </span><span>vibe-coder --fullstack</span></p><p>Mostly remote.</p>${links}<a href="https://github.com/x">g</a><a href="mailto:hi@ngoclb.com">m</a></main>`;
+    `<!doctype html><title>N — vibe-coder --fullstack · ngoclb</title><meta name="description" content="d"><link rel="canonical" href="https://ngoclb.com/"><meta property="og:url" content="https://ngoclb.com/"><meta property="og:image" content="https://about.ngoclb.com/a.jpg"><script type="application/ld+json">${ld}</script><link rel="stylesheet" href="/hub-assets/hub.css"><main><h1>N</h1><p><span aria-hidden="true">&gt; </span><span>vibe-coder --fullstack</span></p><p>Mostly remote.</p>${links}<a href="https://github.com/x">g</a><a href="mailto:hi@ngoclb.com">m</a></main>`;
   writeFileSync(join(dir, "index.html"), html);
   writeFileSync(join(dir, "robots.txt"), "User-agent: *\nAllow: /\nSitemap: https://ngoclb.com/sitemap.xml\n");
   writeFileSync(join(dir, "sitemap.xml"), "<urlset><url><loc>https://ngoclb.com/</loc></url></urlset>");
@@ -53,6 +53,13 @@ test("hub.command/hub.line phải có trong HTML tĩnh", () => {
   assert.ok(run(noCmd).static?.some((m) => /command/.test(m)));
   const noLine = build({ html: "<main><h1>N</h1><p>vibe-coder --fullstack</p></main>" });
   assert.ok(run(noLine).static?.some((m) => /line/.test(m)));
+});
+
+test("<title> phải chứa profile.hub.command", () => {
+  const d = build();
+  const bad = readFileSync(join(d, "index.html"), "utf8").replace(/<title>[^<]*<\/title>/, "<title>Ngoc Luong, Fullstack Developer</title>");
+  assert.ok(run(build({ html: bad })).seo?.some((m) => /hub\.command/.test(m)));
+  assert.equal(run(build()).seo, undefined);
 });
 
 test("font vượt 16 KB ⇒ lỗi budget; font ≤ 16 KB thì không", () => {
