@@ -17,7 +17,7 @@ arcDecor: true
     <h1 class="text-2xl font-bold tracking-tight">Latest posts</h1>
     {% include "partials/view-toggle.njk" %}
   </div>
-  <div data-listing class="grid gap-6 md:grid-cols-2 xl:grid-cols-3 list-view:grid-cols-1 list-view:gap-4">
+  <div data-listing class="grid gap-6 md:grid-cols-2 list-view:grid-cols-1 list-view:gap-4">
     {%- for post in pagePosts %}
     {%- set eager = (pagination.pageNumber == 0 and loop.first) %}
     {% include "partials/post-card.njk" %}

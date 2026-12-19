@@ -4,9 +4,9 @@
 @import "./arcade.css" layer(components);
 @import "./arcade-site.css" layer(components);
 @plugin "@tailwindcss/typography";
-/* list-view: chỉ áp trong container [data-listing] (gồm chính container) khi <html data-view="list"); card ở chỗ khác luôn là grid */
+/* list-view: áp trong container [data-listing] (gồm chính container) khi <html data-view="list">, và luôn áp trong [data-compact] (bài liên quan); card ở chỗ khác là grid */
 @custom-variant in-dialog (&:where(dialog *));
-@custom-variant list-view (&:where([data-view=list] [data-listing], [data-view=list] [data-listing] *));
+@custom-variant list-view (&:where([data-view=list] [data-listing], [data-view=list] [data-listing] *, [data-compact], [data-compact] *));
 
 @source "../../**/*.{njk,js}";
 @source "../../../lib/**/*.js";

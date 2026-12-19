@@ -39,11 +39,11 @@
 .arc-card--flat:has(.arc-chip:active, .arc-btn:active) { transform: translate(-1px, -1px); box-shadow: 6px 6px 0 var(--c); }
 .arc-card--flat:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--c); }
 /* Chế độ list: bóng 3 px để không chạm card dưới */
-[data-view="list"] [data-listing] .arc-card { box-shadow: 3px 3px 0 var(--c); }
-[data-view="list"] [data-listing] .arc-card:hover,
-[data-view="list"] [data-listing] .arc-card:has(:focus-visible),
-[data-view="list"] [data-listing] .arc-card:has(.arc-chip:active, .arc-btn:active) { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--c); }
-[data-view="list"] [data-listing] .arc-card:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--c); }
+.arc-card:is([data-view="list"] [data-listing] *, [data-compact] *) { box-shadow: 3px 3px 0 var(--c); }
+.arc-card:is([data-view="list"] [data-listing] *, [data-compact] *):hover,
+.arc-card:is([data-view="list"] [data-listing] *, [data-compact] *):has(:focus-visible),
+.arc-card:is([data-view="list"] [data-listing] *, [data-compact] *):has(.arc-chip:active, .arc-btn:active) { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--c); }
+.arc-card:is([data-view="list"] [data-listing] *, [data-compact] *):active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--c); }
 
 /* ---- Chip (tag, công nghệ, năm, bộ lọc, phân trang) ---- */
 .arc-chip {
@@ -107,7 +107,7 @@
 @media (prefers-reduced-motion: reduce) {
   :is(.arc-card, .arc-btn, .arc-chip) { transition: none; }
   :is(.arc-card, .arc-btn, .arc-chip):is(:hover, :active, :has(:focus-visible), :has(.arc-chip:active, .arc-btn:active)),
-  [data-view="list"] [data-listing] .arc-card:is(:hover, :active, :has(:focus-visible), :has(.arc-chip:active, .arc-btn:active)),
+  .arc-card:is([data-view="list"] [data-listing] *, [data-compact] *):is(:hover, :active, :has(:focus-visible), :has(.arc-chip:active, .arc-btn:active)),
   .arc-chip[aria-current]:not([aria-current="false"]),
   .arc-chip[aria-pressed="true"],
   .arc-btn--icon[aria-pressed="true"] { transform: none; } /* trạng thái chọn vẫn là nền --c + bóng 0, không translate */
