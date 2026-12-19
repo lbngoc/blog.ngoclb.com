@@ -24,7 +24,7 @@ arcDecor: true
   <p class="mb-6 max-w-prose text-lg text-neutral-700 dark:text-neutral-300">{{ term.description }}</p>
   {%- endif %}
   {%- if term.items.length %}
-  <div data-listing class="grid gap-6 md:grid-cols-2 xl:grid-cols-3 list-view:grid-cols-1 list-view:gap-4">
+  <div data-listing class="grid gap-6 md:grid-cols-2 list-view:grid-cols-1 list-view:gap-4">
     {%- for item in term.items %}
     {%- set post = item %}{% include "partials/post-card.njk" %}
     {%- endfor %}
