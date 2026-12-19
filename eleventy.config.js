@@ -80,6 +80,9 @@ export default function (eleventyConfig) {
     if (SITE.key !== "about") eleventyConfig.addPassthroughCopy({ "content/images": "/images" });
     else if (profile.avatar) eleventyConfig.addPassthroughCopy({ [`content${profile.avatar}`]: profile.avatar });
     eleventyConfig.addPassthroughCopy({ "node_modules/katex/dist": "assets/katex" });
+    // Font mono arcade (spec 006): cùng file nguồn với hub; giấy phép OFL đi kèm file font phân phối.
+    eleventyConfig.addPassthroughCopy({ "src/assets/fonts/jetbrains-mono-700.woff2": "assets/fonts/jbm-700.woff2" });
+    eleventyConfig.addPassthroughCopy({ "src/assets/fonts/OFL.txt": "assets/fonts/OFL.txt" });
   }
 
   eleventyConfig.addFilter("groupByYear", groupByYear);
