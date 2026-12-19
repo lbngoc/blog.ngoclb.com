@@ -8,8 +8,10 @@ permalink: "{{ term.url }}"
 eleventyComputed:
   title: "{{ term.name }}"
   description: "{{ term.description or ('Posts filed under ' + term.name + ' (' + term.taxonomy + ') on ngoclb.') }}"
+arcDecor: true
 ---
 <div class="pb-8">
+  {% include "partials/prompt.njk" %}
   <p class="text-sm"><a href="/{{ term.taxonomy }}/" class="underline">{{ term.taxonomy | capitalize }}</a></p>
   <div class="mt-1 mb-4 flex items-center justify-between gap-4">
     <h1 class="text-3xl font-bold tracking-tight">{{ term.name }}</h1>

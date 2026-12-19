@@ -20,7 +20,7 @@
       </div>
       {%- if technologies %}
       <ul class="flex flex-wrap gap-2 text-sm" aria-label="Technologies">
-        {%- for t in technologies %}<li><a href="/technologies/{{ t | urlize }}/" class="rounded-full bg-primary-50 px-3 py-1 text-primary-700 hover:bg-primary-100 dark:bg-primary-900/40 dark:text-primary-100">{{ t }}</a></li>{% endfor %}
+        {%- for t in technologies %}<li><a href="/technologies/{{ t | urlize }}/" class="arc-chip">{{ t }}</a></li>{% endfor %}
       </ul>
       {%- endif %}
       {%- set lead = summary or (content | excerpt(40)) %}

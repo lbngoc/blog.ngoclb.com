@@ -11,19 +11,20 @@
   <link rel="manifest" href="/manifest.json">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0b0b0d" media="(prefers-color-scheme: dark)">
+  <link rel="preload" href="/assets/fonts/jbm-700.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/main.css">
   <script defer src="/assets/js/main.js"></script>
   <script defer src="/assets/js/alpine.min.js"></script>
   {% block head %}{% endblock %}
   {% include "partials/analytics.njk" %}
 </head>
-<body class="min-h-screen bg-white text-neutral-900 antialiased dark:bg-neutral-950 dark:text-neutral-100">
+<body class="min-h-screen bg-white text-neutral-900 antialiased dark:bg-neutral-950 dark:text-neutral-100 arc-{{ site.key }}{% if arcDecor %} arc-grid{% endif %}">
   <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-primary-600 focus:px-3 focus:py-2 focus:text-white">Skip to content</a>
   {% include "partials/header.njk" %}
   {% block main %}{{ content | safe }}{% endblock %}
   {% include "partials/footer.njk" %}
   <div x-data="backToTop" x-show="show" x-cloak class="fixed bottom-4 right-4 z-40{% if hasRail %} lg:hidden{% endif %}">
-    <button type="button" x-on:click="go" class="h-11 w-11 rounded-full bg-primary-600 text-white shadow-lg hover:bg-primary-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600" aria-label="Back to top">
+    <button type="button" x-on:click="go" class="arc-btn arc-btn--icon" aria-label="Back to top">
       <svg class="mx-auto h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>
     </button>
   </div>

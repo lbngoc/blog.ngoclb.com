@@ -7,16 +7,18 @@ taxonomy:
   key: technologies
   title: Technologies
 eleventyExcludeFromCollections: true
+arcDecor: true
 ---
 {%- set terms = collections.taxonomies | termsOf("technologies") %}
 <main id="main" class="mx-auto max-w-6xl px-4 py-8">
+  {% include "partials/prompt.njk" %}
   <p class="text-sm"><a href="/" class="underline">← All work</a></p>
   <h1 class="mt-1 mb-6 text-3xl font-bold tracking-tight">Technologies</h1>
   {%- if terms.length %}
-  <ul class="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
+  <ul class="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
     {%- for term in terms %}
-    <li><a href="{{ term.url }}" class="flex items-center justify-between rounded-lg border border-neutral-200 px-4 py-3 hover:bg-neutral-50 dark:border-neutral-800 dark:hover:bg-neutral-900">
-      <span class="font-medium">{{ term.name }}</span><span class="rounded-full bg-neutral-100 px-2 py-0.5 text-xs dark:bg-neutral-800" aria-label="{{ term.items.length }} projects">{{ term.items.length }}</span></a></li>
+    <li><a href="{{ term.url }}" class="arc-card arc-card--flat flex-row items-center justify-between">
+      <span class="font-medium">{{ term.name }}</span><span class="arc-tag self-center" aria-label="{{ term.items.length }} projects">{{ term.items.length }}</span></a></li>
     {%- endfor %}
   </ul>
   {%- else %}

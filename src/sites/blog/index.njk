@@ -9,8 +9,10 @@ permalink: "{% if pagination.pageNumber == 0 %}/{% else %}/page/{{ pagination.pa
 eleventyComputed:
   title: "{% if pagination.pageNumber == 0 %}Blog{% else %}Page {{ pagination.pageNumber + 1 }}{% endif %}"
   description: "{{ site.description }}"
+arcDecor: true
 ---
 <div class="pb-8">
+  {% include "partials/prompt.njk" %}
   <div class="mb-4 flex items-center justify-between gap-4">
     <h1 class="text-2xl font-bold tracking-tight">Latest posts</h1>
     {% include "partials/view-toggle.njk" %}

@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "./tokens.css";
 @import "./brand.css";
+@import "./arcade.css" layer(components);
+@import "./arcade-site.css" layer(components);
 @plugin "@tailwindcss/typography";
 /* list-view: chỉ áp trong container [data-listing] (gồm chính container) khi <html data-view="list"); card ở chỗ khác luôn là grid */
 @custom-variant in-dialog (&:where(dialog *));
@@ -15,7 +17,17 @@
 @source not "../../_includes/layouts/hub.njk";
 @source not "../../_includes/partials/hub-seo.njk";
 @source not "../../../legacy-domain";
+@source not "../../../specs/006-arcade-theme-sites"; /* tài liệu spec 006 nhắc nhiều tên class — không để Tailwind sinh class thừa */
 @source not "../../../specs/004-hub"; /* tài liệu spec 004 chứa từ như "transition" không phải class; specs/001–003 vốn đã bị quét, giữ nguyên */
+
+/* Font mono arcade (spec 006): 1 file tự host; `optional` ⇒ không swap muộn ⇒ không CLS. `?v=` do fingerprint-assets gắn vào url(). */
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 700;
+  font-display: optional;
+  src: url(/assets/fonts/jbm-700.woff2) format("woff2");
+}
 
 /* ---- Base ---- */
 @layer base {

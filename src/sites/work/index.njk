@@ -3,6 +3,7 @@ layout: layouts/base.njk
 permalink: /
 title: Work
 description: Selected projects by Ngoc Luong — web, WordPress and mobile apps. Filter by technology.
+arcDecor: true
 ---
 {%- from "partials/icons.njk" import icon -%}
 {%- set chips = collections.taxonomies | termsOf("technologies") | techFilterTerms %}
@@ -11,34 +12,35 @@ description: Selected projects by Ngoc Luong — web, WordPress and mobile apps.
 <main id="main" class="mx-auto max-w-6xl px-4 py-8" x-data="portfolioFilter" x-on:popstate.window="onPop()">
   <script>(function(){try{var s=(new URLSearchParams(location.search).get("tech")||"").toLowerCase();if(s&&{{ slugs | dump | safe }}.indexOf(s)>-1)document.documentElement.dataset.techActive=s}catch(e){}})()</script>
   <style>{% for t in chips %}[data-tech-active="{{ t.slug }}"] [data-techs]:not([data-techs~="{{ t.slug }}"]){display:none}{% endfor %}@media (min-width:64rem){ {% for t in chips %}{% if t.rank >= 8 %}[data-tech-active="{{ t.slug }}"] [data-chip-li="{{ t.slug }}"]{display:list-item}{% endif %}{% endfor %} }[data-filter-status]{display:none}[data-tech-active] [data-filter-status]{display:flex}</style>
+  {% include "partials/prompt.njk" %}
   <h1 class="mb-2 text-3xl font-bold tracking-tight">Work</h1>
   <p class="mb-6 text-neutral-700 dark:text-neutral-300">Completed projects, newest first. Pick a technology to filter.</p>
   <p role="status" data-live class="sr-only"></p>
   <div class="lg:grid lg:grid-cols-[12rem_minmax(0,42rem)] lg:justify-center lg:gap-8">
     <aside class="mb-6 space-y-3 lg:sticky lg:top-20 lg:-m-1 lg:mb-0 lg:max-h-[calc(100dvh-6rem)] lg:self-start lg:overflow-y-auto lg:p-1">
-      <nav aria-label="Years" x-data="yearSpy" class="flex gap-2 overflow-x-auto pb-1 text-sm lg:flex-col lg:items-start lg:overflow-visible lg:pb-0">
+      <nav aria-label="Years" x-data="yearSpy" class="flex gap-3 overflow-x-auto px-1 pb-2 pt-1 lg:flex-col lg:items-start lg:overflow-visible lg:p-0">
         {%- for g in years %}
-        <a href="#y-{{ g.year }}" data-year-link="{{ g.year }}" data-techs="{{ g.techs }}" x-on:click.prevent="jump({{ g.year }})" class="shrink-0 rounded-full bg-neutral-100 px-3 py-1.5 hover:bg-neutral-200 aria-[current=true]:bg-primary-600 aria-[current=true]:text-white dark:bg-neutral-800 dark:hover:bg-neutral-700 lg:rounded lg:bg-transparent lg:px-2 lg:py-1 lg:dark:bg-transparent">{{ g.year }}</a>
+        <a href="#y-{{ g.year }}" data-year-link="{{ g.year }}" data-techs="{{ g.techs }}" x-on:click.prevent="jump({{ g.year }})" class="arc-chip arc-chip--lg shrink-0 lg:min-h-8">{{ g.year }}</a>
         {%- endfor %}
       </nav>
       <nav aria-label="Filter by technology">
         <p aria-hidden="true" class="mb-2 hidden text-xs font-semibold uppercase tracking-wide text-neutral-600 dark:text-neutral-400 lg:block">Technology</p>
-        <ul id="tech-list" class="flex gap-2 overflow-x-auto pb-1 text-sm lg:flex-wrap lg:overflow-visible lg:pb-0">
+        <ul id="tech-list" class="flex gap-3 overflow-x-auto px-1 pb-2 pt-1 lg:flex-wrap lg:overflow-visible lg:p-0">
           {%- for t in chips %}
           <li data-chip-li="{{ t.slug }}" class="shrink-0{% if t.rank >= 8 %} lg:hidden{% endif %}"{% if t.rank >= 8 %} x-bind:class="{ 'lg:hidden': !expanded && active !== '{{ t.slug }}' }"{% endif %}>
-            <a href="{{ t.url }}" data-tech-chip="{{ t.slug }}" data-name="{{ t.name }}" data-count="{{ t.count }}" x-on:click="onChipClick($event)" x-bind:aria-current="active === '{{ t.slug }}' ? 'true' : null" class="group inline-flex min-h-11 items-center gap-1.5 rounded-full bg-neutral-100 px-3 py-1.5 hover:bg-neutral-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 aria-[current=true]:bg-primary-600 aria-[current=true]:text-white aria-[current=true]:hover:bg-primary-700 dark:bg-neutral-800 dark:hover:bg-neutral-700 lg:min-h-0 lg:py-1">
-              <span x-show="active === '{{ t.slug }}'" x-cloak>{{ icon("check", "h-4 w-4") }}</span>{{ t.name }} <span class="text-neutral-600 group-aria-[current=true]:text-white dark:text-neutral-400">{{ t.count }}</span>
+            <a href="{{ t.url }}" data-tech-chip="{{ t.slug }}" data-name="{{ t.name }}" data-count="{{ t.count }}" x-on:click="onChipClick($event)" x-bind:aria-current="active === '{{ t.slug }}' ? 'true' : null" class="arc-chip arc-chip--lg gap-1.5 lg:min-h-8">
+              <span x-show="active === '{{ t.slug }}'" x-cloak>{{ icon("check", "h-4 w-4") }}</span>{{ t.name }} <span>{{ t.count }}</span>
             </a>
           </li>
           {%- endfor %}
         </ul>
         {%- if chips | length > 8 %}
-        <a href="/technologies/" aria-controls="tech-list" aria-expanded="false" x-on:click="toggleMore($event)" x-on:keydown.space="toggleMore($event)" x-bind:aria-expanded="expanded" class="mt-2 hidden min-h-8 items-center rounded px-2 text-sm font-medium text-primary-700 underline hover:text-primary-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 dark:text-primary-400 dark:hover:text-primary-100 lg:inline-flex" x-text="expanded ? 'Show less' : '+{{ chips | length - 8 }} more'">+{{ chips | length - 8 }} more</a>
+        <a href="/technologies/" aria-controls="tech-list" aria-expanded="false" x-on:click="toggleMore($event)" x-on:keydown.space="toggleMore($event)" x-bind:aria-expanded="expanded" class="arc-chip mt-3 hidden min-h-8 lg:inline-flex" x-text="expanded ? 'Show less' : '+{{ chips | length - 8 }} more'">+{{ chips | length - 8 }} more</a>
         {%- endif %}
       </nav>
     </aside>
     <div x-data="projectDialog" x-on:click="onClick($event)" x-on:pointerover="prefetch($event)" x-on:focusin="prefetch($event)" x-on:popstate.window="onPop()">
-      <p data-filter-status class="mb-4 w-fit max-w-full items-center gap-1 rounded-full bg-primary-50 pl-4 text-sm font-medium text-primary-900 scroll-mt-20 dark:bg-primary-900/40 dark:text-primary-100"><span data-filter-label x-text="statusText"></span><button type="button" x-on:click="clear()" aria-label="Clear filter" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full hover:bg-primary-100 focus-visible:outline-2 focus-visible:outline-primary-600 dark:hover:bg-primary-900">{{ icon("close", "h-4 w-4") }}</button></p>
+      <p data-filter-status class="mb-4 w-fit max-w-full items-center gap-2 rounded-lg border-2 border-(--arc-ink) bg-(--arc-card) py-1 pl-4 pr-1 text-sm font-medium scroll-mt-20"><span data-filter-label x-text="statusText"></span><button type="button" x-on:click="clear()" aria-label="Clear filter" class="arc-btn arc-btn--icon shrink-0">{{ icon("close", "h-4 w-4") }}</button></p>
       <script>(function(){try{var a=document.documentElement.dataset.techActive;if(a){var c=document.querySelector('[data-tech-chip="'+a+'"]'),n=+c.dataset.count;document.querySelector("[data-filter-label]").textContent=c.dataset.name+" \u00b7 "+n+" project"+(n==1?"":"s")}}catch(e){}})()</script>
       <div>
         {%- for g in years %}
@@ -47,7 +49,7 @@ description: Selected projects by Ngoc Luong — web, WordPress and mobile apps.
           <ol class="relative mt-4 space-y-8 border-l border-neutral-200 pl-6 dark:border-neutral-800">
             {%- for project in g.items %}
             <li data-card data-techs="{% for t in project.data.technologies %}{{ t | urlize }}{% if not loop.last %} {% endif %}{% endfor %}"
-              class="relative before:absolute before:-left-[1.95rem] before:top-6 before:h-3 before:w-3 before:rounded-full before:bg-primary-600">
+              class="relative before:absolute before:-left-[1.95rem] before:top-6 before:h-3 before:w-3 before:rounded-full before:bg-(--c)">
               {%- set eager = (loop.first and g.year == years[0].year) %}
               {%- set headingLevel = 3 %}
               {%- set showYear = false %}

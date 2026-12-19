@@ -55,3 +55,61 @@ test("fingerprintCss gắn ?v= cho url() trỏ prefix có file, idempotent, gi�
   assert.match(once, /url\("\/hub-assets\/nope\.png"\)/);
   assert.equal(fingerprintCss(once, h, "/hub-assets/"), once);
 });
+
+// ---- Spec 006 (build-contract §2): url() của /assets/ + thứ tự CSS → HTML ----
+import { fingerprintSite } from "../lib/fingerprint.js";
+import { readFileSync } from "node:fs";
+
+test("fingerprintCss với tiền tố mặc định /assets/: 3 kiểu ngoặc, giữ url ngoài /assets/ và data:, idempotent", () => {
+  const h = (p) => (p === "/assets/fonts/x.woff2" ? "dddd444444" : null);
+  const css =
+    "a{src:url(/assets/fonts/x.woff2)}b{src:url(\"/assets/fonts/x.woff2\")}c{src:url('/assets/fonts/x.woff2')}" +
+    "d{background:url(/img/y.png)}e{background:url(data:image/png;base64,AAAA)}";
+  const once = fingerprintCss(css, h);
+  assert.match(once, /a\{src:url\(\/assets\/fonts\/x\.woff2\?v=dddd444444\)\}/);
+  assert.match(once, /b\{src:url\("\/assets\/fonts\/x\.woff2\?v=dddd444444"\)\}/);
+  assert.match(once, /c\{src:url\('\/assets\/fonts\/x\.woff2\?v=dddd444444'\)\}/);
+  assert.match(once, /url\(\/img\/y\.png\)/);
+  assert.match(once, /url\(data:image\/png;base64,AAAA\)/);
+  assert.equal(fingerprintCss(once, h), once);
+});
+
+for (const [prefix, cssName] of [["/assets/", "main.css"], ["/hub-assets/", "hub.css"]]) {
+  const dirName = prefix.replaceAll("/", "");
+  const setup = (fontBytes) => {
+    const dir = mkdtempSync(join(tmpdir(), "fps-"));
+    mkdirSync(join(dir, dirName, "fonts"), { recursive: true });
+    writeFileSync(join(dir, dirName, "fonts/x.woff2"), fontBytes);
+    writeFileSync(join(dir, dirName, cssName), `@font-face{src:url(${prefix}fonts/x.woff2) format("woff2")}`);
+    writeFileSync(join(dir, "index.html"), `<link rel="stylesheet" href="${prefix}${cssName}">`);
+    return dir;
+  };
+  const read = (dir, rel) => readFileSync(join(dir, rel), "utf8");
+  const cssHash = (dir) => hashContent(readFileSync(join(dir, dirName, cssName)));
+
+  test(`fingerprintSite(${prefix}): CSS viết lại trước, ?v= của CSS trong HTML = hash CSS SAU khi viết lại`, () => {
+    const dir = setup("font-v1");
+    fingerprintSite(dir, prefix);
+    const css = read(dir, `${dirName}/${cssName}`);
+    assert.match(css, new RegExp(`url\\(${prefix}fonts/x\\.woff2\\?v=${hashContent("font-v1")}\\)`));
+    assert.match(read(dir, "index.html"), new RegExp(`href="${prefix}${cssName}\\?v=${cssHash(dir)}"`));
+  });
+
+  test(`fingerprintSite(${prefix}): đổi byte font ⇒ ?v= font trong CSS lẫn ?v= CSS trong HTML đổi`, () => {
+    const a = setup("font-v1");
+    const b = setup("font-v2");
+    fingerprintSite(a, prefix);
+    fingerprintSite(b, prefix);
+    assert.notEqual(read(a, `${dirName}/${cssName}`), read(b, `${dirName}/${cssName}`));
+    assert.notEqual(read(a, "index.html"), read(b, "index.html"));
+  });
+
+  test(`fingerprintSite(${prefix}): chạy 2 lần không đổi gì`, () => {
+    const dir = setup("font-v1");
+    fingerprintSite(dir, prefix);
+    const snap = [read(dir, `${dirName}/${cssName}`), read(dir, "index.html")];
+    const second = fingerprintSite(dir, prefix);
+    assert.deepEqual([read(dir, `${dirName}/${cssName}`), read(dir, "index.html")], snap);
+    assert.equal(second.changed, 0);
+  });
+}

@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 // Chặn build khi thiếu URL cũ / link gãy / redirect sai. Chạy sau `eleventy` (npm run build).
 import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
+import { gzipSync } from "node:zlib";
 import { join, posix } from "node:path";
 import { ASSET_REF, assetHasher } from "../lib/fingerprint.js";
 import { findSummaryOverlaps, formatSummaryWarnings } from "../lib/summary-overlap.js";
 import { resolveSite, SITES } from "../src/_data/sites.js";
 import { buildMoves, movesInput } from "../lib/sites/moves.js";
 import { loadProjectItems } from "../lib/sites/project-items.js";
+import { verifyArcade } from "../lib/verify-arcade.js";
 
 // Dùng: node scripts/verify.mjs --site blog|work|about|hub  (đọc _site/<site>, origin lấy từ registry)
 const siteArg = process.argv.indexOf("--site");
@@ -63,6 +65,7 @@ const MOVES = buildMoves(movesInput(projectItems));
 const moveFrom = new Map(MOVES.map((m) => [m.from, m]));
 const moveFor = (path) => moveFrom.get(path.split(/[?#]/)[0].replace(/\/?$/, "/"));
 const errors = {};
+let arcadeLine = "";
 const fail = (group, msg) => (errors[group] ??= []).push(msg);
 
 if (!existsSync(SITE)) {
@@ -487,12 +490,38 @@ function checkArticle(html, pageUrl) {
   for (const line of info) console.log(line);
 }
 
+// --- 8. vỏ arcade (spec 006, build-contract §3): font, CSS, chế độ, vùng đọc sạch
+{
+  const cssPath = join(SITE, "assets/main.css");
+  const fontPath = join(SITE, "assets/fonts/jbm-700.woff2");
+  if (!existsSync(cssPath)) fail("arcade", "thiếu assets/main.css");
+  else {
+    const css = readFileSync(cssPath, "utf8");
+    const pages = htmlFiles.map((f) => {
+      const rel = "/" + f.slice(SITE.length + 1).replace(/\\/g, "/");
+      return { url: rel.endsWith("/index.html") ? rel.slice(0, -"index.html".length) : rel, html: readFileSync(f, "utf8") };
+    });
+    const r = verifyArcade({
+      site: site.key,
+      css,
+      cssGzip: gzipSync(css, { level: 9 }).length,
+      fontSize: existsSync(fontPath) ? statSync(fontPath).size : null,
+      pages,
+    });
+    for (const e of r.errors) fail("arcade", e);
+    arcadeLine =
+      `arcade: css ${r.info.cssGzip} B (mốc ${r.info.base} + ${r.info.delta}) · font ${r.info.fontSize} B · ` +
+      `decor ${r.info.decorPages ?? 0} trang · đọc ${r.info.readPages} trang sạch`;
+  }
+}
+
 // --- tóm tắt
 const mark = (g) => (errors[g]?.length ? `✗ ${errors[g].length}` : "✓");
 const missing = errors.inventory?.length ?? 0;
 console.log(
-  `[${site.key}] inventory ${mark("inventory")} (${invChecked} mục, ${missing} lỗi) · links ${mark("links")} (${linkCount} link, ${htmlFiles.length} trang) · redirects ${mark("redirects")} (${rules.length} rule) · seo ${mark("seo")} (${seoPages} trang) · content ${mark("content")} · budget ${mark("budget")} · site ${["work", "about"].some((g) => errors[g]?.length) ? `✗ ${(errors.work?.length ?? 0) + (errors.about?.length ?? 0)}` : "✓"} · nav ${mark("nav")} · branding ${mark("branding")} · cross-site ${mark("cross-site")} · feed ${mark("feed")} · cache ${mark("cache")} · brand ${mark("brand")} · ui ${["disqus", "post-page", "empty-widget", "class-token"].some((g) => errors[g]?.length) ? "✗" : "✓"}`,
+  `[${site.key}] inventory ${mark("inventory")} (${invChecked} mục, ${missing} lỗi) · links ${mark("links")} (${linkCount} link, ${htmlFiles.length} trang) · redirects ${mark("redirects")} (${rules.length} rule) · seo ${mark("seo")} (${seoPages} trang) · content ${mark("content")} · budget ${mark("budget")} · site ${["work", "about"].some((g) => errors[g]?.length) ? `✗ ${(errors.work?.length ?? 0) + (errors.about?.length ?? 0)}` : "✓"} · nav ${mark("nav")} · branding ${mark("branding")} · cross-site ${mark("cross-site")} · feed ${mark("feed")} · cache ${mark("cache")} · brand ${mark("brand")} · ui ${["disqus", "post-page", "empty-widget", "class-token"].some((g) => errors[g]?.length) ? "✗" : "✓"} · arcade ${mark("arcade")}`,
 );
+if (arcadeLine) console.log(arcadeLine);
 if (warnings.length) {
   console.warn(`\ncảnh báo: ${warnings.length} <img> thiếu alt`);
   for (const w of warnings.slice(0, 10)) console.warn("  - " + w);

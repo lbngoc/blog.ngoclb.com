@@ -1,0 +1,4 @@
+{#- Dòng lệnh trang trí trên tiêu đề trang danh sách (spec 006, research R6): aria-hidden, không phải heading. Lệnh ASCII; n > 32 ⇒ không gõ (hiện đủ, cắt ellipsis). Dùng với front matter `arcDecor: true`. -#}
+{%- set cmd = "cd " + page.url %}
+{%- set n = cmd | length %}
+<p class="arc-prompt" aria-hidden="true"><span>&gt; </span><span class="arc-typed{% if n <= 32 %} arc-typed--anim{% endif %}" style="--n: {{ n }}">{{ cmd }}</span><span class="arc-caret"></span></p>
