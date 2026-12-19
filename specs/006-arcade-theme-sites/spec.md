@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-18
 
-**Status**: Draft
+**Status**: Implemented (đóng 2026-12-19, xem "Đóng spec" ở cuối)
 
 **Input**: User description: "Spec 006 — áp phong cách terminal + arcade của hub ngoclb.com (spec 004 nhánh feat/004-hub:
 FR-010a, research R15, prototype specs/004-hub/assets/hub-proposals/v1-terminal-arcade.html) cho blog.ngoclb.com,
@@ -314,3 +314,34 @@ duyệt trang chủ + 1 trang danh sách + 1 bài của mỗi site; chạy kiể
   bộ component arcade, token accent-400, font JetBrains Mono 700 + OFL. Phải merge trước khi implement.
 - Spec 005 — bộ lọc công nghệ `/portfolio/` (hành vi giữ nguyên, chỉ đổi trình bày chip).
 - Constitution 1.2.0 — II (mobile-first, CWV), III (DRY / design token), IV (SEO không đổi), ràng buộc dark mode + WCAG 2.1 AA.
+
+## Đóng spec (2026-12-19)
+
+### Đã giao (merge vào main)
+
+- **PR #21** `feat/006-arcade-theme-sites` — vỏ terminal + arcade cho blog / work / about: `main.css` import `arcade.css`
+  (004, không sửa) + `arcade-site.css` mới; font JetBrains Mono 700 tự host (`font-display: optional` + preload);
+  `body.arc-{site}` cho màu nhấn theo site. Header, footer, nút theme, card bài / project / bảng tin, chip, phân trang,
+  view-toggle, bộ lọc + thanh năm `/portfolio/`, widget sidebar, nút chia sẻ, nút CV, 404. Trang danh sách có lưới nền +
+  dòng lệnh `> cd /…` gõ 1 lần; trang đọc không có. Sửa lỗi có sẵn từ 004: `fingerprint-assets` gắn `?v=` cho `url()`
+  trong CSS trước HTML, cho mọi site. `verify` thêm nhóm `arcade`; `scripts/seo-snapshot.mjs` so SEO trước / sau.
+- **PR #22** `fix/006-post-page` — phần sót sau review: trang bài (`layouts/post.njk`) — chip category / tag `arc-chip`,
+  meta mono, khung series `arc-widget`, Older / Newer `arc-card--flat`; related posts luôn dạng danh sách; lưới trang chủ
+  blog + trang term tối đa 2 cột.
+- **Kiểm**: `npm test` 272/272; `npm run build` xanh (blog, work, about, hub, `legacy:check`). CSS 13 184 B gzip (mốc
+  11 848 + 1 336, trần + 4 096); font 4 720 B; 0 JS mới. SEO snapshot 3 site trước / sau không khác (SC-007); vùng đọc
+  `.prose` / TOC / bình luận 0 pixel khác (SC-002); Lighthouse mobile không thấp hơn mốc, CLS ≤ 0.011; 320 px không cuộn
+  ngang; reduced-motion, forced-colors, print đã kiểm; hub không đổi ngoài chuỗi `?v=` (SC-009).
+
+### Chưa làm, theo dõi sau release (không chặn đóng spec)
+
+Cột "Khi" là gợi ý.
+
+| Task | Việc | Khi |
+|------|------|-----|
+| T049 | Kiểm tay bằng bàn phím (Tab / Shift+Tab / Enter / Space) + VoiceOver trên blog `/`, `/tags/<t>/`, 1 bài, work `/` (light + dark): focus 3 px `--c` rõ, thứ tự Tab như trước, VoiceOver không đọc ký tự trang trí, `aria-current` / `aria-pressed` được báo | sớm |
+
+### Tiếp theo
+
+- **Spec 007** (`feat/007-arcade-reading-about`): arcade nhẹ cho thân bài viết blog + trang about.ngoclb.com — đổi có kiểm
+  soát quyết định "vùng đọc giữ nguyên" (FR-004, SC-002) của spec này.
