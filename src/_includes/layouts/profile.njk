@@ -11,7 +11,7 @@
       <p class="mt-1 text-lg text-neutral-700 dark:text-neutral-300">{{ profile.role }}{% if profile.location %} · {{ profile.location }}{% endif %}</p>
       <p class="mt-1 text-neutral-700 dark:text-neutral-300">{{ profile.tagline }}</p>
       <div class="prose mt-4 max-w-none dark:prose-invert">{{ content | safe }}</div>
-      <p class="mt-5"><a href="{{ profile.cvFile }}" class="inline-flex min-h-11 items-center rounded-md bg-primary-600 px-4 py-2 font-medium text-white hover:bg-primary-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600">Download CV (PDF)</a></p>
+      <p class="mt-5"><a href="{{ profile.cvFile }}" class="arc-btn arc-btn--solid min-h-11">Download CV (PDF)</a></p>
     </div>
   </section>
 

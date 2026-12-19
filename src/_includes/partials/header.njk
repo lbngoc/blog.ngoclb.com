@@ -1,25 +1,25 @@
 {%- from "partials/logo.njk" import logo %}
-<header class="sticky top-0 z-40 border-b border-neutral-200 bg-white/90 backdrop-blur dark:border-neutral-800 dark:bg-neutral-950/90" x-data="{ open: false }" x-on:keydown.escape="open = false">
+<header class="sticky top-0 z-40 border-b-2 border-(--arc-ink) bg-white/90 backdrop-blur dark:bg-neutral-950/90" x-data="{ open: false }" x-on:keydown.escape="open = false">
   <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-2">
     <a href="{{ site.url }}/" aria-label="ngoclb — {{ site.name }} home" class="inline-flex items-center text-neutral-900 dark:text-neutral-50">{{ logo("h-7 w-auto sm:h-8", 104, 28, "hdr", true) }}</a>
-    <div class="flex items-center gap-1">
+    <div class="flex items-center gap-2">
       <nav aria-label="Main" class="hidden sm:block">
         <ul class="flex items-center gap-1">
           {%- for item in site.menu %}
-          <li><a href="{{ item.url }}" class="rounded-md px-3 py-2 text-sm font-medium hover:bg-neutral-100 dark:hover:bg-neutral-800 {{ 'bg-neutral-100 font-bold text-neutral-900 dark:bg-neutral-800 dark:text-white' if item.current else 'text-neutral-700 dark:text-neutral-200' }}"{% if item.current %} aria-current="{{ 'page' if page.url == '/' else 'true' }}"{% endif %}>{{ item.name }}</a></li>
+          <li><a href="{{ item.url }}" class="arc-nav rounded-md px-3 py-2 hover:bg-neutral-100 dark:hover:bg-neutral-800 {{ 'text-neutral-900 dark:text-white' if item.current else 'text-neutral-700 dark:text-neutral-200' }}"{% if item.current %} aria-current="{{ 'page' if page.url == '/' else 'true' }}"{% endif %}>{% if item.current %}<span aria-hidden="true">▶ </span>{% endif %}{{ item.name }}</a></li>
           {%- endfor %}
         </ul>
       </nav>
       {% include "partials/theme-toggle.njk" %}
-      <button type="button" class="inline-flex h-10 w-10 items-center justify-center rounded-md hover:bg-neutral-200 sm:hidden dark:hover:bg-neutral-800" x-on:click="open = !open" x-bind:aria-expanded="open" aria-controls="mobile-menu" aria-label="Menu">
+      <button type="button" class="arc-btn arc-btn--icon sm:hidden" x-on:click="open = !open" x-bind:aria-expanded="open" aria-controls="mobile-menu" aria-label="Menu">
         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
       </button>
     </div>
   </div>
-  <nav id="mobile-menu" aria-label="Mobile" x-show="open" x-cloak class="border-t border-neutral-200 px-4 py-2 sm:hidden dark:border-neutral-800">
+  <nav id="mobile-menu" aria-label="Mobile" x-show="open" x-cloak class="border-t-2 border-(--arc-ink) px-4 py-2 sm:hidden">
     <ul>
       {%- for item in site.menu %}
-      <li><a href="{{ item.url }}" class="block rounded-md px-3 py-3 font-medium hover:bg-neutral-100 dark:hover:bg-neutral-800{% if item.current %} bg-neutral-100 font-bold dark:bg-neutral-800{% endif %}"{% if item.current %} aria-current="{{ 'page' if page.url == '/' else 'true' }}"{% endif %}>{{ item.name }}</a></li>
+      <li><a href="{{ item.url }}" class="arc-nav flex min-h-11 items-center rounded-md px-3 py-3 hover:bg-neutral-100 dark:hover:bg-neutral-800"{% if item.current %} aria-current="{{ 'page' if page.url == '/' else 'true' }}"{% endif %}>{% if item.current %}<span aria-hidden="true">▶ </span>{% endif %}{{ item.name }}</a></li>
       {%- endfor %}
     </ul>
   </nav>

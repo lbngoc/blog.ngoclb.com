@@ -3,19 +3,19 @@
 {%- set gal = project | images %}
 {%- set n = gal.length %}
 {%- set hl = headingLevel or 2 %}
-<article class="overflow-hidden rounded-xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
+<article class="arc-card arc-card--media arc-card--flat overflow-hidden">
   <div class="p-4 pb-3">
     <div class="flex items-baseline justify-between gap-3">
       <h{{ hl }} class="text-xl font-semibold leading-snug"><a href="{{ project.url }}" data-project-open class="hover:underline focus-visible:underline">{{ project.data.title }}</a></h{{ hl }}>
       <div class="flex shrink-0 items-center gap-2">
-        {%- if showYear != false %}<time datetime="{{ project.date | isoDate }}" class="text-sm text-neutral-600 dark:text-neutral-400">{{ project.date | isoDate | truncate(4, true, "") }}</time>{% endif %}
+        {%- if showYear != false %}<time datetime="{{ project.date | isoDate }}" class="arc-mono text-sm text-neutral-600 dark:text-neutral-400">{{ project.date | isoDate | truncate(4, true, "") }}</time>{% endif %}
         {%- set preview = project.data.preview %}{%- set status = project.data.status %}{%- set title = project.data.title %}{%- set variant = "meta" %}
         {%- include "partials/live-link.njk" %}
       </div>
     </div>
     {%- if project.data.technologies %}
     <ul class="mt-2 flex flex-wrap gap-2 text-xs" aria-label="Technologies">
-      {%- for t in project.data.technologies %}<li><a href="/technologies/{{ t | urlize }}/" class="inline-block rounded bg-primary-50 px-2 py-1 text-primary-700 hover:bg-primary-100 dark:bg-primary-900/40 dark:text-primary-100">{{ t }}</a></li>{% endfor %}
+      {%- for t in project.data.technologies %}<li><a href="/technologies/{{ t | urlize }}/" class="arc-chip">{{ t }}</a></li>{% endfor %}
     </ul>
     {%- endif %}
     <p class="mt-3 line-clamp-3 text-sm text-neutral-700 dark:text-neutral-300">{{ project.data.summary or (project.templateContent | excerpt(40)) }}</p>
@@ -31,6 +31,6 @@
   </div>
   {%- endif %}
   {%- if n > 4 %}
-  <a href="{{ project.url }}" data-project-open data-index="0" aria-label="View {{ n }} screenshots of {{ project.data.title }}" class="flex min-h-11 items-center justify-center gap-2 border-t border-neutral-200 text-sm font-medium text-primary-700 hover:bg-neutral-50 dark:border-neutral-800 dark:text-primary-400 dark:hover:bg-neutral-800">View {{ n }} screenshots</a>
+  <a href="{{ project.url }}" data-project-open data-index="0" aria-label="View {{ n }} screenshots of {{ project.data.title }}" class="arc-btn m-4 justify-center">View {{ n }} screenshots</a>
   {%- endif %}
 </article>
