@@ -1,9 +1,8 @@
 #!/usr/bin/env node
-// Gắn `?v=<hash>` vào tham chiếu `/assets/*` trong mọi trang HTML của _site. Chạy sau tailwind (build:<site>), vì
-// main.css chỉ có sau bước đó. Xem lib/fingerprint.js.
-import { readFileSync, writeFileSync, readdirSync, statSync, existsSync } from "node:fs";
-import { join } from "node:path";
-import { assetHasher, fingerprintHtml, fingerprintCss } from "../lib/fingerprint.js";
+// Gắn `?v=<hash>` vào tham chiếu `<prefix>*` (mặc định /assets/) trong output: `url()` của mọi CSS trước, rồi `href|src`
+// của mọi HTML. Chạy sau tailwind (build:<site>), vì CSS chỉ có sau bước đó. Xem lib/fingerprint.js (fingerprintSite).
+import { existsSync } from "node:fs";
+import { fingerprintSite } from "../lib/fingerprint.js";
 
 const SITE = process.argv[2];
 const prefixAt = process.argv.indexOf("--prefix");
@@ -20,32 +19,5 @@ if (!existsSync(SITE)) {
   console.error(`fingerprint: thiếu thư mục ${SITE}`);
   process.exit(1);
 }
-const walk = (dir) =>
-  readdirSync(dir).flatMap((n) => {
-    const p = join(dir, n);
-    return statSync(p).isDirectory() ? walk(p) : [p];
-  });
-
-const hashOf = assetHasher(SITE);
-let changed = 0;
-const files = walk(SITE).filter((f) => f.endsWith(".html"));
-for (const f of files) {
-  const html = readFileSync(f, "utf8");
-  const out = fingerprintHtml(html, hashOf, PREFIX);
-  if (out !== html) {
-    writeFileSync(f, out);
-    changed++;
-  }
-}
-// CSS: chỉ khi có `--prefix` tường minh (hub) — main.css của 3 site không đổi.
-if (prefixAt > 0) {
-  for (const f of walk(SITE).filter((x) => x.endsWith(".css"))) {
-    const css = readFileSync(f, "utf8");
-    const out = fingerprintCss(css, hashOf, PREFIX);
-    if (out !== css) {
-      writeFileSync(f, out);
-      changed++;
-    }
-  }
-}
-console.log(`fingerprint: ${changed}/${files.length} trang có tham chiếu ${PREFIX} được gắn ?v=`);
+const r = fingerprintSite(SITE, PREFIX);
+console.log(`fingerprint: ${r.pagesChanged}/${r.pages} trang + ${r.cssChanged} CSS có tham chiếu ${PREFIX} được gắn ?v=`);
